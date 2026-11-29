@@ -1380,8 +1380,8 @@ document.querySelectorAll(".reveal").forEach(element => {
 
 <script>
 /*
- * DMEvia Rule Radar — Paddle Sandbox checkout
- * Replace only the placeholder below with the Paddle SANDBOX client-side token.
+ * DMEvia Rule Radar — Paddle Live checkout
+ * The Paddle Live client-side token is configured below.
  * Do not put a Paddle secret API key or webhook secret in this file.
  */
 const DMEVIA_PADDLE_CLIENT_TOKEN = "live_43ecdaf16b81700dbebecd8e739";
@@ -1490,9 +1490,9 @@ try {
 
     if (
         !DMEVIA_PADDLE_CLIENT_TOKEN ||
-        DMEVIA_PADDLE_CLIENT_TOKEN === "PASTE_YOUR_PADDLE_SANDBOX_CLIENT_SIDE_TOKEN_HERE"
+        DMEVIA_PADDLE_CLIENT_TOKEN === "PASTE_YOUR_PADDLE_LIVE_CLIENT_SIDE_TOKEN_HERE"
     ) {
-        throw new Error("The Paddle Sandbox client-side token has not been added yet.");
+        throw new Error("The Paddle Live client-side token has not been added yet.");
     }
 
     
@@ -1502,7 +1502,7 @@ try {
         eventCallback: function (event) {
             if (event && event.name === "checkout.completed") {
                 showCheckoutMessage(
-                    "Your Sandbox checkout was completed. DMEvia will activate subscription access only after the secure payment notification has been verified and processed."
+                    "Your checkout was completed. DMEvia will activate subscription access only after the secure payment notification has been verified and processed."
                 );
             }
         }
