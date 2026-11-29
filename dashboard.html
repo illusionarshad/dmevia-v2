@@ -764,6 +764,7 @@ async function loadDashboard() {
             .from("subscriptions")
             .select("*")
             .eq("user_id", user.id)
+            .eq("paddle_environment", "live")
             .order("created_at", { ascending: false });
 
         if (subscriptionError) {
