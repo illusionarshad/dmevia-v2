@@ -198,11 +198,12 @@ async function searchSuppliers(zip,category){
 
 document.getElementById("searchForm").addEventListener("submit",event=>{
  event.preventDefault();const zip=zipInput.value.trim();const category=equipmentSelect.value;
- if(!/^\d{5}$/.test(zip)){statusElement.className="status error";statusElement.textContent="Please enter a valid 5-digit US ZIP code.";zipInput.focus();return;}
+ if(!/^\d{5}$/.test(zip)){const message="Please enter a valid 5-digit US ZIP code (for example, 77002).";zipError.textContent=message;zipError.hidden=false;zipInput.setAttribute("aria-invalid","true");statusElement.className="status error";statusElement.textContent=message;zipInput.focus();return;}
+ zipError.textContent="";zipError.hidden=true;zipInput.removeAttribute("aria-invalid");
  document.querySelectorAll(".category").forEach(b=>b.classList.toggle("active",b.dataset.category===category));
  searchSuppliers(zip,category).then(scrollToResults);
 });
-zipInput.addEventListener("input",()=>{if(/^\\d{5}$/.test(zipInput.value.trim())){zipError.textContent="";zipError.hidden=true;zipInput.removeAttribute("aria-invalid");}});
+zipInput.addEventListener("input",()=>{if(/^\d{5}$/.test(zipInput.value.trim())){zipError.textContent="";zipError.hidden=true;zipInput.removeAttribute("aria-invalid");}});
 document.querySelectorAll(".category").forEach(button=>button.addEventListener("click",()=>{
  const category=button.dataset.category;equipmentSelect.value=category;
  document.querySelectorAll(".category").forEach(item=>item.classList.toggle("active",item===button));
