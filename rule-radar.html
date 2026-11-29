@@ -1557,7 +1557,7 @@ document.querySelectorAll(".checkout-button").forEach(function (button) {
                 throw new Error("We could not prepare your secure checkout. Please retry in a moment.");
             }
 
-            if (!data || !data.transactionId || data.environment !== "sandbox") {
+            if (!data || !data.transactionId || data.environment !== "live") {
                 console.error("Unexpected secure checkout response:", data);
                 throw new Error("The payment service returned an unexpected response. Please contact DMEvia.");
             }
