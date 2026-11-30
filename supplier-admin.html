@@ -54,10 +54,23 @@ function render(){
 async function load(){
  const [accountsResult,requestsResult]=await Promise.all([
   client.from("supplier_accounts").select("id,legal_business_name,business_type,npi,npi_type,npi_verification_status,contact_person,contact_email,contact_phone,website_url,account_status,created_at,updated_at,reviewed_at,reviewed_by,review_note").order("created_at",{ascending:false}),
-  client.from("supplier_change_requests").select("id,account_id,location_id,request_type,proposed_data,request_status,submitted_at,reviewed_at,admin_notes,rejection_reason,supplier_accounts(legal_business_name,contact_email),supplier_locations(supplier_location_name,cms_provider_id,record_source)").order("submitted_at",{ascending:false})
+  client.from("supplier_change_requests").select("id,account_id,location_id,request_type,proposed_data,request_status,submitted_at,reviewed_at,admin_notes,rejection_reason").order("submitted_at",{ascending:false})
  ]);
- if(accountsResult.error)throw accountsResult.error;if(requestsResult.error)throw requestsResult.error;
- rows=accountsResult.data||[];changeRequests=requestsResult.data||[];
+ if(accountsResult.error)throw accountsResult.error;
+ if(requestsResult.error)throw requestsResult.error;
+ rows=accountsResult.data||[];
+ changeRequests=requestsResult.data||[];
+ const locationIds=[...new Set(changeRequests.map(r=>r.location_id).filter(Boolean))];
+ if(locationIds.length){
+  const {data:locations,error:locationsError}=await client.from("supplier_locations").select("id,supplier_location_name,cms_provider_id,record_source").in("id",locationIds);
+  if(locationsError)throw locationsError;
+  const locationMap=new Map((locations||[]).map(x=>[x.id,x]));
+  changeRequests=changeRequests.map(r=>({...r,supplier_locations:locationMap.get(r.location_id)||null}));
+ }else{
+  changeRequests=changeRequests.map(r=>({...r,supplier_locations:null}));
+ }
+ const accountMap=new Map(rows.map(x=>[x.id,x]));
+ changeRequests=changeRequests.map(r=>({...r,supplier_accounts:accountMap.get(r.account_id)||null}));
  $("pendingCount").textContent=rows.filter(x=>x.account_status==="pending_review").length;
  $("approvedCount").textContent=rows.filter(x=>x.account_status==="approved").length;
  $("attentionCount").textContent=rows.filter(x=>["needs_information","rejected","suspended"].includes(x.account_status)).length;
