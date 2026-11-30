@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071326"><meta name="robots" content="noindex,nofollow">
+<title>Supplier Dashboard | DMEvia</title>
+<meta name="description" content="Manage DMEvia supplier locations and track listing review requests.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071326;--panel:#101f3b;--teal:#16c6b2;--blue:#60a5fa;--purple:#987cff;--white:#f5f8ff;--muted:#aab8d0;--line:rgba(170,184,208,.2);--gold:#fcd58a;--red:#fecaca}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:'DM Sans',system-ui,sans-serif;color:var(--white);background:radial-gradient(circle at 8% 0%,rgba(22,198,178,.17),transparent 30rem),radial-gradient(circle at 96% 12%,rgba(120,92,246,.2),transparent 32rem),linear-gradient(145deg,#071326,#0a1732 55%,#101a3d)}
+a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);background:rgba(7,19,38,.78);backdrop-filter:blur(16px)}
+.brand{font:800 1.45rem Manrope,sans-serif;letter-spacing:-.06em}.brand span{color:var(--teal)}.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.nav a{font-size:.85rem;color:var(--muted)}button{font:700 .88rem 'DM Sans';cursor:pointer;border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(110deg,var(--teal),#6ee7d8,var(--blue));color:#061b27}button:disabled{opacity:.55;cursor:wait}.secondary{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--white)}.danger{background:rgba(244,63,94,.12);border:1px solid rgba(253,164,175,.3);color:#fecdd3}
+main{width:min(1160px,calc(100% - 32px));margin:38px auto 80px}.topline{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}.eyebrow{color:var(--teal);font-size:.74rem;font-weight:850;letter-spacing:.17em;text-transform:uppercase}h1{font:800 clamp(2rem,5vw,3.4rem)/1.08 Manrope,sans-serif;letter-spacing:-.055em;margin:11px 0}.intro{max-width:700px;color:var(--muted);line-height:1.7;margin:0}.account-select{min-width:250px;max-width:100%}
+select,input,textarea{width:100%;font:inherit;color:var(--white);background:#091a31;border:1px solid var(--line);border-radius:11px;padding:12px 13px;outline:none}select:focus,input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(22,198,178,.1)}select option{background:#091a31}label{display:block;color:#dce8f8;font-size:.8rem;font-weight:700;margin:0 0 7px}.field{min-width:0}.hint{font-size:.72rem;color:#8fa3bc;line-height:1.5;margin-top:6px}
+.banner{display:flex;align-items:flex-start;gap:14px;padding:19px 21px;margin:24px 0;border-radius:17px;border:1px solid rgba(252,213,138,.28);background:linear-gradient(110deg,rgba(252,213,138,.1),rgba(96,165,250,.07))}.banner.approved{border-color:rgba(22,198,178,.3);background:rgba(22,198,178,.08)}.banner h2{font-size:1rem;margin:0 0 5px}.banner p{color:var(--muted);font-size:.86rem;line-height:1.6;margin:0}.banner .icon{font-size:1.35rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}.stat,.panel,.location,.request{background:rgba(16,31,59,.8);border:1px solid var(--line);border-radius:19px;box-shadow:0 20px 60px rgba(0,0,0,.16)}.stat{padding:17px 19px}.stat span{display:block;color:var(--muted);font-size:.82rem}.stat strong{display:block;font:800 1.9rem Manrope,sans-serif;margin-top:5px}
+.grid-panels{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}.panel{padding:clamp(17px,3vw,25px)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel-head h2{font:800 1.18rem Manrope,sans-serif;margin:0;letter-spacing:-.03em}.muted{color:var(--muted)}.list{display:grid;gap:11px}.location,.request{padding:16px;background:rgba(7,19,38,.48);box-shadow:none}.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.item-head h3{font-size:1rem;margin:0 0 6px}.meta{font-size:.8rem;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}.badge{display:inline-flex;padding:6px 10px;border-radius:99px;border:1px solid rgba(96,165,250,.35);color:#dbeafe;font-size:.7rem;font-weight:850;white-space:nowrap}.badge.approved{border-color:rgba(22,198,178,.4);color:#a7f3d0}.badge.pending_review{border-color:rgba(252,213,138,.35);color:var(--gold)}.badge.rejected{border-color:rgba(253,164,175,.35);color:#fecaca}.badge.suspended{border-color:rgba(253,164,175,.35);color:#fecaca}.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.item-actions button{font-size:.77rem;padding:9px 12px}.empty{padding:27px 12px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.65;border:1px dashed var(--line);border-radius:14px}
+.forms{display:grid;gap:16px;margin-top:17px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-grid .full{grid-column:1/-1}.form-title{font:800 1.08rem Manrope,sans-serif;margin:0 0 5px}.form-copy{font-size:.82rem;color:var(--muted);line-height:1.55;margin:0 0 16px}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}.message{display:none;margin:0 0 15px;padding:12px 14px;border-radius:11px;font-size:.83rem;line-height:1.6;overflow-wrap:anywhere}.message.success{display:block;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);color:#a7f3d0}.message.error{display:block;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#fecaca}.hidden{display:none!important}.footnote{font-size:.76rem;line-height:1.65;color:#8fa3bc;margin-top:17px}
+@media(max-width:850px){.grid-panels{grid-template-columns:1fr}}@media(max-width:580px){header{align-items:flex-start}.nav{justify-content:flex-end}.nav a{display:none}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.account-select{min-width:100%}.topline{display:block}.topline>div:last-child{margin-top:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">DME<span>via</span></a><nav class="nav"><a href="dme-suppliers.html">Supplier Directory</a><a href="terms.html">Terms</a><button class="secondary" id="signOut">Sign out</button></nav></header>
+<main>
+<div class="topline"><div><div class="eyebrow">DMEvia Supplier Portal</div><h1>Supplier <span style="color:var(--teal)">Dashboard</span></h1><p class="intro">Manage your locations, submit listing changes and follow every review from one place. Supplier registration and listing updates are always free.</p></div><div id="accountPickerWrap" class="account-select hidden"><label for="accountPicker">Business account</label><select id="accountPicker"></select></div></div>
+<div id="pageMessage" class="message" style="display:block">Checking your secure supplier session…</div>
+<div id="dashboard" class="hidden">
+<div id="statusBanner" class="banner"><div class="icon">⏳</div><div><h2>Account status</h2><p>Loading your account status…</p></div></div>
+<div class="stats"><div class="stat"><span>Locations</span><strong id="locationCount">0</strong></div><div class="stat"><span>Requests awaiting review</span><strong id="pendingCount">0</strong></div><div class="stat"><span>Approved locations</span><strong id="approvedCount">0</strong></div></div>
+<div class="grid-panels">
+<section class="panel"><div class="panel-head"><h2>Your locations</h2><button id="newLocationButton">＋ Add location</button></div><div id="locationList" class="list"><div class="empty">Loading locations…</div></div><p class="footnote">CMS-sourced information remains identified as CMS data. Supplier-submitted changes do not appear publicly until DMEvia approves them.</p></section>
+<section class="panel"><div class="panel-head"><h2>Request history</h2></div><div id="requestList" class="list"><div class="empty">Loading requests…</div></div></section>
+</div>
+<section id="newLocationPanel" class="panel forms hidden">
+<div><h2 class="form-title">Submit a new business location</h2><p class="form-copy">Provide the location details. Your request will be reviewed by DMEvia before the listing is published.</p></div>
+<div id="newMessage" class="message" role="status" aria-live="polite"></div>
+<form id="newLocationForm">
+<div class="form-grid">
+<div class="field full"><label for="new_name">Location / business name *</label><input id="new_name" maxlength="200" required></div>
+<div class="field"><label for="new_address1">Street address *</label><input id="new_address1" maxlength="200" required></div>
+<div class="field"><label for="new_address2">Suite / unit (optional)</label><input id="new_address2" maxlength="200"></div>
+<div class="field"><label for="new_city">City *</label><input id="new_city" maxlength="100" required></div>
+<div class="field"><label for="new_state">State *</label><input id="new_state" maxlength="100" required></div>
+<div class="field"><label for="new_zip">ZIP code *</label><input id="new_zip" maxlength="20" required></div>
+<div class="field"><label for="new_phone">Location phone</label><input id="new_phone" type="tel" maxlength="40"></div>
+<div class="field"><label for="new_email">Location email</label><input id="new_email" type="email" maxlength="254"></div>
+<div class="field"><label for="new_website">Website</label><input id="new_website" type="url" placeholder="https://example.com"></div>
+<div class="field"><label for="new_areas">Service areas</label><input id="new_areas" placeholder="e.g. Houston, Katy, Sugar Land"></div>
+<div class="field full"><label for="new_equipment">Equipment / services offered</label><input id="new_equipment" placeholder="Separate items with commas"></div>
+<div class="field full"><label for="new_description">Additional details</label><textarea id="new_description" rows="3" maxlength="500" placeholder="Tell customers about this location (optional)"></textarea></div>
+</div>
+<div class="form-actions"><button type="button" class="secondary" id="cancelNew">Cancel</button><button type="submit" id="newSubmit">Submit for review</button></div>
+</form>
+</section>
+<section id="editLocationPanel" class="panel forms hidden">
+<div><h2 class="form-title">Request a listing correction</h2><p class="form-copy">Submit the corrected information. The current public listing will remain unchanged until DMEvia approves your request.</p></div>
+<div id="editMessage" class="message" role="status" aria-live="polite"></div>
+<form id="editLocationForm"><input type="hidden" id="edit_location_id">
+<div class="form-grid">
+<div class="field full"><label for="edit_name">Location / business name *</label><input id="edit_name" maxlength="200" required></div>
+<div class="field"><label for="edit_address1">Street address *</label><input id="edit_address1" maxlength="200" required></div>
+<div class="field"><label for="edit_address2">Suite / unit</label><input id="edit_address2" maxlength="200"></div>
+<div class="field"><label for="edit_city">City *</label><input id="edit_city" maxlength="100" required></div>
+<div class="field"><label for="edit_state">State *</label><input id="edit_state" maxlength="100" required></div>
+<div class="field"><label for="edit_zip">ZIP code *</label><input id="edit_zip" maxlength="20" required></div>
+<div class="field"><label for="edit_phone">Location phone</label><input id="edit_phone" type="tel" maxlength="40"></div>
+<div class="field"><label for="edit_email">Location email</label><input id="edit_email" type="email" maxlength="254"></div>
+<div class="field"><label for="edit_website">Website</label><input id="edit_website" type="url" placeholder="https://example.com"></div>
+<div class="field"><label for="edit_areas">Service areas</label><input id="edit_areas"></div>
+<div class="field full"><label for="edit_equipment">Equipment / services offered</label><input id="edit_equipment"></div>
+<div class="field full"><label for="edit_description">Additional details</label><textarea id="edit_description" rows="3" maxlength="500"></textarea></div>
+</div>
+<div class="form-actions"><button type="button" class="secondary" id="cancelEdit">Cancel</button><button type="submit" id="editSubmit">Submit correction</button></div>
+</form>
+</section>
+</div>
+</main>
+<script>
+const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let user=null,accounts=[],activeAccount=null,locations=[],requests=[];
+function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className="message "+type;el.style.display="block"}
+function hideMessage(id){const el=$(id);el.textContent="";el.className="message";el.style.display="none"}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function date(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}
+function statusLabel(s){return ({pending_review:"Pending review",approved:"Approved",needs_information:"Information requested",rejected:"Rejected",suspended:"Suspended"})[s]||s||"Unknown"}
+function splitList(v){return (v||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,30)}
+function effective(loc){return {...(loc.cms_record||{}),...(loc.approved_overrides||{})}}
+function getValue(obj,keys){for(const key of keys){if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key]}return ""}
+function renderBanner(){
+ const s=activeAccount.account_status,wrap=$("statusBanner");wrap.className="banner"+(s==="approved"?" approved":"");
+ const icon=s==="approved"?"✓":s==="needs_information"?"!":"⏳";
+ const title=statusLabel(s);
+ const text=s==="pending_review"?"Your supplier account is awaiting DMEvia review. Location management and listing requests will unlock after approval.":s==="approved"?"Your supplier account is approved. You can submit new locations and corrections for review.":s==="needs_information"?"DMEvia needs additional information before approving your account. Review the note below and contact info@dmevia.com if you need help.":s==="rejected"?"Your supplier registration needs attention. Please contact info@dmevia.com for next steps.":"Your supplier account is currently not active. Contact info@dmevia.com for assistance.";
+ wrap.replaceChildren(node("div","icon",icon));const body=node("div");body.append(node("h2","",title),node("p","",text));
+ if(activeAccount.review_note)body.append(node("p","", "DMEvia note: "+activeAccount.review_note));wrap.append(body);
+ const allowed=s==="approved";$("newLocationButton").disabled=!allowed;$("newLocationButton").title=allowed?"":"Available after account approval";
+}
+function renderLocations(){
+ const list=$("locationList");list.replaceChildren();$("locationCount").textContent=locations.length;$("approvedCount").textContent=locations.filter(x=>x.listing_status==="approved").length;
+ if(!locations.length){list.append(node("div","empty",activeAccount.account_status==="approved"?"No locations are linked to this account yet. Use “Add location” to submit your first location.":"No locations are linked to this account yet. Once your account is approved, you can submit locations for review."));return}
+ locations.forEach(loc=>{
+  const data=effective(loc),card=node("article","location"),head=node("div","item-head"),left=node("div");
+  const name=loc.supplier_location_name||getValue(data,["location_name","businessname","practicename"])||"Supplier location";
+  left.append(node("h3","",name));
+  const address=[getValue(data,["address_line1","practiceaddress1"]),getValue(data,["address_line2","practiceaddress2"]),getValue(data,["city","practicecity"]),getValue(data,["state","practicestate"]),getValue(data,["postal_code","practicezip9code"])].filter(Boolean).join(", ");
+  left.append(node("div","meta",address||"Address details are not available"));
+  const badge=node("span","badge "+loc.listing_status,statusLabel(loc.listing_status));head.append(left,badge);card.append(head);
+  const source=loc.record_source==="cms"?"CMS-sourced record":"Supplier-submitted record";
+  card.append(node("div","meta",source+(loc.cms_provider_id?" · CMS ID "+loc.cms_provider_id:"")+(loc.approved_at?" · Approved "+date(loc.approved_at):"")));
+  const actions=node("div","item-actions");const edit=node("button","secondary","Request correction");edit.disabled=activeAccount.account_status!=="approved"||loc.listing_status==="suspended";edit.addEventListener("click",()=>openEdit(loc));actions.append(edit);card.append(actions);list.append(card);
+ });
+}
+function renderRequests(){
+ const list=$("requestList");list.replaceChildren();const pending=requests.filter(x=>x.request_status==="pending_review").length;$("pendingCount").textContent=pending;
+ if(!requests.length){list.append(node("div","empty","No listing requests submitted yet."));return}
+ requests.forEach(r=>{
+  const card=node("article","request"),head=node("div","item-head"),left=node("div");
+  const title=({new_location:"New location",update_location:"Location update",correction:"Listing correction",closure:"Listing closure"})[r.request_type]||r.request_type;
+  left.append(node("h3","",title),node("div","meta","Submitted "+date(r.submitted_at)));
+  head.append(left,node("span","badge "+r.request_status,statusLabel(r.request_status)));card.append(head);
+  const p=r.proposed_data||{};const detail=r.request_type==="new_location"?[p.location_name,p.city,p.state].filter(Boolean).join(" · "):[p.location_name,p.city,p.state].filter(Boolean).join(" · ");
+  if(detail)card.append(node("div","meta",detail));
+  if(r.rejection_reason)card.append(node("div","meta","DMEvia response: "+r.rejection_reason));
+  if(r.admin_notes&&r.request_status!=="rejected")card.append(node("div","meta","Admin note: "+r.admin_notes));
+  list.append(card);
+ });
+}
+async function loadAccountData(){
+ if(!activeAccount)return;
+ const [locRes,reqRes]=await Promise.all([
+  client.from("supplier_locations").select("id,account_id,cms_provider_id,record_source,cms_record,approved_overrides,supplier_location_name,supplier_email,supplier_website,service_areas,additional_equipment,description,listing_status,approved_at,created_at").eq("account_id",activeAccount.id).order("created_at",{ascending:false}),
+  client.from("supplier_change_requests").select("id,account_id,location_id,request_type,proposed_data,request_status,submitted_at,reviewed_at,admin_notes,rejection_reason").eq("account_id",activeAccount.id).order("submitted_at",{ascending:false})
+ ]);
+ if(locRes.error)throw locRes.error;if(reqRes.error)throw reqRes.error;locations=locRes.data||[];requests=reqRes.data||[];
+ renderBanner();renderLocations();renderRequests();
+}
+function openNew(){if(activeAccount?.account_status!=="approved")return;$("newLocationPanel").classList.remove("hidden");$("editLocationPanel").classList.add("hidden");$("newLocationPanel").scrollIntoView({behavior:"smooth",block:"start"})}
+function openEdit(loc){
+ const d=effective(loc);$("edit_location_id").value=loc.id;
+ const map={edit_name:["location_name","supplier_location_name","businessname","practicename"],edit_address1:["address_line1","practiceaddress1"],edit_address2:["address_line2","practiceaddress2"],edit_city:["city","practicecity"],edit_state:["state","practicestate"],edit_zip:["postal_code","practicezip9code"],edit_phone:["phone","telephonenumber"],edit_email:["email","supplier_email"],edit_website:["website","supplier_website"],edit_areas:["service_areas"],edit_equipment:["equipment_categories","additional_equipment"],edit_description:["description"]};
+ Object.entries(map).forEach(([id,keys])=>{const v=getValue(d,keys);$(id).value=Array.isArray(v)?v.join(", "):v});
+ $("editLocationPanel").classList.remove("hidden");$("newLocationPanel").classList.add("hidden");$("editLocationPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function collect(prefix){
+ const v=id=>$(prefix+id).value.trim();
+ const website=v("website");
+ if(website&&!/^https?:\/\//i.test(website))throw new Error("Website must begin with https:// or http://.");
+ return {location_name:v("name"),address_line1:v("address1"),address_line2:v("address2")||null,city:v("city"),state:v("state"),postal_code:v("zip"),phone:v("phone")||null,email:v("email")||null,website:website||null,service_areas:splitList(v("areas")),equipment_categories:splitList(v("equipment")),description:v("description")||null};
+}
+async function submitRequest(type,locationId,data,button,messageId){
+ button.disabled=true;const old=button.textContent;button.textContent="Submitting…";hideMessage(messageId);
+ try{
+  const payload={account_id:activeAccount.id,request_type:type,proposed_data:data,submitted_by:user.id,request_status:"pending_review"};
+  if(locationId)payload.location_id=locationId;
+  const {error}=await client.from("supplier_change_requests").insert(payload);if(error)throw error;
+  showMessage(messageId,"Your request has been submitted successfully. DMEvia will review it before any public listing changes are made.","success");
+  await loadAccountData();
+  if(type==="new_location")$("newLocationForm").reset();else $("editLocationForm").reset();
+ }catch(e){showMessage(messageId,e.message||"We couldn't submit your request. Please try again.","error")}
+ finally{button.disabled=false;button.textContent=old}
+}
+async function init(){
+ try{
+  const {data,error}=await client.auth.getSession();if(error)throw error;user=data.session?.user;
+  if(!user){location.href="supplier-sign-in.html?mode=login";return}
+  const {data:members,error:memberError}=await client.from("supplier_account_members").select("account_id,member_role,membership_status").eq("user_id",user.id).eq("membership_status","active");
+  if(memberError)throw memberError;
+  const ids=(members||[]).map(x=>x.account_id);
+  let query=client.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,review_note,npi_verification_status,created_at");
+  const result=ids.length?await query.in("id",ids):await query.eq("created_by",user.id);
+  if(result.error)throw result.error;accounts=result.data||[];
+  if(!accounts.length){showMessage("pageMessage","No supplier account is linked to this login. Please return to Supplier Sign-In and register, or contact DMEvia.","error");return}
+  $("pageMessage").style.display="none";$("dashboard").classList.remove("hidden");
+  if(accounts.length>1){$("accountPickerWrap").classList.remove("hidden");accounts.forEach(a=>{const o=node("option","",a.legal_business_name);o.value=a.id;$("accountPicker").append(o)});$("accountPicker").addEventListener("change",()=>{activeAccount=accounts.find(a=>a.id===$("accountPicker").value);loadAccountData().catch(e=>showMessage("pageMessage",e.message,"error"))})}
+  activeAccount=accounts[0];$("accountPicker").value=activeAccount.id;await loadAccountData();
+ }catch(e){showMessage("pageMessage",e.message||"Unable to load your supplier dashboard.","error")}
+}
+$("newLocationButton").addEventListener("click",openNew);$("cancelNew").addEventListener("click",()=>{$("newLocationPanel").classList.add("hidden");hideMessage("newMessage")});$("cancelEdit").addEventListener("click",()=>{$("editLocationPanel").classList.add("hidden");hideMessage("editMessage")});
+$("newLocationForm").addEventListener("submit",async e=>{e.preventDefault();if(activeAccount?.account_status!=="approved")return;try{const data=collect("new_");if(!data.location_name||!data.address_line1||!data.city||!data.state||!data.postal_code)throw new Error("Please complete all required location and address fields.");await submitRequest("new_location",null,data,$("newSubmit"),"newMessage")}catch(err){showMessage("newMessage",err.message,"error")}});
+$("editLocationForm").addEventListener("submit",async e=>{e.preventDefault();if(activeAccount?.account_status!=="approved")return;try{const data=collect("edit_");if(!data.location_name||!data.address_line1||!data.city||!data.state||!data.postal_code)throw new Error("Please complete all required location and address fields.");await submitRequest("correction",$("edit_location_id").value,data,$("editSubmit"),"editMessage")}catch(err){showMessage("editMessage",err.message,"error")}});
+$("signOut").addEventListener("click",async()=>{await client.auth.signOut();location.href="supplier-sign-in.html?mode=login"});
+init();
+</script>
+</body></html>
