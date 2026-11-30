@@ -122,6 +122,7 @@ function setMode(next){
  $("authArea").classList.remove("hidden");$("signedInArea").classList.add("hidden");
  $("tabs").classList.toggle("hidden",next==="forgot"||next==="reset");
  $("registrationFields").classList.toggle("hidden",next!=="signup");
+ ["businessName","businessType","contactName","phone"].forEach(id=>$(id).required=next==="signup");
  $("forgotButton").classList.toggle("hidden",next!=="login");
  $("switchFoot").classList.toggle("hidden",next==="reset");
  $("loginTab").classList.toggle("active",next==="login");$("signupTab").classList.toggle("active",next==="signup");
