@@ -164,8 +164,9 @@ function renderResults(rows){
   const phone=value(row,"telephonenumber");
   const isSupplierSubmitted=row.dmevia_source==="supplier_submitted";
   const accepts=!isSupplierSubmitted && /^(true|1|yes)$/i.test(value(row,"acceptsassignement"));
-  const badgeClass=isSupplierSubmitted?"submitted":accepts?"":"no";
-  const badgeText=isSupplierSubmitted?"Supplier-submitted":accepts?"Accepts assignment: Yes":"Assignment not indicated";
+  const hasDmeviaUpdate=row.dmevia_reviewed_update===true;
+  const badgeClass=(isSupplierSubmitted||hasDmeviaUpdate)?"submitted":accepts?"":"no";
+  const badgeText=isSupplierSubmitted?"Supplier-submitted":hasDmeviaUpdate?"CMS listing · DMEvia update":accepts?"Accepts assignment: Yes":"Assignment not indicated";
   const items=suppliesText(row).split("|").map(x=>x.trim()).filter(Boolean);
   const mapURL="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address);
   const card=document.createElement("article");card.className="supplier-card";
@@ -190,12 +191,21 @@ async function searchSuppliers(zip,category){
   const cmsMatches=cmsRows.filter(row=>categoryMatches(row,category));
   let submittedMatches=[];
   try{
-   const {data:submitted,error:submittedError}=await supplierDirectoryClient.from("supplier_locations").select("id,supplier_location_name,approved_overrides").eq("record_source","supplier_submitted").eq("listing_status","approved").filter("approved_overrides->>postal_code","like",zip+"%");
+   const {data:submitted,error:submittedError}=await supplierDirectoryClient.from("supplier_locations").select("id,cms_provider_id,record_source,supplier_location_name,approved_overrides").eq("listing_status","approved").filter("approved_overrides->>postal_code","like",zip+"%");
    if(submittedError)throw submittedError;
-   submittedMatches=(submitted||[]).map(row=>{
+   const approvedLocations=submitted||[];
+   const cmsOverrides=new Map(approvedLocations.filter(x=>x.record_source==="cms"&&x.cms_provider_id!==null).map(x=>[String(x.cms_provider_id),x.approved_overrides||{}]));
+   const dmeviaCmsRows=cmsRows.map(row=>{
+    const providerId=value(row,"provider_id"),o=cmsOverrides.get(providerId);
+    if(!o)return row;
+    return {...row,businessname:o.location_name||row.businessname,practiceaddress1:o.address_line1||row.practiceaddress1,practiceaddress2:o.address_line2||row.practiceaddress2,practicecity:o.city||row.practicecity,practicestate:o.state||row.practicestate,practicezip9code:o.postal_code||row.practicezip9code,telephonenumber:o.phone||row.telephonenumber,supplieslist:Array.isArray(o.equipment_categories)?o.equipment_categories.join("|"):row.supplieslist,dmevia_reviewed_update:true};
+   });
+   const submittedCmsMatches=dmeviaCmsRows.filter(row=>categoryMatches(row,category));
+   submittedMatches=approvedLocations.filter(row=>row.record_source==="supplier_submitted").map(row=>{
     const o=row.approved_overrides||{};
     return {businessname:row.supplier_location_name||o.location_name,practiceaddress1:o.address_line1,practiceaddress2:o.address_line2,practicecity:o.city,practicestate:o.state,practicezip9code:o.postal_code,telephonenumber:o.phone,supplieslist:Array.isArray(o.equipment_categories)?o.equipment_categories.join("|"):"",acceptsassignement:"",dmevia_source:"supplier_submitted"};
    }).filter(row=>categoryMatches(row,category));
+   cmsMatches.splice(0,cmsMatches.length,...submittedCmsMatches);
   }catch(submittedError){console.warn("Could not load approved DMEvia supplier-submitted listings:",submittedError)}
   const matches=[...cmsMatches,...submittedMatches];
   renderResults(matches);
