@@ -55,10 +55,6 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 </script>
 <style>
 /* DMEvia supplier account access */
-.supplier-access{position:relative;z-index:60;display:flex;justify-content:flex-end;align-items:center;padding:8px max(20px,calc((100% - 1160px)/2));background:#071326;border-bottom:1px solid rgba(20,198,178,.24);font-family:inherit}
-.supplier-access a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 17px;border-radius:999px;background:linear-gradient(135deg,#16c6b2,#3b82f6);color:#071326!important;text-decoration:none!important;font-size:14px;font-weight:800;line-height:1.25;box-shadow:0 5px 18px rgba(22,198,178,.18)}
-.supplier-access a:hover{filter:brightness(1.08);transform:translateY(-1px)}
-@media(max-width:600px){.supplier-access{padding:7px 16px}.supplier-access a{padding:8px 14px;font-size:13px}}
 </style>
 <!-- Google Analytics 4 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -72,11 +68,10 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 
 </head>
 <body>
-<div class="supplier-access" role="navigation" aria-label="Supplier account"><a href="supplier-sign-in.html">Supplier Sign In <span aria-hidden="true">→</span></a></div>
 <div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
 <header>
 <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:32px;height:32px;flex-shrink:0;display:block"><defs><linearGradient id="dmeviaLogoGradient1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14d6c0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M32 3C18.7 3 9 13.4 9 26c0 17 23 35 23 35s23-18 23-35C55 13.4 45.3 3 32 3z" fill="url(#dmeviaLogoGradient1)"/><path d="M28 15h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#0a1230"/></svg><span style="color:inherit">DME<b style="color:#14d6c0;font-weight:700">via</b></span></a>
-<nav><a href="index.html">Home</a><a href="rule-radar.html">Rule Radar</a><a href="#directory">Find Suppliers</a><a class="nav-cta" href="contact.html">Contact Us</a></nav>
+<nav><a href="index.html">Home</a><a href="rule-radar.html">Rule Radar</a><a href="#directory">Find Suppliers</a><a class="nav-cta" href="supplier-sign-in.html">Supplier Sign In →</a><a class="nav-cta" href="contact.html">Contact Us</a></nav>
 </header>
 <section class="hero"><div class="eyebrow"><span class="pulse"></span> DME Supplier Discovery</div><h1>Find the Right <span class="gradient">DME Supplier</span> Near You.</h1><p>Discover durable medical equipment suppliers by location and equipment category. Start with a ZIP code and explore your options.</p></section>
 <section class="search-panel" id="directory"><div class="search-heading"><h2>Find suppliers in your area</h2><span>Search the US supplier directory</span></div>
