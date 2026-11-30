@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071326"><title>Supplier Reviews | DMEvia Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#071326;--panel:#101f3b;--teal:#16c6b2;--blue:#60a5fa;--purple:#987cff;--white:#f5f8ff;--muted:#aab8d0;--line:rgba(170,184,208,.2);--red:#fda4af;--gold:#fcd34d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:var(--white);background:radial-gradient(circle at 8% 0%,rgba(22,198,178,.16),transparent 30rem),radial-gradient(circle at 95% 20%,rgba(120,92,246,.2),transparent 32rem),linear-gradient(145deg,#071326,#0a1732 55%,#101a3d)}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);background:rgba(7,19,38,.7);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}.brand{font-weight:900;font-size:1.4rem;letter-spacing:-.06em}.brand span{color:var(--teal)}.nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.nav a,.nav button{font-size:.85rem;color:var(--muted)}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:800;background:linear-gradient(110deg,var(--teal),#6ee7d8);color:#061b27}button:disabled{opacity:.55;cursor:wait}.secondary{background:#1a3452;border:1px solid var(--line);color:var(--white)}.danger{background:rgba(244,63,94,.13);border:1px solid rgba(253,164,175,.35);color:#fecdd3}.blue{background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.35);color:#dbeafe}
+main{width:min(1160px,calc(100% - 32px));margin:42px auto 80px}.eyebrow{color:var(--teal);font-size:.74rem;text-transform:uppercase;letter-spacing:.17em;font-weight:850}h1{font-size:clamp(2rem,5vw,3.35rem);letter-spacing:-.055em;line-height:1.08;margin:12px 0}.intro{max-width:760px;color:var(--muted);line-height:1.7;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:26px 0}.stat,.panel,.card{background:rgba(16,31,59,.82);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.16)}.stat{padding:17px 19px}.stat span{display:block;color:var(--muted);font-size:.82rem}.stat strong{display:block;font-size:1.8rem;margin-top:4px}.panel{padding:clamp(17px,3vw,26px)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.toolbar h2{margin:0;font-size:1.2rem}.filters{display:flex;gap:9px;flex-wrap:wrap}input,select,textarea{font:inherit;color:var(--white);background:#091a31;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}.filters input{width:min(260px,100%)}.filters select{width:190px}select option{background:#091a31}
+.list{display:grid;gap:12px}.card{padding:17px;background:rgba(7,19,38,.48);box-shadow:none}.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.card h3{margin:0 0 6px;font-size:1.05rem}.meta{color:var(--muted);font-size:.82rem;line-height:1.65;overflow-wrap:anywhere}.badge{display:inline-flex;padding:6px 10px;border-radius:99px;font-size:.72rem;font-weight:850;border:1px solid rgba(96,165,250,.4);color:#dbeafe;white-space:nowrap}.badge.approved{color:#a7f3d0;border-color:rgba(22,198,178,.4)}.badge.rejected{color:#fecdd3;border-color:rgba(253,164,175,.4)}.badge.needs_information{color:#fde68a;border-color:rgba(252,211,77,.4)}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px;margin-top:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.actions button{font-size:.8rem;padding:9px 12px}.note{margin-top:13px;padding:12px 14px;border-radius:10px;background:rgba(252,211,77,.08);border:1px solid rgba(252,211,77,.2);color:#fef3c7;font-size:.82rem;line-height:1.55}.empty,.message{text-align:center;padding:34px 14px;color:var(--muted);line-height:1.65}.message.error{color:#fecdd3}.hidden{display:none!important}.notice{margin-top:16px;color:var(--muted);font-size:.8rem;line-height:1.6}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.details{grid-template-columns:1fr}.cardhead{align-items:flex-start}.filters,.filters>*{width:100%}.nav{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a class="brand" href="index.html">DME<span>via</span></a><nav class="nav"><a href="rule-radar-admin.html">Rule Radar Admin</a><button class="secondary" id="signOut">Sign out</button></nav></header>
+<main><div class="eyebrow">Restricted administrator access</div><h1>Supplier <span style="color:var(--teal)">Review Desk</span></h1><p class="intro">Review new supplier registrations before approval. Approvals do not certify a supplier or verify its NPI; they authorize the supplier account to proceed with DMEvia's listing workflow.</p>
+<div id="pageMessage" class="message">Checking administrator access…</div>
+<section id="app" class="hidden">
+<div class="stats"><div class="stat"><span>Awaiting review</span><strong id="pendingCount">0</strong></div><div class="stat"><span>Approved</span><strong id="approvedCount">0</strong></div><div class="stat"><span>Needs information / rejected</span><strong id="attentionCount">0</strong></div></div>
+<section class="panel"><div class="toolbar"><h2>Supplier registrations</h2><div class="filters"><input id="search" type="search" placeholder="Search business or email" aria-label="Search supplier registrations"><select id="filter" aria-label="Filter supplier status"><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="needs_information">Needs information</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select></div></div><div id="list" class="list"><div class="empty">Loading registrations…</div></div></section>
+<p class="notice">Supplier account approval is separate from CMS matching and NPI verification. Keep NPI status as Unverified unless it has been independently checked. Every decision is recorded with the reviewing administrator and timestamp.</p>
+</section></main>
+<script>
+const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);let rows=[];
+function msg(t,error=false){$("pageMessage").textContent=t;$("pageMessage").classList.toggle("error",error)}
+function date(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}
+function label(s){return ({pending_review:"Pending review",approved:"Approved",needs_information:"Needs information",rejected:"Rejected",suspended:"Suspended"})[s]||s}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function render(){
+ const term=$("search").value.trim().toLowerCase(),f=$("filter").value;
+ const visible=rows.filter(r=>(f==="all"||r.account_status===f)&&(!term||[r.legal_business_name,r.contact_email,r.contact_person,r.npi].some(v=>(v||"").toLowerCase().includes(term))));
+ const list=$("list");list.replaceChildren();
+ if(!visible.length){list.append(node("div","empty",rows.length?"No registrations match this filter.":"There are no supplier registrations yet."));return}
+ visible.forEach(r=>{
+  const card=node("article","card"),head=node("div","cardhead"),left=node("div"),title=node("h3","",r.legal_business_name),sub=node("div","meta",r.contact_person+" · "+r.contact_email);
+  left.append(title,sub);const badge=node("span","badge "+r.account_status,label(r.account_status));head.append(left,badge);card.append(head);
+  const details=node("div","details");
+  [["Business type",r.business_type==="individual"?"Individual":"Organization"],["Phone",r.contact_phone],["NPI",r.npi||"Not provided"],["NPI status",r.npi_verification_status||"Unverified"],["Website",r.website_url||"Not provided"],["Registered",date(r.created_at)],["Last reviewed",date(r.reviewed_at)]].forEach(([k,v])=>{const x=node("div","meta");const b=node("strong","",k+": ");x.append(b,document.createTextNode(v||"—"));details.append(x)});
+  card.append(details);
+  if(r.review_note){card.append(node("div","note","Review note: "+r.review_note))}
+  if(r.account_status==="pending_review"){
+   const actions=node("div","actions");
+   const approve=node("button","","Approve account");approve.addEventListener("click",()=>review(r,"approved"));actions.append(approve);
+   const more=node("button","blue","Request information");more.addEventListener("click",()=>review(r,"needs_information"));actions.append(more);
+   const reject=node("button","danger","Reject");reject.addEventListener("click",()=>review(r,"rejected"));actions.append(reject);card.append(actions);
+  }
+  list.append(card);
+ });
+}
+async function load(){
+ const {data,error}=await client.from("supplier_accounts").select("id,legal_business_name,business_type,npi,npi_type,npi_verification_status,contact_person,contact_email,contact_phone,website_url,account_status,created_at,updated_at,reviewed_at,reviewed_by,review_note").order("created_at",{ascending:false});
+ if(error)throw error;rows=data||[];
+ $("pendingCount").textContent=rows.filter(x=>x.account_status==="pending_review").length;
+ $("approvedCount").textContent=rows.filter(x=>x.account_status==="approved").length;
+ $("attentionCount").textContent=rows.filter(x=>["needs_information","rejected","suspended"].includes(x.account_status)).length;render();
+}
+async function review(row,decision){
+ let note=null;
+ if(decision!=="approved"){note=prompt(decision==="rejected"?"Please enter the reason for rejecting this registration:":"What information should the supplier provide?");if(note===null)return;if(!note.trim()){alert("A note is required for this decision.");return}}
+ const verb=decision==="approved"?"approve":decision==="rejected"?"reject":"request more information";
+ if(!confirm("Are you sure you want to "+verb+" "+row.legal_business_name+"?"))return;
+ const buttons=[...document.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+ try{const{error}=await client.rpc("admin_review_supplier_account",{p_account_id:row.id,p_decision:decision,p_note:note});if(error)throw error;await load();alert("Decision saved: "+label(decision)+".")}
+ catch(e){alert("Could not save the review decision: "+(e.message||"Please try again."))}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+async function init(){
+ try{const{data,error}=await client.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){msg("Please sign in with your DMEvia administrator account.",true);return}
+ const{data:role,error:roleError}=await client.from("dmevia_admins").select("role").eq("user_id",user.id).maybeSingle();if(roleError)throw roleError;if(!role||role.role!=="admin"){msg("This account is not authorised to access supplier reviews.",true);return}
+ $("pageMessage").classList.add("hidden");$("app").classList.remove("hidden");await load();
+ }catch(e){msg("Could not load supplier reviews: "+(e.message||"Unknown error"),true)}
+}
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("signOut").addEventListener("click",async()=>{await client.auth.signOut();location.href="account.html?mode=login"});
+init();
+</script></body></html>
