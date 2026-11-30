@@ -142,8 +142,10 @@ async function ensureSupplierAccount(user){
  if(readError)throw readError;if(existing)return existing;
  const meta=user.user_metadata||{};if(!meta.supplier_business_name)return null;
  const payload={legal_business_name:String(meta.supplier_business_name).trim(),business_type:meta.supplier_business_type==="individual"?"individual":"organization",contact_person:String(meta.supplier_contact_person||"").trim(),contact_email:user.email,contact_phone:String(meta.supplier_contact_phone||"").trim(),website_url:meta.supplier_website_url||null,npi:meta.supplier_npi||null,npi_type:meta.supplier_npi_type||null,created_by:user.id,account_status:"pending_review",npi_verification_status:"unverified"};
- const {data:created,error:createError}=await supabaseClient.from("supplier_accounts").insert(payload).select("id,legal_business_name,business_type,account_status,npi_verification_status").single();
- if(createError)throw createError;return created;
+ const {error:createError}=await supabaseClient.from("supplier_accounts").insert(payload);
+ if(createError)throw createError;
+ const {data:created,error:verifyError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status").eq("created_by",user.id).single();
+ if(verifyError)throw verifyError;return created;
 }
 function showSignedIn(user,account){
  $("authArea").classList.add("hidden");$("signedInArea").classList.remove("hidden");$("signedInEmail").textContent=user.email||"";
