@@ -82,7 +82,7 @@ footer{text-align:center;color:#8296ad;font-size:.78rem;padding:0 20px 26px}
 <div class="field full"><label for="businessName">Legal business name *</label><input id="businessName" maxlength="200" autocomplete="organization" placeholder="Your registered business name" required></div>
 <div class="field"><label for="businessType">Business type *</label><select id="businessType" required><option value="organization">Organization</option><option value="individual">Individual / Sole proprietor</option></select></div>
 <div class="field"><label for="contactName">Contact person's name *</label><input id="contactName" maxlength="160" autocomplete="name" placeholder="Full name" required></div>
-<div class="field"><label for="phone">Business phone *</label><input id="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+1 555 555 0100" required></div>
+<div class="field"><label for="phone">Business phone *</label><input id="phone" type="tel" inputmode="tel" maxlength="14" autocomplete="tel-national" placeholder="(555) 555-0123" required><div class="hint">Enter a 10-digit US phone number.</div></div>
 <div class="field"><label for="website">Website (optional)</label><input id="website" type="url" placeholder="https://example.com"></div>
 <div class="field"><label for="npi">NPI (optional)</label><input id="npi" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit NPI"><div class="hint">NPI is collected separately; it is not part of the CMS supplier dataset and is not verified at signup.</div></div>
 <div class="field"><label for="npiType">NPI type</label><select id="npiType"><option value="">Not provided</option><option value="type_1">Type 1 – Individual</option><option value="type_2">Type 2 – Organization</option></select></div>
@@ -117,6 +117,9 @@ let mode="login";
 $("year").textContent=new Date().getFullYear();
 function showMessage(text,type){message.textContent=text;message.className="message "+type}
 function clearMessage(){message.textContent="";message.className="message"}
+function phoneDigits(value){let digits=String(value||"").replace(/\D/g,"");if(digits.length===11&&digits[0]==="1")digits=digits.slice(1);return digits}
+function formatPhone(value){const digits=phoneDigits(value).slice(0,10);if(digits.length<=3)return digits;if(digits.length<=6)return "("+digits.slice(0,3)+") "+digits.slice(3);return "("+digits.slice(0,3)+") "+digits.slice(3,6)+"-"+digits.slice(6)}
+$("phone").addEventListener("input",()=>{$("phone").value=formatPhone($("phone").value)});
 function setMode(next){
  mode=next;clearMessage();
  $("authArea").classList.remove("hidden");$("signedInArea").classList.add("hidden");
@@ -162,7 +165,8 @@ form.addEventListener("submit",async event=>{
  try{
   if(mode==="signup"){
    const businessName=$("businessName").value.trim(),contactName=$("contactName").value.trim(),phone=$("phone").value.trim(),website=$("website").value.trim(),npi=$("npi").value.trim(),npiType=$("npiType").value;
-   if(businessName.length<2||contactName.length<2||phone.length<7)throw new Error("Please complete the required business and contact details.");
+   if(businessName.length<2||contactName.length<2)throw new Error("Please complete the required business and contact details.");
+   if(phoneDigits(phone).length!==10)throw new Error("Please enter a valid 10-digit US business phone number.");
    if(npi&&!/^\d{10}$/.test(npi))throw new Error("If provided, NPI must contain exactly 10 digits.");
    if(website&&!/^https?:\/\//i.test(website))throw new Error("Please enter a website beginning with https:// or http://.");
    if(npi&&!npiType)throw new Error("Please select the NPI type when providing an NPI.");
