@@ -163,6 +163,7 @@ async function submitRequest(type,locationId,data,button,messageId){
   showMessage(messageId,"Your request has been submitted successfully. DMEvia will review it before any public listing changes are made.","success");
   await loadAccountData();
   if(type==="new_location")$("newLocationForm").reset();else $("editLocationForm").reset();
+  $("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){showMessage(messageId,e.message||"We couldn't submit your request. Please try again.","error")}
  finally{button.disabled=false;button.textContent=old}
 }
