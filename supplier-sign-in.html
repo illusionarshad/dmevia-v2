@@ -138,21 +138,21 @@ $("loginTab").addEventListener("click",()=>setMode("login"));
 $("signupTab").addEventListener("click",()=>setMode("signup"));
 $("forgotButton").addEventListener("click",()=>setMode("forgot"));
 async function ensureSupplierAccount(user){
- const {data:existing,error:readError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status").eq("created_by",user.id).limit(1).maybeSingle();
+ const {data:existing,error:readError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status,review_note").eq("created_by",user.id).limit(1).maybeSingle();
  if(readError)throw readError;if(existing)return existing;
  const meta=user.user_metadata||{};if(!meta.supplier_business_name)return null;
  const payload={legal_business_name:String(meta.supplier_business_name).trim(),business_type:meta.supplier_business_type==="individual"?"individual":"organization",contact_person:String(meta.supplier_contact_person||"").trim(),contact_email:user.email,contact_phone:String(meta.supplier_contact_phone||"").trim(),website_url:meta.supplier_website_url||null,npi:meta.supplier_npi||null,npi_type:meta.supplier_npi_type||null,created_by:user.id,account_status:"pending_review",npi_verification_status:"unverified"};
  const {error:createError}=await supabaseClient.from("supplier_accounts").insert(payload);
  if(createError)throw createError;
  const {data:created,error:verifyError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status").eq("created_by",user.id).single();
- if(verifyError)throw verifyError;return created;
+ if(verifyError)throw verifyError;\n const {error:notifyError}=await supabaseClient.functions.invoke("notify-supplier-registration",{body:{account_id:created.id}});\n if(notifyError)console.warn("Supplier registration email notification was not sent:",notifyError.message);\n return created;
 }
 function showSignedIn(user,account){
  $("authArea").classList.add("hidden");$("signedInArea").classList.remove("hidden");$("signedInEmail").textContent=user.email||"";
- const status=account?.account_status||"not_registered",labels={pending_review:"Pending review",approved:"Approved",suspended:"Suspended",rejected:"Needs attention"};
+ const status=account?.account_status||"not_registered",labels={pending_review:"Pending review",approved:"Approved",needs_information:"Information requested",suspended:"Suspended",rejected:"Needs attention"};
  $("accountStatus").querySelector(".status-pill").textContent=labels[status]||"Supplier registration needed";
- $("accountStatus").querySelector("p").textContent=status==="pending_review"?"Your supplier account has been received. DMEvia will review it before approval. You can sign in again later to check status.":status==="approved"?"Your supplier account is approved. The full location-management workspace is being prepared.":status==="rejected"?"Your supplier account needs attention. Please contact DMEvia for the next steps.":status==="suspended"?"Your supplier account is currently suspended. Please contact DMEvia.":"This email is signed in, but no supplier registration is associated with it. Please sign out and create a free supplier account, or contact DMEvia if you believe this is an error.";
- $("accountSummary").textContent=account?"Business: "+account.legal_business_name+" · NPI status: "+(account.npi_verification_status||"unverified"):"";
+ $("accountStatus").querySelector("p").textContent=status==="pending_review"?"Your supplier account has been received. DMEvia will review it before approval. You can sign in again later to check status.":status==="approved"?"Your supplier account is approved. The full location-management workspace is being prepared.":status==="needs_information"?"DMEvia needs additional information before it can approve your supplier account. Please review the note below and contact info@dmevia.com.":status==="rejected"?"Your supplier account needs attention. Please contact DMEvia for the next steps.":status==="suspended"?"Your supplier account is currently suspended. Please contact DMEvia.":"This email is signed in, but no supplier registration is associated with it. Please sign out and create a free supplier account, or contact DMEvia if you believe this is an error.";
+ $("accountSummary").textContent=account?"Business: "+account.legal_business_name+" · NPI status: "+(account.npi_verification_status||"unverified")+(account.review_note?" · Review note: "+account.review_note:""):"";
 }
 async function loadUser(user){const account=await ensureSupplierAccount(user);showSignedIn(user,account)}
 form.addEventListener("submit",async event=>{
