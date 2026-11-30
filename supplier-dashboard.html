@@ -43,10 +43,10 @@ select,input,textarea{width:100%;font:inherit;color:var(--white);background:#091
 <div class="field full"><label for="new_name">Location / business name *</label><input id="new_name" maxlength="200" required></div>
 <div class="field"><label for="new_address1">Street address *</label><input id="new_address1" maxlength="200" required></div>
 <div class="field"><label for="new_address2">Suite / unit (optional)</label><input id="new_address2" maxlength="200"></div>
-<div class="field"><label for="new_city">City *</label><input id="new_city" maxlength="100" required></div>
-<div class="field"><label for="new_state">State *</label><input id="new_state" maxlength="100" required></div>
+<div class="field"><label for="new_state">State *</label><select id="new_state" required><option value="">Select state</option></select></div>
+<div class="field"><label for="new_city">City *</label><select id="new_city" required disabled><option value="">Select a state first</option></select><input id="new_city_other" class="hidden" maxlength="100" placeholder="Enter city name"></div>
 <div class="field"><label for="new_zip">ZIP code *</label><input id="new_zip" maxlength="20" required></div>
-<div class="field"><label for="new_phone">Location phone</label><input id="new_phone" type="tel" maxlength="40"></div>
+<div class="field"><label for="new_phone">Location phone</label><input id="new_phone" type="tel" inputmode="tel" maxlength="14" placeholder="(555) 555-0123" autocomplete="tel-national"><div class="hint">Enter a 10-digit US phone number.</div></div>
 <div class="field"><label for="new_email">Location email</label><input id="new_email" type="email" maxlength="254"></div>
 <div class="field"><label for="new_website">Website</label><input id="new_website" type="url" placeholder="https://example.com"></div>
 <div class="field"><label for="new_areas">Service areas</label><input id="new_areas" placeholder="e.g. Houston, Katy, Sugar Land"></div>
@@ -64,10 +64,10 @@ select,input,textarea{width:100%;font:inherit;color:var(--white);background:#091
 <div class="field full"><label for="edit_name">Location / business name *</label><input id="edit_name" maxlength="200" required></div>
 <div class="field"><label for="edit_address1">Street address *</label><input id="edit_address1" maxlength="200" required></div>
 <div class="field"><label for="edit_address2">Suite / unit</label><input id="edit_address2" maxlength="200"></div>
-<div class="field"><label for="edit_city">City *</label><input id="edit_city" maxlength="100" required></div>
-<div class="field"><label for="edit_state">State *</label><input id="edit_state" maxlength="100" required></div>
+<div class="field"><label for="edit_state">State *</label><select id="edit_state" required><option value="">Select state</option></select></div>
+<div class="field"><label for="edit_city">City *</label><select id="edit_city" required disabled><option value="">Select a state first</option></select><input id="edit_city_other" class="hidden" maxlength="100" placeholder="Enter city name"></div>
 <div class="field"><label for="edit_zip">ZIP code *</label><input id="edit_zip" maxlength="20" required></div>
-<div class="field"><label for="edit_phone">Location phone</label><input id="edit_phone" type="tel" maxlength="40"></div>
+<div class="field"><label for="edit_phone">Location phone</label><input id="edit_phone" type="tel" inputmode="tel" maxlength="14" placeholder="(555) 555-0123" autocomplete="tel-national"><div class="hint">Enter a 10-digit US phone number.</div></div>
 <div class="field"><label for="edit_email">Location email</label><input id="edit_email" type="email" maxlength="254"></div>
 <div class="field"><label for="edit_website">Website</label><input id="edit_website" type="url" placeholder="https://example.com"></div>
 <div class="field"><label for="edit_areas">Service areas</label><input id="edit_areas"></div>
@@ -93,6 +93,42 @@ function statusLabel(s){return ({pending_review:"Pending review",approved:"Appro
 function splitList(v){return (v||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,30)}
 function effective(loc){return {...(loc.cms_record||{}),...(loc.approved_overrides||{})}}
 function getValue(obj,keys){for(const key of keys){if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key]}return ""}
+const US_STATES=[["AL","Alabama","01"],["AK","Alaska","02"],["AZ","Arizona","04"],["AR","Arkansas","05"],["CA","California","06"],["CO","Colorado","08"],["CT","Connecticut","09"],["DE","Delaware","10"],["DC","District of Columbia","11"],["FL","Florida","12"],["GA","Georgia","13"],["HI","Hawaii","15"],["ID","Idaho","16"],["IL","Illinois","17"],["IN","Indiana","18"],["IA","Iowa","19"],["KS","Kansas","20"],["KY","Kentucky","21"],["LA","Louisiana","22"],["ME","Maine","23"],["MD","Maryland","24"],["MA","Massachusetts","25"],["MI","Michigan","26"],["MN","Minnesota","27"],["MS","Mississippi","28"],["MO","Missouri","29"],["MT","Montana","30"],["NE","Nebraska","31"],["NV","Nevada","32"],["NH","New Hampshire","33"],["NJ","New Jersey","34"],["NM","New Mexico","35"],["NY","New York","36"],["NC","North Carolina","37"],["ND","North Dakota","38"],["OH","Ohio","39"],["OK","Oklahoma","40"],["OR","Oregon","41"],["PA","Pennsylvania","42"],["RI","Rhode Island","44"],["SC","South Carolina","45"],["SD","South Dakota","46"],["TN","Tennessee","47"],["TX","Texas","48"],["UT","Utah","49"],["VT","Vermont","50"],["VA","Virginia","51"],["WA","Washington","53"],["WV","West Virginia","54"],["WI","Wisconsin","55"],["WY","Wyoming","56"],["AS","American Samoa","60"],["GU","Guam","66"],["MP","Northern Mariana Islands","69"],["PR","Puerto Rico","72"],["VI","U.S. Virgin Islands","78"]];
+const cityCache=new Map();
+function setupAddressDropdown(prefix){
+ const state=$(prefix+"state"),city=$(prefix+"city"),other=$(prefix+"city_other");
+ US_STATES.forEach(([abbr,name])=>{const opt=node("option","",name);opt.value=name;state.append(opt)});
+ state.addEventListener("change",()=>loadCities(prefix,""));
+ city.addEventListener("change",()=>{const isOther=city.value==="__other__";other.classList.toggle("hidden",!isOther);other.required=isOther;if(!isOther)other.value=""});
+}
+async function loadCities(prefix,selectedCity){
+ const state=$(prefix+"state").value,city=$(prefix+"city"),other=$(prefix+"city_other");
+ city.replaceChildren();city.disabled=true;other.classList.add("hidden");other.required=false;other.value="";
+ if(!state){city.append(node("option","","Select a state first"));return}
+ const stateInfo=US_STATES.find(x=>x[1]===state);
+ try{
+  let names=cityCache.get(state);
+  if(!names){
+   const response=await fetch("https://api.census.gov/data/2024/acs/acs5?get=NAME&for=place:*&in=state:"+stateInfo[2]);
+   if(!response.ok)throw new Error("City list unavailable");
+   const rows=await response.json();
+   names=[...new Set(rows.slice(1).map(row=>String(row[0]).split(",")[0].replace(/\s+(city|town|CDP|village|borough|municipality)$/i,"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   cityCache.set(state,names);
+  }
+  city.replaceChildren(node("option","","Select city"));
+  names.forEach(name=>{const opt=node("option","",name);opt.value=name;city.append(opt)});
+  const otherOpt=node("option","","Other / not listed");otherOpt.value="__other__";city.append(otherOpt);city.disabled=false;
+  if(selectedCity){const match=[...city.options].find(o=>o.value.toLowerCase()===selectedCity.toLowerCase());if(match)city.value=match.value;else{city.value="__other__";other.classList.remove("hidden");other.required=true;other.value=selectedCity}}
+ }catch(error){
+  city.replaceChildren(node("option","","City list could not load"));
+  const opt=node("option","","Enter city manually");opt.value="__other__";city.append(opt);city.disabled=false;city.value="__other__";other.classList.remove("hidden");other.required=true;other.value=selectedCity||"";
+ }
+}
+function phoneDigits(value){let digits=String(value||"").replace(/\D/g,"");if(digits.length===11&&digits[0]==="1")digits=digits.slice(1);return digits}
+function formatPhone(value){const digits=phoneDigits(value).slice(0,10);if(digits.length<=3)return digits;if(digits.length<=6)return "("+digits.slice(0,3)+") "+digits.slice(3);return "("+digits.slice(0,3)+") "+digits.slice(3,6)+"-"+digits.slice(6)}
+function setupPhone(id){const input=$(id);input.addEventListener("input",()=>{input.value=formatPhone(input.value)});input.addEventListener("blur",()=>{if(input.value)input.value=formatPhone(input.value)})}
+function validatePhone(value,required=false){const digits=phoneDigits(value);if(!digits.length&&!required)return "";if(digits.length!==10)throw new Error("Please enter a valid 10-digit US phone number.");return digits}
+["new_","edit_"].forEach(prefix=>{setupAddressDropdown(prefix);setupPhone(prefix+"phone")});
 function renderBanner(){
  const s=activeAccount.account_status,wrap=$("statusBanner");wrap.className="banner"+(s==="approved"?" approved":"");
  const icon=s==="approved"?"✓":s==="needs_information"?"!":"⏳";
@@ -142,17 +178,21 @@ async function loadAccountData(){
  renderBanner();renderLocations();renderRequests();
 }
 function openNew(){if(activeAccount?.account_status!=="approved")return;$("newLocationPanel").classList.remove("hidden");$("editLocationPanel").classList.add("hidden");$("newLocationPanel").scrollIntoView({behavior:"smooth",block:"start"})}
-function openEdit(loc){
+async function openEdit(loc){
  const d=effective(loc);$("edit_location_id").value=loc.id;
  const map={edit_name:["location_name","supplier_location_name","businessname","practicename"],edit_address1:["address_line1","practiceaddress1"],edit_address2:["address_line2","practiceaddress2"],edit_city:["city","practicecity"],edit_state:["state","practicestate"],edit_zip:["postal_code","practicezip9code"],edit_phone:["phone","telephonenumber"],edit_email:["email","supplier_email"],edit_website:["website","supplier_website"],edit_areas:["service_areas"],edit_equipment:["equipment_categories","additional_equipment"],edit_description:["description"]};
- Object.entries(map).forEach(([id,keys])=>{const v=getValue(d,keys);$(id).value=Array.isArray(v)?v.join(", "):v});
+ Object.entries(map).forEach(([id,keys])=>{const v=getValue(d,keys);if(id!=="edit_city"&&id!=="edit_state")$(id).value=Array.isArray(v)?v.join(", "):v});
+ $("edit_state").value=getValue(d,["state","practicestate"]);await loadCities("edit_",getValue(d,["city","practicecity"]));
  $("editLocationPanel").classList.remove("hidden");$("newLocationPanel").classList.add("hidden");$("editLocationPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function collect(prefix){
  const v=id=>$(prefix+id).value.trim();
  const website=v("website");
  if(website&&!/^https?:\/\//i.test(website))throw new Error("Website must begin with https:// or http://.");
- return {location_name:v("name"),address_line1:v("address1"),address_line2:v("address2")||null,city:v("city"),state:v("state"),postal_code:v("zip"),phone:v("phone")||null,email:v("email")||null,website:website||null,service_areas:splitList(v("areas")),equipment_categories:splitList(v("equipment")),description:v("description")||null};
+ const cityValue=v("city")==="__other__"?v("city_other"):v("city");
+ if(!cityValue)throw new Error("Please select a city or enter one manually.");
+ const phone=validatePhone(v("phone"),false);
+ return {location_name:v("name"),address_line1:v("address1"),address_line2:v("address2")||null,city:cityValue,state:v("state"),postal_code:v("zip"),phone:phone||null,email:v("email")||null,website:website||null,service_areas:splitList(v("areas")),equipment_categories:splitList(v("equipment")),description:v("description")||null};
 }
 async function submitRequest(type,locationId,data,button,messageId){
  button.disabled=true;const old=button.textContent;button.textContent="Submitting…";hideMessage(messageId);
@@ -162,7 +202,7 @@ async function submitRequest(type,locationId,data,button,messageId){
   const {error}=await client.from("supplier_change_requests").insert(payload);if(error)throw error;
   showMessage(messageId,"Your request has been submitted successfully. DMEvia will review it before any public listing changes are made.","success");
   await loadAccountData();
-  if(type==="new_location")$("newLocationForm").reset();else $("editLocationForm").reset();
+  if(type==="new_location"){$("newLocationForm").reset();$("new_city").replaceChildren(node("option","","Select a state first"));$("new_city").disabled=true;$("new_city_other").classList.add("hidden");}else{$("editLocationForm").reset();$("edit_city").replaceChildren(node("option","","Select a state first"));$("edit_city").disabled=true;$("edit_city_other").classList.add("hidden");}
   $("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){showMessage(messageId,e.message||"We couldn't submit your request. Please try again.","error")}
  finally{button.disabled=false;button.textContent=old}
