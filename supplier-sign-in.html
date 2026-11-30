@@ -148,6 +148,10 @@ async function ensureSupplierAccount(user){
  if(createError)throw createError;
  const {data:created,error:verifyError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status").eq("created_by",user.id).single();
  if(verifyError)throw verifyError;
+ // Notify DMEvia admin once, immediately after a new pending supplier account is created.
+ // Notification failure must not undo or block the supplier's registration.
+ const {error:notifyError}=await supabaseClient.functions.invoke("notify-supplier-registration",{body:{account_id:created.id}});
+ if(notifyError)console.error("Supplier registration notification failed:",notifyError);
  return created;
 }
 function showSignedIn(user,account){
