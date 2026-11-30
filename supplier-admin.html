@@ -63,7 +63,7 @@ async function review(row,decision){
  const verb=decision==="approved"?"approve":decision==="rejected"?"reject":"request more information";
  if(!confirm("Are you sure you want to "+verb+" "+row.legal_business_name+"?"))return;
  const buttons=[...document.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
- try{const{error}=await client.rpc("admin_review_supplier_account",{p_account_id:row.id,p_decision:decision,p_note:note});if(error)throw error;await load();alert("Decision saved: "+label(decision)+".")}
+ try{const{data,error}=await client.functions.invoke("review-supplier-account",{body:{account_id:row.id,decision,note}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||"Review was not saved");await load();alert("Decision saved: "+label(decision)+".")}
  catch(e){alert("Could not save the review decision: "+(e.message||"Please try again."))}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
