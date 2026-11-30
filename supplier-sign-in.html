@@ -145,7 +145,8 @@ async function ensureSupplierAccount(user){
  const {error:createError}=await supabaseClient.from("supplier_accounts").insert(payload);
  if(createError)throw createError;
  const {data:created,error:verifyError}=await supabaseClient.from("supplier_accounts").select("id,legal_business_name,business_type,account_status,npi_verification_status").eq("created_by",user.id).single();
- if(verifyError)throw verifyError;\n return created;
+ if(verifyError)throw verifyError;
+ return created;
 }
 function showSignedIn(user,account){
  $("authArea").classList.add("hidden");$("signedInArea").classList.remove("hidden");$("signedInEmail").textContent=user.email||"";
