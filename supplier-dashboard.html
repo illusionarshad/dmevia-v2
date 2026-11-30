@@ -45,7 +45,7 @@ select,input,textarea{width:100%;font:inherit;color:var(--white);background:#091
 <div class="field"><label for="new_address2">Suite / unit (optional)</label><input id="new_address2" maxlength="200"></div>
 <div class="field"><label for="new_state">State *</label><select id="new_state" required><option value="">Select state</option></select></div>
 <div class="field"><label for="new_city">City *</label><select id="new_city" required disabled><option value="">Select a state first</option></select><input id="new_city_other" class="hidden" maxlength="100" placeholder="Enter city name"></div>
-<div class="field"><label for="new_zip">ZIP code *</label><input id="new_zip" maxlength="20" required></div>
+<div class="field"><label for="new_zip">ZIP code *</label><input id="new_zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="5-digit ZIP" required><div class="hint">Enter a 5-digit US ZIP code.</div></div>
 <div class="field"><label for="new_phone">Location phone</label><input id="new_phone" type="tel" inputmode="tel" maxlength="14" placeholder="(555) 555-0123" autocomplete="tel-national"><div class="hint">Enter a 10-digit US phone number.</div></div>
 <div class="field"><label for="new_email">Location email</label><input id="new_email" type="email" maxlength="254"></div>
 <div class="field"><label for="new_website">Website</label><input id="new_website" type="url" placeholder="https://example.com"></div>
@@ -66,7 +66,7 @@ select,input,textarea{width:100%;font:inherit;color:var(--white);background:#091
 <div class="field"><label for="edit_address2">Suite / unit</label><input id="edit_address2" maxlength="200"></div>
 <div class="field"><label for="edit_state">State *</label><select id="edit_state" required><option value="">Select state</option></select></div>
 <div class="field"><label for="edit_city">City *</label><select id="edit_city" required disabled><option value="">Select a state first</option></select><input id="edit_city_other" class="hidden" maxlength="100" placeholder="Enter city name"></div>
-<div class="field"><label for="edit_zip">ZIP code *</label><input id="edit_zip" maxlength="20" required></div>
+<div class="field"><label for="edit_zip">ZIP code *</label><input id="edit_zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="5-digit ZIP" required><div class="hint">Enter a 5-digit US ZIP code.</div></div>
 <div class="field"><label for="edit_phone">Location phone</label><input id="edit_phone" type="tel" inputmode="tel" maxlength="14" placeholder="(555) 555-0123" autocomplete="tel-national"><div class="hint">Enter a 10-digit US phone number.</div></div>
 <div class="field"><label for="edit_email">Location email</label><input id="edit_email" type="email" maxlength="254"></div>
 <div class="field"><label for="edit_website">Website</label><input id="edit_website" type="url" placeholder="https://example.com"></div>
@@ -130,7 +130,9 @@ function phoneDigits(value){let digits=String(value||"").replace(/\D/g,"");if(di
 function formatPhone(value){const digits=phoneDigits(value).slice(0,10);if(digits.length<=3)return digits;if(digits.length<=6)return "("+digits.slice(0,3)+") "+digits.slice(3);return "("+digits.slice(0,3)+") "+digits.slice(3,6)+"-"+digits.slice(6)}
 function setupPhone(id){const input=$(id);input.addEventListener("input",()=>{input.value=formatPhone(input.value)});input.addEventListener("blur",()=>{if(input.value)input.value=formatPhone(input.value)})}
 function validatePhone(value,required=false){const digits=phoneDigits(value);if(!digits.length&&!required)return "";if(digits.length!==10)throw new Error("Please enter a valid 10-digit US phone number.");return digits}
-["new_","edit_"].forEach(prefix=>{setupAddressDropdown(prefix);setupPhone(prefix+"phone")});
+function setupZip(id){const input=$(id);input.addEventListener("input",()=>{input.value=input.value.replace(new RegExp("[^0-9]","g"),"").slice(0,5)})}
+function validateZip(value){const digits=String(value||"").replace(new RegExp("[^0-9]","g"),"");if(!/^[0-9]{5}$/.test(digits))throw new Error("Please enter a valid 5-digit US ZIP code.");return digits}
+["new_","edit_"].forEach(prefix=>{setupAddressDropdown(prefix);setupPhone(prefix+"phone");setupZip(prefix+"zip")});
 function renderBanner(){
  const s=activeAccount.account_status,wrap=$("statusBanner");wrap.className="banner"+(s==="approved"?" approved":"");
  const icon=s==="approved"?"✓":s==="needs_information"?"!":"⏳";
@@ -194,7 +196,7 @@ function collect(prefix){
  const cityValue=v("city")==="__other__"?v("city_other"):v("city");
  if(!cityValue)throw new Error("Please select a city or enter one manually.");
  const phone=validatePhone(v("phone"),false);
- return {location_name:v("name"),address_line1:v("address1"),address_line2:v("address2")||null,city:cityValue,state:v("state"),postal_code:v("zip"),phone:phone||null,email:v("email")||null,website:website||null,service_areas:splitList(v("areas")),equipment_categories:splitList(v("equipment")),description:v("description")||null};
+ return {location_name:v("name"),address_line1:v("address1"),address_line2:v("address2")||null,city:cityValue,state:v("state"),postal_code:validateZip(v("zip")),phone:phone||null,email:v("email")||null,website:website||null,service_areas:splitList(v("areas")),equipment_categories:splitList(v("equipment")),description:v("description")||null};
 }
 async function submitRequest(type,locationId,data,button,messageId){
  button.disabled=true;const old=button.textContent;button.textContent="Submitting…";hideMessage(messageId);
