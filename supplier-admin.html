@@ -18,13 +18,14 @@ main{width:min(1160px,calc(100% - 32px));margin:42px auto 80px}.eyebrow{color:va
 <section id="app" class="hidden">
 <div class="stats"><div class="stat"><span>Awaiting review</span><strong id="pendingCount">0</strong></div><div class="stat"><span>Approved</span><strong id="approvedCount">0</strong></div><div class="stat"><span>Needs information / rejected</span><strong id="attentionCount">0</strong></div></div>
 <section class="panel"><div class="toolbar"><h2>Supplier registrations</h2><div class="filters"><input id="search" type="search" placeholder="Search business or email" aria-label="Search supplier registrations"><select id="filter" aria-label="Filter supplier status"><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="needs_information">Needs information</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select></div></div><div id="list" class="list"><div class="empty">Loading registrations…</div></div></section>
+<section class="panel" style="margin-top:16px"><div class="toolbar"><h2>Location & listing requests</h2><div class="filters"><select id="requestFilter" aria-label="Filter listing requests"><option value="pending_review">Awaiting review</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div></div><div id="requestList" class="list"><div class="empty">Loading listing requests…</div></div></section>
 <p class="notice">Supplier account approval is separate from CMS matching and NPI verification. Keep NPI status as Unverified unless it has been independently checked. Every decision is recorded with the reviewing administrator and timestamp.</p>
 </section></main>
 <script>
 const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);let rows=[];
+const $=id=>document.getElementById(id);let rows=[],changeRequests=[];
 function msg(t,error=false){$("pageMessage").textContent=t;$("pageMessage").classList.toggle("error",error)}
 function date(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}
 function label(s){return ({pending_review:"Pending review",approved:"Approved",needs_information:"Needs information",rejected:"Rejected",suspended:"Suspended"})[s]||s}
@@ -51,11 +52,16 @@ function render(){
  });
 }
 async function load(){
- const {data,error}=await client.from("supplier_accounts").select("id,legal_business_name,business_type,npi,npi_type,npi_verification_status,contact_person,contact_email,contact_phone,website_url,account_status,created_at,updated_at,reviewed_at,reviewed_by,review_note").order("created_at",{ascending:false});
- if(error)throw error;rows=data||[];
+ const [accountsResult,requestsResult]=await Promise.all([
+  client.from("supplier_accounts").select("id,legal_business_name,business_type,npi,npi_type,npi_verification_status,contact_person,contact_email,contact_phone,website_url,account_status,created_at,updated_at,reviewed_at,reviewed_by,review_note").order("created_at",{ascending:false}),
+  client.from("supplier_change_requests").select("id,account_id,location_id,request_type,proposed_data,request_status,submitted_at,reviewed_at,admin_notes,rejection_reason,supplier_accounts(legal_business_name,contact_email),supplier_locations(supplier_location_name,cms_provider_id,record_source)").order("submitted_at",{ascending:false})
+ ]);
+ if(accountsResult.error)throw accountsResult.error;if(requestsResult.error)throw requestsResult.error;
+ rows=accountsResult.data||[];changeRequests=requestsResult.data||[];
  $("pendingCount").textContent=rows.filter(x=>x.account_status==="pending_review").length;
  $("approvedCount").textContent=rows.filter(x=>x.account_status==="approved").length;
- $("attentionCount").textContent=rows.filter(x=>["needs_information","rejected","suspended"].includes(x.account_status)).length;render();
+ $("attentionCount").textContent=rows.filter(x=>["needs_information","rejected","suspended"].includes(x.account_status)).length;
+ render();renderChangeRequests();
 }
 async function review(row,decision){
  let note=null;
@@ -67,13 +73,53 @@ async function review(row,decision){
  catch(e){alert("Could not save the review decision: "+(e.message||"Please try again."))}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
+function renderChangeRequests(){
+ const filter=$("requestFilter").value,list=$("requestList");list.replaceChildren();
+ const visible=changeRequests.filter(r=>filter==="all"||r.request_status===filter);
+ if(!visible.length){list.append(node("div","empty",filter==="pending_review"?"There are no listing requests awaiting review.":"No listing requests match this filter."));return}
+ visible.forEach(r=>{
+  const card=node("article","card"),head=node("div","cardhead"),left=node("div");
+  const types={new_location:"New location",update_location:"Location update",correction:"Listing correction",closure:"Listing closure"};
+  const account=r.supplier_accounts||{},location=r.supplier_locations||{},d=r.proposed_data||{};
+  left.append(node("h3","",(types[r.request_type]||r.request_type)+" · "+(account.legal_business_name||"Supplier account")));
+  left.append(node("div","meta",(account.contact_email||"")+" · Submitted "+date(r.submitted_at)));
+  head.append(left,node("span","badge "+r.request_status,label(r.request_status)));card.append(head);
+  if(location.supplier_location_name||location.cms_provider_id){card.append(node("div","meta","Existing listing: "+(location.supplier_location_name||"CMS supplier")+(location.cms_provider_id?" · CMS ID "+location.cms_provider_id:"")))}
+  const detail=[d.location_name,d.address_line1,d.address_line2,d.city,d.state,d.postal_code,d.phone,d.email,d.website].filter(Boolean).join(" · ");
+  if(detail)card.append(node("div","meta",detail));
+  if(d.equipment_categories?.length)card.append(node("div","meta","Equipment / services: "+d.equipment_categories.join(", ")));
+  if(d.service_areas?.length)card.append(node("div","meta","Service areas: "+d.service_areas.join(", ")));
+  if(d.description)card.append(node("div","meta","Details: "+d.description));
+  if(r.admin_notes)card.append(node("div","note","Admin note: "+r.admin_notes));
+  if(r.rejection_reason)card.append(node("div","note","Rejection reason: "+r.rejection_reason));
+  if(r.request_status==="pending_review"){
+   const actions=node("div","actions"),approve=node("button","","Approve request");
+   approve.addEventListener("click",()=>reviewChange(r,"approved"));actions.append(approve);
+   const reject=node("button","danger","Reject request");reject.addEventListener("click",()=>reviewChange(r,"rejected"));actions.append(reject);card.append(actions);
+  }
+  list.append(card);
+ });
+}
+async function reviewChange(row,decision){
+ let note="";
+ if(decision==="rejected"){note=prompt("Please enter the reason for rejecting this listing request:");if(note===null)return;if(!note.trim()){alert("A rejection reason is required.");return}}
+ const type=({new_location:"new location",correction:"listing correction",update_location:"location update",closure:"listing closure"})[row.request_type]||"listing request";
+ if(!confirm("Are you sure you want to "+decision+" this "+type+"?"))return;
+ const buttons=[...document.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+ try{
+  const {data,error}=await client.functions.invoke("review-supplier-change-request",{body:{request_id:row.id,decision,note}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||"Review was not saved");
+  await load();alert("Listing request "+decision+".");
+ }catch(e){alert("Could not process this request: "+(e.message||"Please try again."))}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
 async function init(){
  try{const{data,error}=await client.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){msg("Please sign in with your DMEvia administrator account.",true);return}
  const{data:role,error:roleError}=await client.from("dmevia_admins").select("role").eq("user_id",user.id).maybeSingle();if(roleError)throw roleError;if(!role||role.role!=="admin"){msg("This account is not authorised to access supplier reviews.",true);return}
  $("pageMessage").classList.add("hidden");$("app").classList.remove("hidden");await load();
  }catch(e){msg("Could not load supplier reviews: "+(e.message||"Unknown error"),true)}
 }
-$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("requestFilter").addEventListener("change",renderChangeRequests);
 $("signOut").addEventListener("click",async()=>{await client.auth.signOut();location.href="account.html?mode=login"});
 init();
 </script></body></html>
