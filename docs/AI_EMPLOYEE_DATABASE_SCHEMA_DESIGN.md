@@ -113,14 +113,14 @@ CMS source documents are generally public at origin, but DMEvia's captured archi
 Every human-facing privileged Edge Function must:
 1. Keep platform JWT verification enabled (`verify_jwt = true`) for user-session endpoints.
 2. Validate the caller's Supabase Auth identity server-side and obtain the authenticated user's immutable `auth.uid()`.
-3. Check that exact user ID against `public.dmevia_admins.user_id` using a trusted server-side database client. Do not trust `user_metadata`, client-supplied role fields, email address alone, or a role asserted by the browser.
+3. Use a Supabase client carrying the caller's verified user JWT to select the caller's own row from `public.dmevia_admins`; rely on the table's existing own-row RLS policy. The current production inspection confirmed an authenticated SELECT grant and policy `user_id = auth.uid()`. Require a matching row with `role = 'admin'`. Do not trust `user_metadata`, client-supplied role fields, email address alone, or a role asserted by the browser.
 4. Reject non-admins before any privileged read/write or signed-URL creation.
 5. Record the authenticated admin user ID, action, target record, timestamp and outcome in the audit log.
 6. Keep the service-role/secret key exclusively in server-side secrets; never return it or use it in browser code.
 
 For endpoints that are strictly internal scheduled jobs, use a separate machine-to-machine authentication path with a high-entropy secret or platform-supported workload identity, rotate credentials, and still record the job identity. Do not weaken user-session JWT verification on admin endpoints to accommodate scheduled jobs.
 
-The existing `public.dmevia_admins` table has `user_id` (UUID primary key) and a constrained `role = 'admin'` value, with RLS enabled. Reuse it as the admin source of truth; do not create a second admin roster for this feature. Verify its existing RLS/grants and Edge Function behavior during implementation before relying on it.
+The existing `public.dmevia_admins` table has `user_id` (UUID primary key) and a constrained `role = 'admin'` value, with RLS enabled. Read-only production inspection confirmed the authenticated role can SELECT and is restricted by the own-row policy `user_id = auth.uid()`; no anon SELECT grant was observed. Reuse it as the admin source of truth; do not create a second admin roster for this feature. Re-check the policy and grants during implementation before relying on them.
 
 ### Private schema boundary
 Keep `dmevia_intel` out of exposed Data API schemas and do not grant schema/table access to `anon` or `authenticated`. Grant only the access required to trusted backend execution. Enable RLS on all tables as defence in depth, even though direct client access is denied. Supabase's Data API grant defaults changed during 2026, so migrations must state intended grants explicitly rather than assume project defaults.
