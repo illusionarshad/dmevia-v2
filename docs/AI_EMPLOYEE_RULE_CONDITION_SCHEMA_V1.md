@@ -77,7 +77,7 @@ The root expression is one of:
 }
 ```
 
-Nested expressions are permitted only within the defined grammar and within configured depth/size limits. Empty `all` or `any` arrays are invalid.
+Nested expressions are permitted only within the defined grammar. The initial runtime limit is a maximum nesting depth of 8 and a maximum of 100 child conditions per group. Empty `all` or `any` arrays are invalid. The runtime must enforce depth limits in addition to JSON Schema validation.
 
 ## 4. Allowed operators
 
@@ -167,7 +167,7 @@ A generated explanation may paraphrase evidence but must not create new criteria
 ## 10. Validation and activation gates
 
 Before a proposed rule version can be approved:
-1. Validate JSON against the exact schema version.
+1. Validate JSON against the exact schema version using the committed JSON Schema Draft 2020-12 document at `schemas/rule-condition-v1.0.schema.json`.
 2. Validate fact keys and operator/type compatibility against the fact catalogue.
 3. Validate date basis, effective interval and scope references.
 4. Validate evidence links and source-version status.
@@ -212,11 +212,22 @@ These fixtures test the engine's mechanics only; they are not DME coverage rules
 
 These are contract tests only. Clinical test outcomes require a qualified DME policy SME and source evidence.
 
-## 12. Open decisions before implementation
+## 12. Formal schema and validation status
 
-- Finalise the JSON Schema document itself and run it through a standards-compliant validator.
+The formal JSON Schema is committed at `schemas/rule-condition-v1.0.schema.json` (JSON Schema Draft 2020-12). It defines the recursive predicate, all/any group and not-expression grammar, rejects unknown properties, restricts operators, requires values except for `is_missing`/`exists`, and rejects empty groups.
+
+Local validation completed with a standards-compliant Draft 2020-12 validator:
+- Schema meta-validation: passed.
+- Positive fixtures: 3 passed (simple predicate, nested all/any, negation).
+- Negative fixtures: 4 rejected as expected (missing required value, forbidden value on `is_missing`, empty group, unsupported operator shape).
+- SHA-256 of the committed schema file: `832be3d05b10b6876c7240da2ab803edab52ed7d64633e8d6e57ece5f05724c1`.
+
+JSON Schema validates structure only. A separate runtime validator must enforce maximum nesting depth 8, fact-catalogue membership, operator/type compatibility, allowed enum values, unit rules, date-basis availability, evidence links, and payload size limits.
+
+## 13. Remaining decisions before implementation
+
 - Approve the initial fact catalogue and normalization/unit rules.
-- Define the separate assessment-run schema and its retention/access boundary.
+- Implement the separate assessment-run model and agree retention/access boundaries.
 - Define evaluator implementation, deterministic test harness, version pinning and rollback procedure.
 - Have a qualified policy SME review all pilot clinical rules and expected outcomes.
 
