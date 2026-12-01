@@ -1,0 +1,587 @@
+{
+  "catalogue_id": "dmevia.initial-fact-catalogue",
+  "version": "1.0.0",
+  "status": "proposed-design",
+  "effective_from": "2026-12-02",
+  "description": "Initial typed fact registry for deterministic DMEvia assessment workflows. Contains no coverage criteria and no direct personal identifiers.",
+  "namespaces": [
+    "claim",
+    "service",
+    "payer",
+    "supplier",
+    "clinical",
+    "documentation",
+    "reference"
+  ],
+  "provenance_policy": {
+    "required_fields": [
+      "source_type",
+      "source_record_ref",
+      "observed_at",
+      "normalization_version",
+      "trust_status"
+    ],
+    "trust_status": [
+      "verified_authoritative",
+      "verified_supplier",
+      "user_attested",
+      "derived",
+      "unverified"
+    ],
+    "rule": "A fact value is not trusted merely because it is present. Source authority and workflow permissions are evaluated separately from the fact value. Conflicting material sources produce UNKNOWN until resolved.",
+    "prohibited_direct_identifiers": [
+      "patient_name",
+      "date_of_birth",
+      "member_id",
+      "medicare_id",
+      "medicaid_id",
+      "address",
+      "phone",
+      "email",
+      "medical_record_number",
+      "claim_number"
+    ]
+  },
+  "types": {
+    "string": {
+      "normalization": "Unicode NFC; trim surrounding whitespace; preserve case unless the fact declares case-insensitive comparison."
+    },
+    "enum": {
+      "normalization": "Map only through a versioned allowlisted code map; unknown values are invalid, not silently accepted."
+    },
+    "boolean": {
+      "normalization": "Accept native boolean only; do not coerce arbitrary strings."
+    },
+    "integer": {
+      "normalization": "Base-10 integer only; reject fractional values and non-finite values."
+    },
+    "decimal": {
+      "normalization": "Decimal arithmetic; reject NaN/infinity; no binary floating-point rounding for threshold decisions."
+    },
+    "date": {
+      "normalization": "Valid ISO-8601 calendar date YYYY-MM-DD; reject ambiguous locale formats and impossible dates."
+    }
+  },
+  "facts": [
+    [
+      "claim.hcpcs_code",
+      "enum",
+      "HCPCS code on claim or proposed claim",
+      "claim_line_or_cms_code_set",
+      "required",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "CMS HCPCS code set for code validity; claim record for submitted value",
+      null
+    ],
+    [
+      "claim.modifier",
+      "enum",
+      "Claim-line modifier; one fact per modifier",
+      "claim_line",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Claim record; validate against applicable official code set",
+      null
+    ],
+    [
+      "claim.place_of_service_code",
+      "enum",
+      "Place of service code",
+      "claim_header_or_line",
+      "optional",
+      "non_phi",
+      "Biller Radar; Coverage Radar",
+      "CMS/CMS-recognized code set and claim record",
+      null
+    ],
+    [
+      "claim.claim_type",
+      "enum",
+      "Claim transaction type",
+      "claim_header",
+      "optional",
+      "non_phi",
+      "Biller Radar",
+      "Claim record and payer transaction specification",
+      null
+    ],
+    [
+      "claim.submission_channel",
+      "enum",
+      "Electronic or paper submission channel",
+      "claim_header",
+      "optional",
+      "non_phi",
+      "Biller Radar",
+      "Claim record / clearinghouse metadata",
+      null
+    ],
+    [
+      "claim.units",
+      "decimal",
+      "Quantity billed on a claim line",
+      "claim_line",
+      "optional",
+      "non_phi",
+      "Biller Radar",
+      "Claim record; unit convention pinned to HCPCS/payer context",
+      "unit"
+    ],
+    [
+      "claim.charge_amount",
+      "decimal",
+      "Submitted charge amount",
+      "claim_line",
+      "optional",
+      "non_phi",
+      "Biller Radar",
+      "Claim record; currency explicitly USD unless configured otherwise",
+      "USD"
+    ],
+    [
+      "claim.submitted_at_date",
+      "date",
+      "Calendar date claim was submitted",
+      "claim_event",
+      "optional",
+      "non_phi",
+      "Biller Radar",
+      "Payer/clearinghouse acknowledgement or claim system event",
+      null
+    ],
+    [
+      "service.state",
+      "enum",
+      "State where item/service is furnished",
+      "service_location",
+      "required_when_scope_needs_geography",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Service location record; USPS/state FIPS mapping version",
+      "USPS two-letter state code"
+    ],
+    [
+      "service.zip5",
+      "string",
+      "Five-digit service ZIP code, only where jurisdiction resolution requires it",
+      "service_location",
+      "conditional",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Service location record; ZIP geography reference version",
+      "5-digit ZIP"
+    ],
+    [
+      "service.place_of_service",
+      "enum",
+      "Normalized service setting",
+      "service_record",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Service record mapped to controlled setting vocabulary",
+      null
+    ],
+    [
+      "service.date_of_service",
+      "date",
+      "Date service/item is furnished, where relevant",
+      "service_event",
+      "conditional",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Dated service evidence / claim record",
+      null
+    ],
+    [
+      "service.delivery_date",
+      "date",
+      "Date item was delivered",
+      "delivery_event",
+      "conditional",
+      "non_phi",
+      "Biller Radar; Coverage Radar",
+      "Proof of delivery / delivery record",
+      null
+    ],
+    [
+      "service.order_date",
+      "date",
+      "Date order was signed/created",
+      "order_event",
+      "conditional",
+      "non_phi",
+      "Biller Radar; Coverage Radar",
+      "Order record; retain signed/created distinction if source supports it",
+      null
+    ],
+    [
+      "payer.program_type",
+      "enum",
+      "Program family, e.g. Original Medicare, Medicare Advantage, Medicaid, commercial",
+      "payer_plan_record",
+      "required",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Payer/plan evidence; verified plan/program classification",
+      null
+    ],
+    [
+      "payer.organization_code",
+      "string",
+      "Normalized payer organization identifier",
+      "payer_plan_record",
+      "conditional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Verified payer directory / contract record",
+      null
+    ],
+    [
+      "payer.plan_type",
+      "enum",
+      "Plan subtype within program family",
+      "payer_plan_record",
+      "conditional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Plan evidence; versioned plan taxonomy",
+      null
+    ],
+    [
+      "payer.plan_identifier_token",
+      "string",
+      "Opaque non-member plan identifier/token; must not encode member identity",
+      "payer_plan_record",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Verified plan document or payer source; tokenization policy",
+      null
+    ],
+    [
+      "payer.network_status",
+      "enum",
+      "Supplier network status for the applicable plan",
+      "contract_or_benefit_check",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Live payer verification or current executed contract; never infer from brand",
+      null
+    ],
+    [
+      "payer.authorization_status",
+      "enum",
+      "Authorization state for the relevant service/item",
+      "authorization_event",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Payer authorization response or documented verification",
+      null
+    ],
+    [
+      "payer.benefit_verification_status",
+      "enum",
+      "Member-specific benefit verification status",
+      "benefit_check",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Live payer benefit response; public policy is not an acceptable source",
+      null
+    ],
+    [
+      "supplier.npi_token",
+      "string",
+      "Supplier NPI token or normalized NPI where permitted",
+      "supplier_master",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "NPPES or verified supplier master; validate format",
+      null
+    ],
+    [
+      "supplier.enrollment_status",
+      "enum",
+      "Supplier enrollment status in relevant program",
+      "supplier_enrollment_record",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "CMS/contractor enrollment source or verified enrollment record",
+      null
+    ],
+    [
+      "supplier.accreditation_status",
+      "enum",
+      "Supplier accreditation status where relevant",
+      "supplier_accreditation_record",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Recognized accreditor / authoritative supplier record",
+      null
+    ],
+    [
+      "clinical.diagnosis_code_system",
+      "enum",
+      "Diagnosis code system identifier",
+      "clinical_record",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Versioned official diagnosis code-set reference",
+      null
+    ],
+    [
+      "clinical.diagnosis_code",
+      "string",
+      "Diagnosis code, without patient-identifying context",
+      "clinical_record",
+      "conditional",
+      "sensitive_health_data",
+      "Coverage Radar; Biller Radar",
+      "Clinician-authored record or authorized claim data; PHI controls required",
+      null
+    ],
+    [
+      "clinical.ordering_provider_type",
+      "enum",
+      "Ordering practitioner type",
+      "clinical_record",
+      "optional",
+      "sensitive_health_data",
+      "Coverage Radar; Biller Radar",
+      "Authenticated order/provider record; minimize data",
+      null
+    ],
+    [
+      "clinical.oxygen_test_result_value",
+      "decimal",
+      "Numeric oxygen test result, if applicable to an approved rule",
+      "clinical_test_record",
+      "conditional",
+      "sensitive_health_data",
+      "Qualified clinical test record; unit and method required",
+      "mmHg_or_percent_as_separately_typed_fact"
+    ],
+    [
+      "clinical.oxygen_test_result_unit",
+      "enum",
+      "Unit for oxygen test result",
+      "clinical_test_record",
+      "conditional",
+      "sensitive_health_data",
+      "Same source record as test result; must match test method",
+      null
+    ],
+    [
+      "documentation.order_present",
+      "boolean",
+      "Whether required order documentation is present",
+      "document_check",
+      "optional",
+      "non_phi",
+      "Coverage Radar; Biller Radar",
+      "Document inventory with reviewer/source reference",
+      null
+    ],
+    [
+      "documentation.face_to_face_present",
+      "boolean",
+      "Whether face-to-face documentation is present",
+      "document_check",
+      "optional",
+      "sensitive_health_data",
+      "Document inventory; existence only where possible, no content in shared fact layer",
+      null
+    ],
+    [
+      "documentation.proof_of_delivery_present",
+      "boolean",
+      "Whether proof-of-delivery record is present",
+      "document_check",
+      "optional",
+      "non_phi",
+      "Biller Radar; Coverage Radar",
+      "Document inventory / delivery evidence",
+      null
+    ],
+    [
+      "documentation.medical_record_support_status",
+      "enum",
+      "Reviewer status of supporting medical record documentation",
+      "document_review",
+      "optional",
+      "sensitive_health_data",
+      "Authorized reviewer; use coded status rather than storing narrative",
+      null
+    ],
+    [
+      "reference.hcpcs_code_valid_on_date",
+      "boolean",
+      "Whether code is valid for the relevant code-set date",
+      "versioned_reference_lookup",
+      "derived",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Pinned CMS HCPCS code-set version and date",
+      null
+    ],
+    [
+      "reference.dme_mac_jurisdiction",
+      "enum",
+      "Resolved DME MAC jurisdiction",
+      "jurisdiction_resolver",
+      "derived",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Pinned official jurisdiction assignment using service geography and date",
+      null
+    ],
+    [
+      "reference.policy_version_id",
+      "string",
+      "Exact policy version identifier used for applicability/evidence",
+      "approved_policy_registry",
+      "derived",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Internal immutable policy registry",
+      null
+    ],
+    [
+      "reference.rule_version_id",
+      "string",
+      "Exact approved rule version identifier",
+      "approved_rule_registry",
+      "derived",
+      "non_phi",
+      "Coverage Radar; Biller Radar; Rule Radar",
+      "Internal immutable rule registry",
+      null
+    ]
+  ],
+  "date_events": [
+    [
+      "DOS",
+      "service.date_of_service",
+      "service",
+      "Use only when the rule explicitly declares DOS."
+    ],
+    [
+      "ORDER_DATE",
+      "service.order_date",
+      "order",
+      "Do not substitute DOS or assessed_at."
+    ],
+    [
+      "DELIVERY_DATE",
+      "service.delivery_date",
+      "delivery",
+      "Do not substitute DOS or assessed_at."
+    ],
+    [
+      "AUTHORIZATION_DATE",
+      "payer.authorization_date",
+      "authorization",
+      "Requires a separately registered fact before use; not yet in initial fact list."
+    ],
+    [
+      "CLAIM_SUBMISSION_DATE",
+      "claim.submitted_at_date",
+      "claim_submission",
+      "Do not substitute DOS or assessed_at."
+    ],
+    [
+      "ASSESSMENT_DATE",
+      "system.assessed_at",
+      "assessment",
+      "Audit/context date only; never an implicit fallback trigger."
+    ]
+  ],
+  "operator_matrix": {
+    "equals": [
+      "string",
+      "enum",
+      "boolean",
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "not_equals": [
+      "string",
+      "enum",
+      "boolean",
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "in": [
+      "string",
+      "enum",
+      "boolean",
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "not_in": [
+      "string",
+      "enum",
+      "boolean",
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "greater_than": [
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "greater_than_or_equal": [
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "less_than": [
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "less_than_or_equal": [
+      "integer",
+      "decimal",
+      "date"
+    ],
+    "is_missing": [
+      "all"
+    ],
+    "exists": [
+      "all"
+    ]
+  },
+  "semantics": {
+    "is_missing": "TRUE only when the fact key is absent or explicitly null after normalization. An invalid, conflicting, or untrusted supplied value is UNKNOWN, not missing.",
+    "exists": "TRUE only when a valid, normalized, provenance-acceptable value exists. FALSE when absent/null. UNKNOWN when supplied data is invalid, conflicting, or provenance cannot be established.",
+    "in_not_in": "The predicate value must be a non-empty array of scalar candidates, each type-compatible with the fact. The fact itself must be a scalar, not an array.",
+    "numeric_comparison": "Decimal/integer comparisons use exact normalized numeric representation and compatible units. No implicit unit conversion.",
+    "date_comparison": "Compare ISO calendar dates only; date/time conversion requires a separately specified timezone policy."
+  },
+  "runtime_limits": {
+    "max_nesting_depth": 8,
+    "max_group_children": 100,
+    "max_payload_bytes": 65536
+  },
+  "safety": {
+    "no_direct_identifiers": true,
+    "no_executable_coverage_criteria": true,
+    "clinical_fact_use_requires_authorized_workflow": true,
+    "clinical_rule_activation_requires_authoritative_evidence_and_qualified_sme_approval": true,
+    "unknown_never_means_criteria_met": true
+  }
+}
