@@ -55,6 +55,37 @@ For coverage, medical-necessity, coding and documentation rules whose controllin
 
 Product-specific assessment records should be kept in their own workflow/data boundary, not mixed into the immutable source registry. At minimum, an assessment run must retain its input dates, payer/program, plan where applicable, service location, HCPCS/modifiers, the exact policy/rule/code-set versions evaluated, per-rule result and evidence references, evaluator version, and `assessed_at`. Re-running a claim later creates a new assessment run; it must not overwrite the prior result.
 
+## 3.2 Source storage and administrator authorization
+
+### Private source archive
+Use a **private Supabase Storage bucket** for the first implementation, subject to the following controls:
+- Keep the bucket private; never publish source snapshots through public object URLs.
+- No direct browser upload, listing, download, update or delete access for `anon` or ordinary `authenticated` users.
+- Access source objects only through trusted server-side Edge Functions after authentication and admin authorization where a human action is involved.
+- Use unique, version-specific object paths; never overwrite an existing captured version. Store SHA-256 and metadata in the database and verify the object checksum after capture.
+- Treat Storage as access-controlled, not inherently immutable: application logic must be create-only; restrict mutation/deletion paths, retain backups, and periodically verify stored hashes.
+- Generate short-lived signed URLs only after a server-side authorization check, and only when an administrator needs to view a source artifact.
+- Keep raw capture, extracted text, parser output and AI interpretation as separate objects/records with independent hashes and version metadata.
+
+CMS source documents are generally public at origin, but DMEvia's captured archive is a controlled evidence record. Public origin availability does not justify making DMEvia's archive public.
+
+### Admin authorization for privileged endpoints
+Every human-facing privileged Edge Function must:
+1. Keep platform JWT verification enabled (`verify_jwt = true`) for user-session endpoints.
+2. Validate the caller's Supabase Auth identity server-side and obtain the authenticated user's immutable `auth.uid()`.
+3. Use a Supabase client carrying the caller's verified user JWT to select the caller's own row from `public.dmevia_admins`; rely on the table's existing own-row RLS policy. The current production inspection confirmed an authenticated SELECT grant and policy `user_id = auth.uid()`. Require a matching row with `role = 'admin'`. Do not trust `user_metadata`, client-supplied role fields, email address alone, or a role asserted by the browser.
+4. Reject non-admins before any privileged read/write or signed-URL creation.
+5. Record the authenticated admin user ID, action, target record, timestamp and outcome in the audit log.
+6. Keep the service-role/secret key exclusively in server-side secrets; never return it or use it in browser code.
+
+For endpoints that are strictly internal scheduled jobs, use a separate machine-to-machine authentication path with a high-entropy secret or platform-supported workload identity, rotate credentials, and still record the job identity. Do not weaken user-session JWT verification on admin endpoints to accommodate scheduled jobs.
+
+The existing `public.dmevia_admins` table has `user_id` (UUID primary key) and a constrained `role = 'admin'` value, with RLS enabled. Read-only production inspection confirmed the authenticated role can SELECT and is restricted by the own-row policy `user_id = auth.uid()`; no anon SELECT grant was observed. Reuse it as the admin source of truth; do not create a second admin roster for this feature. Re-check the policy and grants during implementation before relying on them.
+
+### Private schema boundary
+Keep `dmevia_intel` out of exposed Data API schemas and do not grant schema/table access to `anon` or `authenticated`. Grant only the access required to trusted backend execution. Enable RLS on all tables as defence in depth, even though direct client access is denied. Supabase's Data API grant defaults changed during 2026, so migrations must state intended grants explicitly rather than assume project defaults.
+
+
 ## 4. Reference and applicability tables
 
 ### 4.1 `dmevia_intel.jurisdictions`
@@ -116,36 +147,6 @@ Immutable quarterly/reference versions for each code. This is required because a
 - unique constraint on code identity + source document version
 
 At evaluation time, resolve the HCPCS code version effective for the rule's applicable date basis. Never overwrite a previous quarterly code version.
-
-## 3.2 Source storage and administrator authorization
-
-### Private source archive
-Use a **private Supabase Storage bucket** for the first implementation, subject to the following controls:
-- Keep the bucket private; never publish source snapshots through public object URLs.
-- No direct browser upload, listing, download, update or delete access for `anon` or ordinary `authenticated` users.
-- Access source objects only through trusted server-side Edge Functions after authentication and admin authorization where a human action is involved.
-- Use unique, version-specific object paths; never overwrite an existing captured version. Store SHA-256 and metadata in the database and verify the object checksum after capture.
-- Treat Storage as access-controlled, not inherently immutable: application logic must be create-only; restrict mutation/deletion paths, retain backups, and periodically verify stored hashes.
-- Generate short-lived signed URLs only after a server-side authorization check, and only when an administrator needs to view a source artifact.
-- Keep raw capture, extracted text, parser output and AI interpretation as separate objects/records with independent hashes and version metadata.
-
-CMS source documents are generally public at origin, but DMEvia's captured archive is a controlled evidence record. Public origin availability does not justify making DMEvia's archive public.
-
-### Admin authorization for privileged endpoints
-Every human-facing privileged Edge Function must:
-1. Keep platform JWT verification enabled (`verify_jwt = true`) for user-session endpoints.
-2. Validate the caller's Supabase Auth identity server-side and obtain the authenticated user's immutable `auth.uid()`.
-3. Use a Supabase client carrying the caller's verified user JWT to select the caller's own row from `public.dmevia_admins`; rely on the table's existing own-row RLS policy. The current production inspection confirmed an authenticated SELECT grant and policy `user_id = auth.uid()`. Require a matching row with `role = 'admin'`. Do not trust `user_metadata`, client-supplied role fields, email address alone, or a role asserted by the browser.
-4. Reject non-admins before any privileged read/write or signed-URL creation.
-5. Record the authenticated admin user ID, action, target record, timestamp and outcome in the audit log.
-6. Keep the service-role/secret key exclusively in server-side secrets; never return it or use it in browser code.
-
-For endpoints that are strictly internal scheduled jobs, use a separate machine-to-machine authentication path with a high-entropy secret or platform-supported workload identity, rotate credentials, and still record the job identity. Do not weaken user-session JWT verification on admin endpoints to accommodate scheduled jobs.
-
-The existing `public.dmevia_admins` table has `user_id` (UUID primary key) and a constrained `role = 'admin'` value, with RLS enabled. Read-only production inspection confirmed the authenticated role can SELECT and is restricted by the own-row policy `user_id = auth.uid()`; no anon SELECT grant was observed. Reuse it as the admin source of truth; do not create a second admin roster for this feature. Re-check the policy and grants during implementation before relying on them.
-
-### Private schema boundary
-Keep `dmevia_intel` out of exposed Data API schemas and do not grant schema/table access to `anon` or `authenticated`. Grant only the access required to trusted backend execution. Enable RLS on all tables as defence in depth, even though direct client access is denied. Supabase's Data API grant defaults changed during 2026, so migrations must state intended grants explicitly rather than assume project defaults.
 
 ## 5. Source registry and preservation
 
@@ -505,13 +506,13 @@ No material rule is activated merely because the AI job succeeded or a proposal 
 
 ## 13. Items to settle before SQL implementation
 
-These are design questions, not blockers to the proposed logical model:
-1. Confirm the precise DME MAC jurisdiction mapping source and versioning method.
-2. Confirm the official HCPCS reference source and refresh cadence.
-3. Decide the first pilot policy family and a small test scenario set.
-4. Confirm whether source files use Supabase Storage or an external immutable object store.
-5. Confirm how existing `dmevia_admins` records are validated by server-side review endpoints.
-6. Finalise the JSON Schema for executable rule conditions with policy subject-matter review.
+Resolved in the accompanying source/pilot decision record and v1.1 schema review:
+1. DME MAC mapping: policy-specific CMS MCD contractor scope plus current CMS MAC references, captured and versioned; state/territory assignments are stored in `jurisdiction_assignments`.
+2. HCPCS: CMS HCPCS Quarterly Update public-use files, weekly discovery checks and ingestion when a new quarterly release is published; historical code versions are retained.
+3. Pilot: Original Medicare FFS home oxygen and oxygen equipment, with test outcomes to be signed off by a qualified DME policy SME.
+4. Source archive: private Supabase Storage bucket with create-only version paths, checksums, backups and short-lived admin-authorized access.
+5. Admin authorization: verified user JWT, then caller-scoped lookup of the user's own `public.dmevia_admins` row under its existing RLS policy; privileged work only after that check.
+6. Still open before implementation: formal JSON Schema for rule conditions, exact SQL constraints and foreign-key creation order, date-overlap constraints, index plan, assessment-run data model, and migration/rollback review.
 
 ## 14. Explicit non-goals for this migration
 
@@ -525,7 +526,7 @@ These are design questions, not blockers to the proposed logical model:
 **Approval checkpoint:** Review this design before any SQL DDL, storage bucket creation, grants, policies, Edge Functions or production migrations are executed.
 
 
-## 14. Schema review corrections (v1.1)
+## 15. Schema review corrections (v1.1)
 
 The pre-implementation review identified two versioning gaps and one scope-normalisation issue; these are corrected in v1.1:
 1. **HCPCS history:** a single row per HCPCS code cannot preserve quarterly changes to descriptions/status. The model now separates stable `hcpcs_codes` identities from immutable `hcpcs_code_versions`.
