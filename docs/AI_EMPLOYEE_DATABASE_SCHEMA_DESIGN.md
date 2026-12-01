@@ -495,9 +495,14 @@ No material rule is activated merely because the AI job succeeded or a proposal 
 - Add human review interface through server-side authorization.
 
 **Phase 4 — Rules engine**
-- Define and version the condition JSON Schema.
+- Use the versioned condition JSON Schema in `schemas/rule-condition-v1.0.schema.json` and complete semantic validation against the approved fact catalogue.
 - Create rules, rule versions, scope mappings, evidence links and tests.
 - Implement deterministic evaluator and activation gates.
+
+**Phase 4A — Assessment history**
+- Create the separate private `dmevia_assess` schema only after the assessment-run model and retention/security decisions are approved.
+- Create append-only assessment runs, per-rule result rows and evidence references.
+- Verify historical reproducibility with DOS-versus-assessment-date and non-DOS trigger scenarios.
 
 **Phase 5 — Nationwide applicability**
 - Load validated DME MAC service area mappings and policy catalogues.
@@ -512,7 +517,9 @@ Resolved in the accompanying source/pilot decision record and v1.1 schema review
 3. Pilot: Original Medicare FFS home oxygen and oxygen equipment, with test outcomes to be signed off by a qualified DME policy SME.
 4. Source archive: private Supabase Storage bucket with create-only version paths, checksums, backups and short-lived admin-authorized access.
 5. Admin authorization: verified user JWT, then caller-scoped lookup of the user's own `public.dmevia_admins` row under its existing RLS policy; privileged work only after that check.
-6. Still open before implementation: formal JSON Schema for rule conditions, exact SQL constraints and foreign-key creation order, date-overlap constraints, index plan, assessment-run data model, and migration/rollback review.
+6. Rule-condition structure: formal JSON Schema Draft 2020-12 committed at `schemas/rule-condition-v1.0.schema.json`; schema meta-validation and positive/negative fixture checks documented in the rule-condition contract.
+7. Assessment history: separate private `dmevia_assess` schema proposed in `docs/AI_EMPLOYEE_ASSESSMENT_RUN_MODEL_V1.md`, with append-only assessment runs, per-rule results and evidence references. It remains a separate product-assessment boundary, not part of the 24-table `dmevia_intel` source/rules schema.
+8. Still open before implementation: initial fact/date-event catalogues, runtime semantic validation, exact SQL constraints and foreign-key creation order, date-overlap constraints, index plan, retention policy, canonical serialization/hash test vectors, evaluator implementation and migration/rollback review.
 
 ## 14. Explicit non-goals for this migration
 
