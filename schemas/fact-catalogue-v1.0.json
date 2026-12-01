@@ -368,7 +368,8 @@
       "conditional",
       "sensitive_health_data",
       "Qualified clinical test record; unit and method required",
-      "mmHg_or_percent_as_separately_typed_fact"
+      "mmHg_or_percent_as_separately_typed_fact",
+      null
     ],
     [
       "clinical.oxygen_test_result_unit",
@@ -378,6 +379,7 @@
       "conditional",
       "sensitive_health_data",
       "Same source record as test result; must match test method",
+      null,
       null
     ],
     [
@@ -399,6 +401,7 @@
       "optional",
       "sensitive_health_data",
       "Document inventory; existence only where possible, no content in shared fact layer",
+      null,
       null
     ],
     [
@@ -420,6 +423,7 @@
       "optional",
       "sensitive_health_data",
       "Authorized reviewer; use coded status rather than storing narrative",
+      null,
       null
     ],
     [
