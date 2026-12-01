@@ -1,7 +1,7 @@
-# DMEvia Regulatory Intelligence Database — Schema Design v1.0
+# DMEvia Regulatory Intelligence Database — Schema Design v1.1
 
 **Date:** 2 December 2026  
-**Status:** Detailed design for review; not deployed.  
+**Status:** Revised detailed design for review; not deployed. v1.1 incorporates DOS-first assessment, storage/admin security decisions and schema-review corrections.  
 **Target:** Supabase PostgreSQL, isolated private schema `dmevia_intel`.
 
 ## 1. Decisions already approved
@@ -70,6 +70,20 @@ One row per US state, DC and applicable territory, plus separately modelled Medi
 
 Do not treat a DME MAC jurisdiction as synonymous with a state. Model contractor service areas explicitly and date-version mappings if boundaries change.
 
+### 4.2 `dmevia_intel.jurisdiction_assignments`
+Immutable, date-effective mapping between a geographic service location and a contractor service jurisdiction. This is distinct from the geography and contractor-jurisdiction identities in `jurisdictions`.
+- `id` uuid primary key
+- `geography_jurisdiction_id` uuid references jurisdictions (state, district or territory)
+- `contractor_jurisdiction_id` uuid references jurisdictions (contractor_service_area)
+- `valid_from`, `valid_to` date nullable
+- `source_document_version_id` uuid references source_document_versions
+- `source_locator` text
+- `verification_status` text (unverified, verified, disputed)
+- `captured_at` timestamptz
+- `metadata` jsonb
+
+Require source-backed, non-overlapping effective assignments for each geographic location where the authoritative mapping supports a single assignment. Preserve historical assignments; never update an old row in place. If the official mapping is ambiguous or a historical assignment cannot be established, the resolver returns **Needs verification**.
+
 ### 4.2 `dmevia_intel.payer_programs`
 Controlled payer/programme taxonomy.
 - `id` uuid primary key
@@ -82,18 +96,26 @@ Controlled payer/programme taxonomy.
 
 Specific insurers and plans can be added in a later payer/plan registry. Do not treat a payer brand alone as a coverage policy.
 
-### 4.3 `dmevia_intel.hcpcs_codes`
-Reference catalogue for HCPCS codes and code lifecycle.
+### 4.5 `dmevia_intel.hcpcs_codes`
+Stable identity for an HCPCS code, independent of quarterly code-set revisions.
 - `id` uuid primary key
 - `code` text unique
+- `created_at` timestamptz
+- `metadata` jsonb
+
+### 4.6 `dmevia_intel.hcpcs_code_versions`
+Immutable quarterly/reference versions for each code. This is required because a code's description, status or lifecycle metadata may change while the code identity remains the same.
+- `id` uuid primary key
+- `hcpcs_code_id` uuid references hcpcs_codes
+- `source_document_version_id` uuid references source_document_versions
 - `short_description` text
 - `long_description` text nullable
 - `effective_from`, `effective_to` date nullable
-- `status` text
-- `source_document_version_id` uuid nullable
-- `metadata` jsonb
+- `status` text (active, discontinued, revised, other controlled values)
+- `created_at` timestamptz
+- unique constraint on code identity + source document version
 
-A later child table can model code modifiers and code-group membership if the first product scope requires it.
+At evaluation time, resolve the HCPCS code version effective for the rule's applicable date basis. Never overwrite a previous quarterly code version.
 
 ## 3.2 Source storage and administrator authorization
 
@@ -284,9 +306,9 @@ Immutable version of a rule.
 - `rule_id` uuid references rules
 - `version_number` integer
 - `status` text (proposed, in_review, approved, rejected, scheduled, active, superseded, retired)
-- `payer_program_id` uuid nullable references payer_programs
-- `jurisdiction_id` uuid nullable references jurisdictions
-- `effective_from`, `effective_to` date nullable
+- `effective_from`, `effective_to` date nullable (the approved rule version's active interval)
+- `date_basis` text (for example DOS, order_date, delivery_date, authorization_date, claim_submission_date)
+- `date_basis_config` jsonb nullable (versioned details for rules with more than one trigger date)
 - `condition_schema_version` text
 - `conditions_json` jsonb
 - `outcome_json` jsonb
@@ -303,7 +325,7 @@ Immutable version of a rule.
 The JSON condition format must be formally specified, validated against a versioned JSON Schema, and interpreted by a deterministic evaluator. Never execute arbitrary SQL, code, or LLM-generated scripts from these fields.
 
 ### 7.3 `dmevia_intel.rule_scopes`
-Additional scope dimensions for rule versions.
+Canonical scope dimensions for rule versions. Do not duplicate payer/jurisdiction scope columns on `rule_versions`; this table is the single source of truth for rule scope.
 - `id` uuid primary key
 - `rule_version_id` uuid references rule_versions
 - `payer_program_id` uuid nullable references payer_programs
@@ -501,3 +523,14 @@ These are design questions, not blockers to the proposed logical model:
 - No claim that the full AI Employee exists until end-to-end tests demonstrate it.
 
 **Approval checkpoint:** Review this design before any SQL DDL, storage bucket creation, grants, policies, Edge Functions or production migrations are executed.
+
+
+## 14. Schema review corrections (v1.1)
+
+The pre-implementation review identified two versioning gaps and one scope-normalisation issue; these are corrected in v1.1:
+1. **HCPCS history:** a single row per HCPCS code cannot preserve quarterly changes to descriptions/status. The model now separates stable `hcpcs_codes` identities from immutable `hcpcs_code_versions`.
+2. **DME MAC geographic mapping:** the geography and contractor-service-area records alone do not preserve dated state/territory-to-contractor assignments. The model now includes immutable `jurisdiction_assignments` with effective dates and captured official-source evidence.
+3. **Rule scope duplication:** payer and jurisdiction fields are removed from `rule_versions`; `rule_scopes` is the canonical scope source, avoiding conflicting duplicate scope values.
+4. **Date trigger:** each rule version now declares its `date_basis` (and optional `date_basis_config`) so the evaluator can use DOS or another rule-specific triggering date without conflating it with `assessed_at`.
+
+The logical table count is now 24. This remains a design document only. Before SQL, the next review must check constraints, foreign-key creation order for cyclic references, date-range overlap rules, index needs and a migration/rollback plan. Product-specific assessment-run tables remain a separate workflow design decision and are not silently added to this intelligence schema.
