@@ -61,6 +61,12 @@ At minimum:
 
 The exact precedence and interaction rules must be validated against CMS authority and qualified Medicare policy expertise before production use. The engine should preserve source hierarchy and policy relationships explicitly rather than relying on a simplistic universal precedence rule.
 
+## 3.1 DOS-first, version-aware assessment
+
+Every assessment must keep the Date of Service (DOS) separate from the date/time the biller enters or checks the claim. For rules whose controlling policy is keyed to DOS, the engine must retrieve and evaluate the policy, related LCD/Policy Article, HCPCS and approved rule versions effective for the DOS—not the later assessment date. Preserve the exact versions evaluated and the assessment timestamp as separate facts.
+
+Do not assume every requirement is DOS-triggered. Some rules may depend on order, delivery, authorization, claim submission or another event date. Each rule must identify its triggering date basis; missing or ambiguous trigger dates result in **Needs verification**, not substitution of the assessment date. A later reassessment creates a new immutable result and does not overwrite the earlier assessment.
+
 ## 4. Shared Universal Rules Engine
 
 Coverage Radar and Biller Radar use the same canonical policy/rules layer, but have separate workflows and outputs.
