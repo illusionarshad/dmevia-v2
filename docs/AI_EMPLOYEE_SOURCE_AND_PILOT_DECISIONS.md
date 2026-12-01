@@ -79,14 +79,28 @@ These are test-design prompts, not pre-approved clinical determinations. Exact e
 - Separate national coverage criteria, local reasonable-and-necessary criteria, statutory/payment rules, documentation requirements, coding, and member eligibility/benefit verification.
 - If any source is missing, outdated, conflicting, outside its effective period, or not applicable to the resolved jurisdiction, return **Needs verification**.
 
-## 4. Source storage and monitoring implementation notes
+## 4. DOS-first assessment and historical versioning
 
-- Retain original downloaded files and HTML/PDF snapshots in a private, access-controlled object store. For the initial build, a private Supabase Storage bucket is acceptable if immutable version metadata, object checksums, restricted server-side access, retention, and backup are implemented. Do not expose source files through public URLs.
+Adopt **DOS-first, version-aware intelligence** as a mandatory product-wide design principle.
+
+- Keep the Date of Service (DOS) separate from the date/time the biller enters or checks the claim (`assessed_at`).
+- For coverage, medical-necessity, coding and documentation rules whose controlling source is effective on the DOS, evaluate the source/policy/rule and HCPCS code-set versions applicable to the DOS—even when the assessment occurs months later.
+- Example: a service furnished in August 2026 and assessed in February 2027 must not automatically inherit a policy revision that only became effective in January 2027.
+- Preserve the exact source, policy, rule and code-set versions evaluated in each assessment run. Reassessment creates a new run; it does not overwrite the earlier result.
+- Do not assume every rule is triggered by DOS. A rule may instead depend on order date, delivery date, authorization date, claim submission date or another event. Each rule must declare its date basis; if that trigger date is missing or unclear, return **Needs verification**.
+- Do not use the assessment timestamp as a substitute for a required policy trigger date.
+
+## 5. Source storage and monitoring implementation notes
+
+- Use a **private Supabase Storage bucket** for the initial implementation, not a public bucket. Keep the captured archive inaccessible to browser clients; access it through trusted server-side functions only.
+- Use unique version-specific object paths and SHA-256 checksums. Treat the archive as create-only at application level; do not overwrite captured versions. Maintain backups and periodic checksum verification because a private bucket alone does not make objects immutable.
+- Keep signed URLs short-lived and issue them only after server-side admin authorization.
+- Retain original downloaded files and HTML/PDF snapshots with immutable version metadata, restricted server-side access, retention, and backup. Do not expose source files through public URLs.
 - Store source URL, source publisher, document identifier, version/revision, publication/update date where available, effective start/end dates, retrieved timestamp, content hash, parser version, and extraction status.
 - Monitoring should be source-specific: weekly discovery checks for MCD policy and CMS jurisdiction pages; weekly check for HCPCS page changes, with quarterly file ingestion when a new release appears. Do not interpret a page timestamp change alone as a substantive policy change.
 - Keep raw source capture, extracted structured facts, AI interpretation, proposed rule, test results, and human decision as separate linked records.
 
-## 5. Approval gates before implementation
+## 6. Approval gates before implementation
 
 Before any production-facing rule is activated:
 1. A qualified DME Medicare policy reviewer validates the source relationships, applicability logic, test scenarios, and expected results.
