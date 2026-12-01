@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dmevia.com/schemas/rule-condition-v1.0.schema.json",
+  "title": "DMEvia Rule Condition Contract v1.0",
+  "description": "Constrained expression grammar for deterministic rule evaluation. Fact-key registration and operator/type compatibility are validated separately against the versioned fact catalogue.",
+  "oneOf": [
+    { "$ref": "#/$defs/predicate" },
+    { "$ref": "#/$defs/group" },
+    { "$ref": "#/$defs/negation" }
+  ],
+  "$defs": {
+    "scalar": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "boolean" },
+        { "type": "integer" },
+        { "type": "number" }
+      ]
+    },
+    "value": {
+      "oneOf": [
+        { "$ref": "#/$defs/scalar" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scalar" } }
+      ]
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_key", "operator"],
+      "properties": {
+        "fact_key": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "operator": {
+          "enum": [
+            "equals", "not_equals", "in", "not_in",
+            "greater_than", "greater_than_or_equal",
+            "less_than", "less_than_or_equal", "is_missing", "exists"
+          ]
+        },
+        "value": { "$ref": "#/$defs/value" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "operator": { "enum": ["is_missing", "exists"] } },
+            "required": ["operator"]
+          },
+          "then": { "not": { "required": ["value"] } },
+          "else": { "required": ["value"] }
+        },
+        {
+          "if": {
+            "properties": { "operator": { "enum": ["in", "not_in"] } },
+            "required": ["operator"]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/scalar" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "conditions"],
+      "properties": {
+        "op": { "enum": ["all", "any"] },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#" }
+        }
+      }
+    },
+    "negation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "condition"],
+      "properties": {
+        "op": { "const": "not" },
+        "condition": { "$ref": "#" }
+      }
+    }
+  }
+}
