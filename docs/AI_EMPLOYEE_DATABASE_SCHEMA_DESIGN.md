@@ -39,6 +39,22 @@ Recommended access model:
 
 A private schema is not a substitute for privileges, RLS, server-side authorization, or secure storage policies. Confirm the project's Data API and Storage configuration before implementation.
 
+## 3.1 Assessment date model — DOS-first, version-aware intelligence
+
+The policy engine must never confuse the date a service occurred with the date a biller later enters or checks the claim.
+
+Every product assessment workflow must preserve at least:
+- `date_of_service` (DOS): the service/equipment date supplied for the claim or coverage inquiry.
+- `assessed_at`: server-generated timestamp recording when DMEvia performed the assessment.
+- `claim_submission_date` or other workflow-specific dates when supplied and relevant.
+- The source/rule version IDs actually evaluated and the evaluator version.
+
+For coverage, medical-necessity, coding and documentation rules whose controlling policy is keyed to the DOS, resolve the policy, LCD/Policy Article revision, HCPCS code set and applicable effective-date version against the DOS—not `assessed_at`. Example: a service furnished in August 2026 and checked in February 2027 must ordinarily be assessed using the policy/code versions applicable to August 2026, even if a newer revision took effect in January 2027.
+
+**Do not force every rule to use DOS.** Some requirements are triggered by a different event/date (for example, order date, delivery date, prior-authorization date, claim submission date, or a statutory filing deadline). Each structured rule must declare its `date_basis` / triggering event and the evaluator must use the date required by that rule. If the required trigger date is missing or ambiguous, return **Needs verification** rather than silently substituting the assessment date.
+
+Product-specific assessment records should be kept in their own workflow/data boundary, not mixed into the immutable source registry. At minimum, an assessment run must retain its input dates, payer/program, plan where applicable, service location, HCPCS/modifiers, the exact policy/rule/code-set versions evaluated, per-rule result and evidence references, evaluator version, and `assessed_at`. Re-running a claim later creates a new assessment run; it must not overwrite the prior result.
+
 ## 4. Reference and applicability tables
 
 ### 4.1 `dmevia_intel.jurisdictions`
@@ -78,6 +94,36 @@ Reference catalogue for HCPCS codes and code lifecycle.
 - `metadata` jsonb
 
 A later child table can model code modifiers and code-group membership if the first product scope requires it.
+
+## 3.2 Source storage and administrator authorization
+
+### Private source archive
+Use a **private Supabase Storage bucket** for the first implementation, subject to the following controls:
+- Keep the bucket private; never publish source snapshots through public object URLs.
+- No direct browser upload, listing, download, update or delete access for `anon` or ordinary `authenticated` users.
+- Access source objects only through trusted server-side Edge Functions after authentication and admin authorization where a human action is involved.
+- Use unique, version-specific object paths; never overwrite an existing captured version. Store SHA-256 and metadata in the database and verify the object checksum after capture.
+- Treat Storage as access-controlled, not inherently immutable: application logic must be create-only; restrict mutation/deletion paths, retain backups, and periodically verify stored hashes.
+- Generate short-lived signed URLs only after a server-side authorization check, and only when an administrator needs to view a source artifact.
+- Keep raw capture, extracted text, parser output and AI interpretation as separate objects/records with independent hashes and version metadata.
+
+CMS source documents are generally public at origin, but DMEvia's captured archive is a controlled evidence record. Public origin availability does not justify making DMEvia's archive public.
+
+### Admin authorization for privileged endpoints
+Every human-facing privileged Edge Function must:
+1. Keep platform JWT verification enabled (`verify_jwt = true`) for user-session endpoints.
+2. Validate the caller's Supabase Auth identity server-side and obtain the authenticated user's immutable `auth.uid()`.
+3. Check that exact user ID against `public.dmevia_admins.user_id` using a trusted server-side database client. Do not trust `user_metadata`, client-supplied role fields, email address alone, or a role asserted by the browser.
+4. Reject non-admins before any privileged read/write or signed-URL creation.
+5. Record the authenticated admin user ID, action, target record, timestamp and outcome in the audit log.
+6. Keep the service-role/secret key exclusively in server-side secrets; never return it or use it in browser code.
+
+For endpoints that are strictly internal scheduled jobs, use a separate machine-to-machine authentication path with a high-entropy secret or platform-supported workload identity, rotate credentials, and still record the job identity. Do not weaken user-session JWT verification on admin endpoints to accommodate scheduled jobs.
+
+The existing `public.dmevia_admins` table has `user_id` (UUID primary key) and a constrained `role = 'admin'` value, with RLS enabled. Reuse it as the admin source of truth; do not create a second admin roster for this feature. Verify its existing RLS/grants and Edge Function behavior during implementation before relying on it.
+
+### Private schema boundary
+Keep `dmevia_intel` out of exposed Data API schemas and do not grant schema/table access to `anon` or `authenticated`. Grant only the access required to trusted backend execution. Enable RLS on all tables as defence in depth, even though direct client access is denied. Supabase's Data API grant defaults changed during 2026, so migrations must state intended grants explicitly rather than assume project defaults.
 
 ## 5. Source registry and preservation
 
