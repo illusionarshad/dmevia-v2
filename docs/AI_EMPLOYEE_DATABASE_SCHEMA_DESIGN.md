@@ -84,7 +84,7 @@ Immutable, date-effective mapping between a geographic service location and a co
 
 Require source-backed, non-overlapping effective assignments for each geographic location where the authoritative mapping supports a single assignment. Preserve historical assignments; never update an old row in place. If the official mapping is ambiguous or a historical assignment cannot be established, the resolver returns **Needs verification**.
 
-### 4.2 `dmevia_intel.payer_programs`
+### 4.3 `dmevia_intel.payer_programs`
 Controlled payer/programme taxonomy.
 - `id` uuid primary key
 - `code` text unique (for example ORIGINAL_MEDICARE, MEDICARE_ADVANTAGE, MEDICAID, COMMERCIAL)
@@ -96,14 +96,14 @@ Controlled payer/programme taxonomy.
 
 Specific insurers and plans can be added in a later payer/plan registry. Do not treat a payer brand alone as a coverage policy.
 
-### 4.5 `dmevia_intel.hcpcs_codes`
+### 4.4 `dmevia_intel.hcpcs_codes`
 Stable identity for an HCPCS code, independent of quarterly code-set revisions.
 - `id` uuid primary key
 - `code` text unique
 - `created_at` timestamptz
 - `metadata` jsonb
 
-### 4.6 `dmevia_intel.hcpcs_code_versions`
+### 4.5 `dmevia_intel.hcpcs_code_versions`
 Immutable quarterly/reference versions for each code. This is required because a code's description, status or lifecycle metadata may change while the code identity remains the same.
 - `id` uuid primary key
 - `hcpcs_code_id` uuid references hcpcs_codes
