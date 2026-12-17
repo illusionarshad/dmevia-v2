@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Hub | DMEvia</title>
+<meta name="description" content="Professional DMEPOS education and learning resources from DMEvia.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<style>
+:root{--bg:#080f29;--panel:#111d3d;--panel2:#17264a;--text:#eef4ff;--muted:#aab8d6;--teal:#14d6c0;--blue:#3b82f6;--line:rgba(160,185,255,.18)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,rgba(20,214,192,.13),transparent 40%),var(--bg);color:var(--text);font:16px/1.65 'Segoe UI',Arial,sans-serif}
+a{color:var(--teal);text-decoration:none}.nav{height:72px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(8,15,41,.85)}
+.brand{font-size:24px;font-weight:800;color:white}.brand b{color:var(--teal)}.nav-actions{display:flex;gap:18px;align-items:center}.nav-actions a,.nav-actions button{color:var(--muted);background:none;border:0;font:inherit;cursor:pointer}
+.wrap{width:min(1120px,90%);margin:46px auto}.eyebrow{color:var(--teal);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 12px}.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:30px}.panel,.course,.lesson{background:linear-gradient(145deg,var(--panel),#0e1832);border:1px solid var(--line);border-radius:16px;padding:22px}
+.course-list{display:grid;gap:12px}.course{cursor:pointer;text-align:left;color:var(--text);width:100%;font:inherit;transition:.2s}.course:hover,.course.selected{border-color:var(--teal);background:var(--panel2)}
+.course small{display:block;color:var(--muted);margin-top:6px}.lesson-list{display:grid;gap:8px;margin-top:20px}.lesson-link{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text);font:inherit;cursor:pointer}.lesson-link:hover,.lesson-link.selected{border-color:var(--teal)}
+.lesson-view{margin-top:20px;min-height:250px}.lesson-view h1,.lesson-view h2,.lesson-view h3{line-height:1.3;margin:24px 0 12px}.lesson-view p,.lesson-view li{color:#d5e0f5}.lesson-view a{overflow-wrap:anywhere}.lesson-view pre{overflow:auto;padding:14px;background:#071025;border-radius:8px}.lesson-view code{background:#071025;padding:2px 5px;border-radius:4px}.lesson-view blockquote{border-left:3px solid var(--teal);padding-left:15px;color:var(--muted)}
+.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.nav{padding:0 5%}.wrap{margin:30px auto}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="index.html">DME<b>via</b></a><div class="nav-actions"><a href="dashboard.html">My Account</a><button id="signOut">Sign Out</button></div></nav>
+<main class="wrap">
+<div class="eyebrow">DMEvia Professional Education</div>
+<h1>Learning Hub</h1>
+<p class="muted">Structured learning for DMEPOS teams — courses, lessons and knowledge checks in one place.</p>
+<div id="status" class="notice">Checking your DMEvia account…</div>
+<div id="hub" class="layout hidden">
+<aside class="panel"><h2>Courses</h2><p class="muted">Published learning paths</p><div id="courses" class="course-list"></div></aside>
+<section class="panel"><div id="courseIntro"><h2>Choose a course</h2><p class="muted">Select a course to browse its lessons.</p></div><div id="lessons" class="lesson-list"></div><article id="lessonView" class="lesson-view"></article></section>
+</div>
+</main>
+<script>
+const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
+const SUPABASE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statusBox=document.getElementById("status");
+const hub=document.getElementById("hub");
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let activeCourse=null;
+function notice(text,error=false){statusBox.textContent=text;statusBox.className=error?"notice error":"notice";statusBox.classList.remove("hidden")}
+async function init(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){location.replace("account.html?mode=login");return}
+ hub.classList.remove("hidden");statusBox.classList.add("hidden");
+ const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
+ if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later. ("+courseError.message+")",true);return}
+ if(!courses?.length){notice("The Learning Hub is being prepared. Courses will appear here once their content and regulatory review are approved.");return}
+ const host=document.getElementById("courses");
+ host.innerHTML=courses.map(c=>'<button class="course" data-id="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(c.course_code)+' · '+esc(c.level)+' · '+(c.estimated_minutes?esc(c.estimated_minutes)+" min":"Self-paced")+'</small></button>').join("");
+ host.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadCourse(btn.dataset.id,courses.find(c=>c.id===btn.dataset.id),btn)));
+}
+async function loadCourse(id,course,button){
+ activeCourse=id;
+ document.querySelectorAll(".course").forEach(el=>el.classList.toggle("selected",el===button));
+ document.getElementById("courseIntro").innerHTML="<h2>"+esc(course.title)+"</h2><p class='muted'>"+esc(course.description||"Work through the lessons in sequence.")+"</p>";
+ document.getElementById("lessonView").innerHTML="";
+ const list=document.getElementById("lessons");list.innerHTML="<p class='muted'>Loading lessons…</p>";
+ const {data:lessons,error}=await db.from("learning_lessons").select("id,lesson_code,slug,title,summary,sequence_no,estimated_minutes").eq("course_id",id).eq("status","published").order("sequence_no");
+ if(error){list.textContent="Unable to load lessons.";return}
+ if(!lessons?.length){list.innerHTML="<p class='muted'>No published lessons are available in this course yet.</p>";return}
+ list.innerHTML=lessons.map(l=>'<button class="lesson-link" data-id="'+esc(l.id)+'"><strong>'+esc(l.sequence_no)+'. '+esc(l.title)+'</strong><br><small class="muted">'+esc(l.lesson_code)+(l.estimated_minutes?' · '+esc(l.estimated_minutes)+' min':'')+'</small></button>').join("");
+ list.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadLesson(btn.dataset.id,lessons.find(l=>l.id===btn.dataset.id),btn)));
+}
+async function loadLesson(id,lesson,button){
+ document.querySelectorAll(".lesson-link").forEach(el=>el.classList.toggle("selected",el===button));
+ const view=document.getElementById("lessonView");view.innerHTML="<p class='muted'>Loading lesson…</p>";
+ const {data,error}=await db.from("learning_lessons").select("title,content_markdown").eq("id",id).eq("status","published").single();
+ if(error||!data){view.textContent="This lesson could not be loaded.";return}
+ const html=DOMPurify.sanitize(marked.parse(data.content_markdown||""));
+ view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1>'+html;
+}
+document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.replace("account.html?mode=login")});
+init();
+</script>
+</body>
+</html>
