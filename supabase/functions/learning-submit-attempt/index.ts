@@ -17,6 +17,9 @@ Deno.serve(async (req: Request) => {
     const db=createClient(URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:auth,error:authErr}=await db.auth.getUser(token);
     if(authErr||!auth.user) return out({error:"invalid_or_expired_session"},401,origin);
+    const {data:adminRecord,error:adminErr}=await db.from("dmevia_admins").select("user_id").eq("user_id",auth.user.id).maybeSingle();
+    if(adminErr){console.error("Admin lookup:",adminErr.message);return out({error:"admin_lookup_failed"},500,origin);}
+    const isAdmin=!!adminRecord;
     let body: Record<string,unknown>;
     try{body=await req.json();}catch{return out({error:"invalid_json"},400,origin);}
     if(!uuid(body.attempt_id)||!Array.isArray(body.responses)||Object.keys(body).some(k=>!["attempt_id","responses"].includes(k))) return out({error:"attempt_id_and_responses_required"},400,origin);
@@ -42,7 +45,7 @@ Deno.serve(async (req: Request) => {
       .eq("user_id",auth.user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"])
       .in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString());
     if(sErr){console.error("Entitlement lookup:",sErr.message);return out({error:"entitlement_lookup_failed"},500,origin);}
-    if(!(subs??[]).some(s=>s.paddle_environment==="live"&&["Basic","Professional","Enterprise"].includes(s.plan_name))) return out({error:"active_live_compliance_suite_subscription_required"},403,origin);
+    if(!(subs??[]).some(s=>s.paddle_environment==="live"&&["Basic","Professional","Enterprise"].includes(s.plan_name))&&!isAdmin) return out({error:"active_live_compliance_suite_subscription_required"},403,origin);
 
     const {data:questions,error:qErr}=await db.from("learning_questions").select("id,question_code,question_type,options,points")
       .eq("assessment_id",assessment.id).eq("status","published").order("sequence_no");
@@ -99,6 +102,6 @@ Deno.serve(async (req: Request) => {
       const conflict=commitErr?.message?.includes("attempt_not_in_progress_or_not_owned");
       return out({error:conflict?"attempt_already_submitted":"assessment_commit_failed"},conflict?409:500,origin);
     }
-    return out({attempt:committed,score,passed,passing_score:assessment.passing_score,results},200,origin);
+    return out({attempt:committed,score,passed,passing_score:assessment.passing_score,admin_testing_access:isAdmin,results},200,origin);
   }catch(error){console.error("Submit attempt failed:",error);return out({error:"internal_error"},500,origin);}
 });
