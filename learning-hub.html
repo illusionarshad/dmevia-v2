@@ -19,7 +19,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 .course-list{display:grid;gap:12px}.course{cursor:pointer;text-align:left;color:var(--text);width:100%;font:inherit;transition:.2s}.course:hover,.course.selected{border-color:var(--teal);background:var(--panel2)}
 .course small{display:block;color:var(--muted);margin-top:6px}.lesson-list{display:grid;gap:8px;margin-top:20px}.lesson-link{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text);font:inherit;cursor:pointer}.lesson-link:hover,.lesson-link.selected{border-color:var(--teal)}
 .lesson-view{margin-top:20px;min-height:250px}.lesson-view h1,.lesson-view h2,.lesson-view h3{line-height:1.3;margin:24px 0 12px}.lesson-view p,.lesson-view li{color:#d5e0f5}.lesson-view a{overflow-wrap:anywhere}.lesson-view pre{overflow:auto;padding:14px;background:#071025;border-radius:8px}.lesson-view code{background:#071025;padding:2px 5px;border-radius:4px}.lesson-view blockquote{border-left:3px solid var(--teal);padding-left:15px;color:var(--muted)}
-.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+.action-btn{display:inline-block;margin:12px 8px 8px 0;padding:10px 16px;border:1px solid var(--teal);border-radius:9px;background:rgba(20,214,192,.12);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.action-btn:disabled{opacity:.5;cursor:not-allowed}.question{padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.option{display:block;padding:7px 0;color:#d5e0f5}.result-good{color:#72e6b5}.result-bad{color:#ffb6b6}.admin-tag{display:inline-block;padding:3px 8px;margin-left:8px;border-radius:20px;background:rgba(20,214,192,.15);color:var(--teal);font-size:11px;font-weight:700}.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.nav{padding:0 5%}.wrap{margin:30px auto}.panel{padding:17px}}
 </style>
 </head>
@@ -42,25 +42,40 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statusBox=document.getElementById("status");
 const hub=document.getElementById("hub");
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let activeCourse=null;
+let activeCourse=null, activeEnrollment=null, activeAttempt=null, currentQuestions=[];
 function notice(text,error=false){statusBox.textContent=text;statusBox.className=error?"notice error":"notice";statusBox.classList.remove("hidden")}
+function invoke(name,body){return db.functions.invoke(name,{body});}
 async function init(){
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){location.replace("account.html?mode=login");return}
+ const {data:access,error:accessError}=await invoke("learning-entitlement",{});
+ if(accessError){notice("Unable to verify Learning Hub access. Please try again.",true);return}
+ if(!access?.has_access){notice("An active DMEvia subscription is required to access the Learning Hub.");return}
  hub.classList.remove("hidden");statusBox.classList.add("hidden");
+ if(access.is_admin)document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');
  const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
- if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later. ("+courseError.message+")",true);return}
+ if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later.",true);return}
  if(!courses?.length){notice("The Learning Hub is being prepared. Courses will appear here once their content and regulatory review are approved.");return}
  const host=document.getElementById("courses");
  host.innerHTML=courses.map(c=>'<button class="course" data-id="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(c.course_code)+' · '+esc(c.level)+' · '+(c.estimated_minutes?esc(c.estimated_minutes)+" min":"Self-paced")+'</small></button>').join("");
  host.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadCourse(btn.dataset.id,courses.find(c=>c.id===btn.dataset.id),btn)));
 }
+async function ensureEnrollment(course){
+ const result=await invoke("learning-enroll",{course_id:course.id});
+ if(result.error)throw new Error(result.data?.error||"Course enrollment failed.");
+ activeEnrollment=result.data?.enrollment;
+ return result.data;
+}
 async function loadCourse(id,course,button){
- activeCourse=id;
+ activeCourse=id;activeAttempt=null;currentQuestions=[];
  document.querySelectorAll(".course").forEach(el=>el.classList.toggle("selected",el===button));
- document.getElementById("courseIntro").innerHTML="<h2>"+esc(course.title)+"</h2><p class='muted'>"+esc(course.description||"Work through the lessons in sequence.")+"</p>";
+ document.getElementById("courseIntro").innerHTML="<h2>"+esc(course.title)+"</h2><p class='muted'>"+esc(course.description||"Work through the lessons in sequence.")+"</p><p class='muted' id='enrollmentState'>Enrolling…</p>";
  document.getElementById("lessonView").innerHTML="";
  const list=document.getElementById("lessons");list.innerHTML="<p class='muted'>Loading lessons…</p>";
+ try{
+  const enrollment=await ensureEnrollment(course);
+  document.getElementById("enrollmentState").textContent=enrollment.admin_testing_access?"Enrolled · Admin testing access":(enrollment.already_enrolled?"You are enrolled":"Enrollment confirmed");
+ }catch(e){document.getElementById("enrollmentState").textContent=e.message;list.innerHTML="";return}
  const {data:lessons,error}=await db.from("learning_lessons").select("id,lesson_code,slug,title,summary,sequence_no,estimated_minutes").eq("course_id",id).eq("status","published").order("sequence_no");
  if(error){list.textContent="Unable to load lessons.";return}
  if(!lessons?.length){list.innerHTML="<p class='muted'>No published lessons are available in this course yet.</p>";return}
@@ -68,12 +83,51 @@ async function loadCourse(id,course,button){
  list.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadLesson(btn.dataset.id,lessons.find(l=>l.id===btn.dataset.id),btn)));
 }
 async function loadLesson(id,lesson,button){
+ activeAttempt=null;currentQuestions=[];
  document.querySelectorAll(".lesson-link").forEach(el=>el.classList.toggle("selected",el===button));
  const view=document.getElementById("lessonView");view.innerHTML="<p class='muted'>Loading lesson…</p>";
  const {data,error}=await db.from("learning_lessons").select("title,content_markdown").eq("id",id).eq("status","published").single();
  if(error||!data){view.textContent="This lesson could not be loaded.";return}
  const html=DOMPurify.sanitize(marked.parse(data.content_markdown||""));
- view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1>'+html;
+ view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1>'+html+
+ '<div class="notice"><strong>Lesson progress</strong><p class="muted">Save your progress as you work through this lesson. Final completion may require passing its assessment.</p><button class="action-btn" id="saveProgress">Save lesson progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
+ document.getElementById("saveProgress").addEventListener("click",async()=>{
+  const btn=document.getElementById("saveProgress"),msg=document.getElementById("progressMessage");btn.disabled=true;msg.textContent="Saving…";
+  const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:90});
+  btn.disabled=false;msg.textContent=error?(data?.error||"Could not save progress"):"Progress saved.";
+ });
+ const {data:assessment,error:aErr}=await db.from("learning_assessments").select("id,title,passing_score,is_required").eq("lesson_id",id).eq("status","published").maybeSingle();
+ if(aErr){document.getElementById("assessmentArea").innerHTML="<p class='muted'>Assessment information is temporarily unavailable.</p>";return}
+ if(assessment){
+  document.getElementById("assessmentArea").innerHTML='<div class="notice"><h2>'+esc(assessment.title)+'</h2><p class="muted">Passing score: '+esc(assessment.passing_score)+'%'+(assessment.is_required?' · Required assessment':'')+'</p><button class="action-btn" id="startAssessment">Start assessment</button><div id="assessmentBody"></div></div>';
+  document.getElementById("startAssessment").addEventListener("click",()=>startAssessment(assessment));
+ }
+}
+async function startAssessment(assessment){
+ const btn=document.getElementById("startAssessment"),body=document.getElementById("assessmentBody");btn.disabled=true;body.textContent="Preparing assessment…";
+ const {data,error}=await invoke("learning-start-attempt",{assessment_id:assessment.id});
+ if(error){btn.disabled=false;body.textContent=data?.error||"Unable to start assessment.";return}
+ activeAttempt=data.attempt;currentQuestions=data.questions||[];
+ body.innerHTML=currentQuestions.map((q,i)=>{
+  const multi=q.question_type==="multiple_choice";
+  return '<div class="question" data-question="'+esc(q.id)+'"><strong>'+ (i+1)+'. '+esc(q.question_text)+'</strong><div class="muted">'+(multi?"Select all that apply":"Select one answer")+'</div>'+
+   (q.options||[]).map(o=>'<label class="option"><input type="'+(multi?"checkbox":"radio")+'" name="q_'+esc(q.id)+'" value="'+esc(o.key)+'"> '+esc(o.text)+'</label>').join("")+'</div>';
+ }).join("")+'<button class="action-btn" id="submitAssessment">Submit answers</button><div id="assessmentResult"></div>';
+ btn.textContent="Attempt in progress";
+ document.getElementById("submitAssessment").addEventListener("click",submitAssessment);
+}
+async function submitAssessment(){
+ const btn=document.getElementById("submitAssessment"),result=document.getElementById("assessmentResult");
+ const responses=currentQuestions.map(q=>({question_id:q.id,selected_option_keys:[...document.querySelectorAll('[name="q_'+q.id+'"]:checked')].map(el=>el.value)}));
+ if(responses.some(r=>!r.selected_option_keys.length)){result.textContent="Please answer every question before submitting.";return}
+ btn.disabled=true;result.textContent="Scoring your answers…";
+ const {data,error}=await invoke("learning-submit-attempt",{attempt_id:activeAttempt.id,responses});
+ btn.disabled=false;
+ if(error){result.textContent=data?.error||"Submission failed. Your attempt has not been confirmed.";return}
+ activeAttempt=null;
+ result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
+ (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
+ (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson and try again if attempts remain.</p>');
 }
 document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.replace("account.html?mode=login")});
 init();
