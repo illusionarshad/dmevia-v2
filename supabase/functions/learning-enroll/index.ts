@@ -39,6 +39,13 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     const user = authData?.user;
     if (authError || !user) return reply({ error: "invalid_or_expired_session" }, 401, origin);
+    const { data: adminRecord, error: adminError } = await admin.from("dmevia_admins")
+      .select("user_id").eq("user_id", user.id).maybeSingle();
+    if (adminError) {
+      console.error("Learning admin lookup failed:", adminError.message);
+      return reply({ error: "admin_lookup_failed" }, 500, origin);
+    }
+    const isAdmin = !!adminRecord;
 
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400, origin); }
@@ -66,7 +73,7 @@ Deno.serve(async (req: Request) => {
       ["Basic", "Professional", "Enterprise"].includes(s.plan_name) &&
       ["active", "trialing"].includes(s.subscription_status)
     );
-    if (!eligible.length) return reply({ error: "active_live_compliance_suite_subscription_required" }, 403, origin);
+    if (!eligible.length && !isAdmin) return reply({ error: "active_live_compliance_suite_subscription_required" }, 403, origin);
 
     const { data: course, error: courseError } = await admin
       .from("learning_courses")
@@ -118,6 +125,7 @@ Deno.serve(async (req: Request) => {
 
     return reply({
       enrolled: true,
+      admin_testing_access: isAdmin && eligible.length === 0,
       already_enrolled: false,
       enrollment,
       course: { id: course.id, code: course.course_code, title: course.title },
