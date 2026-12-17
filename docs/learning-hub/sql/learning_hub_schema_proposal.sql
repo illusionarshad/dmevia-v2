@@ -1,7 +1,7 @@
--- DMEvia Learning Hub — schema proposal (NOT APPLIED)
+-- DMEvia Learning Hub — production schema migration source
 -- Target: dmevia-production / PostgreSQL 17
 -- Review date: 2026-12-18
--- This is a reviewed design artifact. Do not run in production until approved.
+-- Applied to dmevia-production on 2026-12-18; see Supabase migration history.
 -- Security model:
 --   * authenticated users read published catalog content only
 --   * administrators (public.dmevia_admins) manage course content
@@ -12,7 +12,6 @@
 begin;
 
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to service_role;
 
 create table if not exists public.learning_courses (

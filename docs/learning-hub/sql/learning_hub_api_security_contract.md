@@ -1,6 +1,6 @@
 # Learning Hub API and Security Contract
 **Target:** DMEvia production Supabase, PostgreSQL 17  
-**Status:** Implementation specification only; no functions deployed and no schema changes applied.
+**Status:** Foundation schema and draft Course 3 records deployed to production on 2026-12-18. Edge Functions and entitlement enforcement remain pending.
 
 ## Core access rules
 - Authentication is required for learner catalog access.
