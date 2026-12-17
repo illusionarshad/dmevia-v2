@@ -37,5 +37,6 @@ A lesson cannot transition to `published` unless `regulatory_review_status='appr
 - `learning_hub_schema_proposal.sql` — normalized schema, RLS policies, minimal grants and private answer-key store.
 - `course_3_seed_draft.sql` — six revised Course 3 manuscripts, six draft assessments, 30 draft questions, private answer keys, and source references. All records are seeded as draft/pending human review.
 - `learning_hub_api_security_contract.md` — Edge Function contracts, entitlement integration rules and RLS acceptance matrix.
+- `post_migration_verification.sql` — read-only checks for table counts, RLS, grants, draft content and answer-key isolation.
 
 These are design artifacts, not production migrations. Review and test in a non-production branch/local database before production. No production DDL or seed inserts have been run. The SQL proposal was not executed against production. Supabase CLI v3 now targets local by default and requires explicit `--remote` plus confirmation for hosted changes; use the current CLI migration workflow when the project owner authorizes implementation.
