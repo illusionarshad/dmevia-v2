@@ -56,24 +56,30 @@ Deno.serve(async (req: Request) => {
       return json({ error: "active_course_enrollment_required" }, 403, origin);
     }
 
-    const { count, error: countErr } = await db.from("learning_assessment_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", auth.user.id).eq("assessment_id", assessment.id).neq("status", "voided");
-    if (countErr) { console.error("Attempt count failed:", countErr.message); return json({ error: "attempt_lookup_failed" }, 500, origin); }
-    const attemptNo = (count ?? 0) + 1;
-    if (assessment.max_attempts !== null && attemptNo > assessment.max_attempts) {
-      return json({ error: "maximum_attempts_reached", max_attempts: assessment.max_attempts }, 409, origin);
+    const { data: createdRows, error: createErr } = await db.rpc("create_learning_assessment_attempt", {
+      p_user_id: auth.user.id,
+      p_assessment_id: assessment.id,
+      p_max_attempts: assessment.max_attempts
+    });
+    if (createErr) {
+      const message = createErr.message ?? "";
+      if (message.includes("attempt_already_in_progress")) {
+        return json({ error: "attempt_already_in_progress" }, 409, origin);
+      }
+      if (message.includes("maximum_attempts_reached")) {
+        return json({ error: "maximum_attempts_reached", max_attempts: assessment.max_attempts }, 409, origin);
+      }
+      console.error("Atomic attempt creation failed:", message);
+      return json({ error: "attempt_creation_failed" }, 500, origin);
     }
-
-    const { data: questions, error: qErr } = await db.from("learning_questions")
-      .select("id,question_code,sequence_no,question_text,question_type,options,points")
-      .eq("assessment_id", assessment.id).eq("status", "published").order("sequence_no");
-    if (qErr) { console.error("Question lookup failed:", qErr.message); return json({ error: "question_lookup_failed" }, 500, origin); }
-    if (!questions?.length) return json({ error: "assessment_has_no_published_questions" }, 409, origin);
-
-    const { data: attempt, error: insertErr } = await db.from("learning_assessment_attempts")
-      .insert({ user_id: auth.user.id, assessment_id: assessment.id, attempt_no: attemptNo, status: "in_progress" })
-      .select("id,attempt_no,status,started_at").single();
+    const created = Array.isArray(createdRows) ? createdRows[0] : createdRows;
+    if (!created?.attempt_id) return json({ error: "attempt_creation_failed" }, 500, origin);
+    const attempt = {
+      id: created.attempt_id,
+      attempt_no: created.attempt_no,
+      status: created.attempt_status,
+      started_at: created.attempt_started_at
+    };
     if (insertErr) {
       console.error("Attempt creation failed:", insertErr.message);
       return json({ error: "attempt_creation_conflict_or_failure" }, 409, origin);
