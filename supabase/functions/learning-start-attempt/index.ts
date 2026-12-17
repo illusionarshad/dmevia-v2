@@ -34,6 +34,13 @@ Deno.serve(async (req: Request) => {
     const db = createClient(URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: auth, error: authError } = await db.auth.getUser(token);
     if (authError || !auth.user) return json({ error: "invalid_or_expired_session" }, 401, origin);
+    const { data: adminRecord, error: adminError } = await db.from("dmevia_admins")
+      .select("user_id").eq("user_id", auth.user.id).maybeSingle();
+    if (adminError) {
+      console.error("Learning admin lookup failed:", adminError.message);
+      return json({ error: "admin_lookup_failed" }, 500, origin);
+    }
+    const isAdmin = !!adminRecord;
 
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return json({ error: "invalid_json" }, 400, origin); }
@@ -56,7 +63,7 @@ Deno.serve(async (req: Request) => {
     if (!(subs ?? []).some((s) =>
       s.paddle_environment === "live" &&
       ["Basic", "Professional", "Enterprise"].includes(s.plan_name)
-    )) {
+    ) && !isAdmin) {
       return json({ error: "active_live_compliance_suite_subscription_required" }, 403, origin);
     }
 
@@ -137,6 +144,7 @@ Deno.serve(async (req: Request) => {
 
     return json({
       attempt,
+      admin_testing_access: isAdmin,
       assessment: { id: assessment.id, title: assessment.title, passing_score: assessment.passing_score },
       lesson: { id: lesson.id, title: lesson.title },
       course: { id: course.id, title: course.title },
