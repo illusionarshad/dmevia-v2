@@ -44,6 +44,10 @@
 ## Existing subscription integration
 Production already has a `public.subscriptions` table with `user_id`, `subscription_status`, `plan_name`, `current_period_end`, and `paddle_environment`. Before implementing entitlement checks, inspect real status values and current Rule Radar / product entitlement logic. Reuse the established entitlement service; do not invent a parallel subscription interpretation or assume a non-expired date alone means active.
 
+
+### Observed subscription data (read-only inspection, 2026-12-18)
+The production `subscriptions` table currently contains three rows, all showing `plan_name='Basic'`, `subscription_status='active'`, and `paddle_environment='sandbox'`. This is not enough evidence to authorize paid Learning Hub access in live production. The entitlement function must explicitly distinguish sandbox from live subscriptions and follow the existing Paddle entitlement logic. Do not treat these sandbox rows as live paid entitlements.
+
 ## RLS test matrix
 | Actor | Published catalog | Draft catalog | Own enrollment/progress/attempt | Other user's learning records | Answer keys |
 |---|---|---|---|---|---|
