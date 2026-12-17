@@ -104,7 +104,6 @@ create table if not exists public.learning_questions (
     check (question_type in ('single_choice','multiple_choice','true_false')),
   options jsonb not null,
   points numeric(7,2) not null default 1 check (points > 0),
-  explanation_after_submit text,
   status text not null default 'draft'
     check (status in ('draft','published','archived')),
   created_at timestamptz not null default now(),
