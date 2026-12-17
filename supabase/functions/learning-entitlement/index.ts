@@ -42,6 +42,14 @@ Deno.serve(async (req: Request) => {
     const user = authData?.user;
     if (authError || !user) return json({ error: "invalid_or_expired_session" }, 401, origin);
 
+    const { data: adminRecord, error: adminError } = await supabase
+      .from("dmevia_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (adminError) {
+      console.error("Learning admin lookup failed:", adminError.message);
+      return json({ error: "admin_lookup_failed" }, 500, origin);
+    }
+    const isAdmin = !!adminRecord;
+
     const { data: rows, error } = await supabase
       .from("subscriptions")
       .select("plan_name, subscription_status, paddle_environment, current_period_end")
@@ -63,10 +71,12 @@ Deno.serve(async (req: Request) => {
     );
 
     return json({
-      has_access: eligible.length > 0,
+      has_access: eligible.length > 0 || isAdmin,
+      is_admin: isAdmin,
+      testing_access: isAdmin && eligible.length === 0,
       product: "learning_hub",
       plans: [...new Set(eligible.map((row) => row.plan_name))],
-      reason: eligible.length > 0 ? "eligible_subscription" : "active_live_subscription_required",
+      reason: isAdmin && eligible.length === 0 ? "admin_testing_access" : eligible.length > 0 ? "eligible_subscription" : "active_live_subscription_required",
     }, 200, origin);
   } catch (error) {
     console.error("Learning entitlement request failed:", error);
