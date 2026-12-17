@@ -85,31 +85,20 @@ Deno.serve(async (req: Request) => {
     const passed=score>=Number(assessment.passing_score);
     const now=new Date().toISOString();
 
-    const {error:responseErr}=await db.from("learning_assessment_responses").insert(normalized);
-    if(responseErr){console.error("Response insert:",responseErr.message);return out({error:"response_save_failed"},500,origin);}
-    const {data:scored,error:scoreErr}=await db.from("learning_assessment_attempts").update({
-      status:"scored",score,passed,submitted_at:now,scored_at:now,scoring_version:"exact_set_v1"
-    }).eq("id",attempt.id).eq("user_id",auth.user.id).eq("status","in_progress")
-      .select("id,attempt_no,status,score,passed,submitted_at").maybeSingle();
-    if(scoreErr||!scored){
-      await db.from("learning_assessment_responses").delete().eq("attempt_id",attempt.id);
-      console.error("Attempt scoring update:",scoreErr?.message);
-      return out({error:"attempt_scoring_failed"},500,origin);
+    const {data:committed,error:commitErr}=await db.rpc("commit_learning_assessment_submission",{
+      p_attempt_id:attempt.id,
+      p_user_id:auth.user.id,
+      p_responses:normalized.map(r=>({question_id:r.question_id,selected_option_keys:r.selected_option_keys})),
+      p_score:score,
+      p_passed:passed,
+      p_lesson_id:lesson.id,
+      p_enrollment_id:enrollment.id
+    });
+    if(commitErr||!committed){
+      console.error("Atomic assessment commit:",commitErr?.message);
+      const conflict=commitErr?.message?.includes("attempt_not_in_progress_or_not_owned");
+      return out({error:conflict?"attempt_already_submitted":"assessment_commit_failed"},conflict?409:500,origin);
     }
-    if(passed){
-      const {error:pErr}=await db.from("learning_progress").upsert({
-        user_id:auth.user.id,lesson_id:lesson.id,progress_status:"completed",percent_complete:100,
-        first_started_at:now,last_accessed_at:now,completed_at:now,last_assessment_attempt_id:attempt.id
-      },{onConflict:"user_id,lesson_id"});
-      if(pErr){console.error("Progress update:",pErr.message);return out({error:"progress_update_failed",attempt:scored},500,origin);}
-      const {data:lessons,error:lErr}=await db.from("learning_lessons").select("id").eq("course_id",lesson.course_id).eq("status","published");
-      if(!lErr&&lessons?.length){
-        const {data:done}=await db.from("learning_progress").select("lesson_id").eq("user_id",auth.user.id).eq("progress_status","completed").in("lesson_id",lessons.map(l=>l.id));
-        if((done??[]).length>=lessons.length){
-          await db.from("learning_enrollments").update({enrollment_status:"completed",completed_at:now}).eq("id",enrollment.id);
-        }
-      }
-    }
-    return out({attempt:scored,score,passed,passing_score:assessment.passing_score,results},200,origin);
+    return out({attempt:committed,score,passed,passing_score:assessment.passing_score,results},200,origin);
   }catch(error){console.error("Submit attempt failed:",error);return out({error:"internal_error"},500,origin);}
 });
