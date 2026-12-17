@@ -26,11 +26,12 @@ The production public schema currently includes profiles, subscriptions, Rule Ra
 - Learners can read only their own enrollment, attempt, response and progress rows.
 - Learner mutations are server-mediated through trusted Edge Functions; no client-side score or completion writes.
 - Answer keys are in the non-exposed `private` schema; no grants to anon/authenticated.
-- Minimal authenticated grants are explicit because Supabase changed default Data API exposure behavior in 2026. RLS remains independently required.
+- Minimal authenticated grants are explicit because Supabase changed default Data API exposure behavior in 2026. RLS remains independently required. In addition, confirm the Learning Hub tables are included in the project's Data API exposed-table/allow-list settings; SQL grants and RLS do not by themselves add a table to an API allow list.
+- Use the new Supabase publishable key in clients and secret key only on trusted servers/Edge Functions. Supabase has announced deprecation of legacy `anon` and `service_role` keys in early 2027; migrate clients/backends before the announced cutoff. Never place a secret/service-role key in mobile or browser builds.
 - Subscription/product entitlement checks should be enforced server-side before enrollment/content delivery; do not assume authentication equals paid access.
 
 ## Regulatory publication gate
 A lesson cannot transition to `published` unless `regulatory_review_status='approved'` and `human_approved_at` is populated. Dynamic CMS sources must be refreshed before publication and on their review due date.
 
 ## SQL artifact
-See `learning_hub_schema_proposal.sql`. This is a design proposal, not a production migration. It must be reviewed and tested in a non-production branch/local database before applying to production. No production DDL has been run.
+See `learning_hub_schema_proposal.sql`. This is a design proposal, not a production migration. It must be reviewed and tested in a non-production branch/local database before applying to production. No production DDL has been run. The SQL proposal was not executed against production. Supabase CLI v3 now targets local by default and requires explicit `--remote` plus confirmation for hosted changes; use the current CLI migration workflow when the project owner authorizes implementation.
