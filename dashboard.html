@@ -510,6 +510,14 @@ footer a {
             </a>
         </section>
 
+        <section class="card full-width" id="learningProgressCard">
+            <div class="icon">🎓</div>
+            <h2>Learning Hub Progress</h2>
+            <p>Your saved lesson progress and completed learning activities.</p>
+            <div id="learningProgressContent" class="notice">Loading your learning progress…</div>
+            <a href="learning-hub.html" class="action-btn">Open Learning Hub →</a>
+        </section>
+
         <section class="card">
             <div class="icon">💳</div>
             <h2>Billing & Payments</h2>
@@ -752,6 +760,51 @@ async function loadDashboard() {
         } else {
             verificationElement.textContent = "Not verified";
             verificationElement.style.color = "#ffd27a";
+        }
+
+        // Load only this authenticated learner's saved progress. RLS also enforces ownership.
+        const progressBox = document.getElementById("learningProgressContent");
+        const { data: progressRows, error: progressError } = await supabaseClient
+            .from("learning_progress")
+            .select("progress_status,percent_complete,completed_at,lesson:learning_lessons!inner(lesson_code,title,course:learning_courses!inner(course_code,title))")
+            .eq("user_id", user.id)
+            .order("updated_at", { ascending: false });
+
+        if (progressError) {
+            progressBox.textContent = "Learning progress is temporarily unavailable.";
+        } else if (!progressRows || progressRows.length === 0) {
+            progressBox.textContent = "You haven't saved any lesson progress yet. Visit the Learning Hub to get started.";
+        } else {
+            progressBox.textContent = "";
+            const grouped = new Map();
+            progressRows.forEach(row => {
+                const lesson = Array.isArray(row.lesson) ? row.lesson[0] : row.lesson;
+                const course = Array.isArray(lesson?.course) ? lesson.course[0] : lesson?.course;
+                if (!lesson || !course) return;
+                if (!grouped.has(course.course_code)) grouped.set(course.course_code, { course, lessons: [] });
+                grouped.get(course.course_code).lessons.push({ ...row, lesson });
+            });
+
+            grouped.forEach(group => {
+                const section = document.createElement("div");
+                section.style.marginBottom = "16px";
+                const heading = document.createElement("strong");
+                heading.textContent = group.course.course_code + " · " + group.course.title;
+                section.appendChild(heading);
+                group.lessons.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = "account-row";
+                    const label = document.createElement("span");
+                    label.textContent = item.lesson.lesson_code + " · " + item.lesson.title;
+                    const value = document.createElement("span");
+                    value.textContent = item.progress_status === "completed"
+                        ? "Completed · 100%"
+                        : Math.round(Number(item.percent_complete || 0)) + "% saved";
+                    row.append(label, value);
+                    section.appendChild(row);
+                });
+                progressBox.appendChild(section);
+            });
         }
 
         // Retrieve every subscription belonging to this user.
