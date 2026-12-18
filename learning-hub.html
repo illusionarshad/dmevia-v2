@@ -153,10 +153,58 @@ async function showAdminCourse(id){
   l.assessments.forEach(a=>{html+="<h5>"+esc(a.title)+" · "+esc(a.status)+" · Pass "+esc(a.passing_score)+"%</h5>";
    a.questions.forEach(q=>{html+="<div class='admin-question'><strong>"+esc(q.question_code+" · "+q.question_text)+"</strong><ol type='A'>";q.options.forEach(o=>{html+="<li>"+esc(o.text)+"</li>"});html+="</ol><p><strong>Answer key:</strong> "+esc((q.answer_key?.correct_option_keys||[]).join(", ")||"MISSING")+"</p><p><strong>Rationale:</strong> "+esc(q.answer_key?.rationale||"MISSING")+"</p></div>"});
   });
+  html+='<div class="admin-review"><h4>Human regulatory review</h4><p class="muted">An authorized human reviewer must complete the checklist and record a decision. Approval does not publish the lesson.</p><button class="action-btn" data-open-review="'+esc(l.id)+'" data-version="'+esc(l.version)+'">Open review checklist</button> <button class="action-btn" data-review-history="'+esc(l.id)+'">Review history</button><div id="review-form-'+esc(l.id)+'"></div><div id="review-history-'+esc(l.id)+'"></div></div>';
   html+="</details>";
  });
- html+="<div class='notice'>Read-only review. Human approval and publication remain separate controlled actions.</div>";out.innerHTML=html;
+ html+="<div class='notice'>Human approval is explicit and audited. Approval updates the human-review fields only; it does not publish the lesson or course.</div>";out.innerHTML=html;
+ out.querySelectorAll("[data-open-review]").forEach(btn=>btn.addEventListener("click",()=>renderHumanReviewForm(btn.dataset.openReview,Number(btn.dataset.version))));
+ out.querySelectorAll("[data-review-history]").forEach(btn=>btn.addEventListener("click",()=>loadReviewHistory(btn.dataset.reviewHistory)));
 }
+
+const HUMAN_REVIEW_CHECKS=[
+ ["manuscript_accuracy","I reviewed the complete lesson manuscript for accuracy and clarity."],
+ ["regulatory_sources_verified","I opened and verified the primary regulatory and official source material."],
+ ["source_versions_and_dates","I checked source versions, effective dates, review dates and currency notes."],
+ ["coverage_and_claims_accuracy","I checked coverage, coding, billing, claims and reimbursement statements where applicable."],
+ ["operational_examples","I checked workflows, examples, scenarios and practical exercises."],
+ ["assessment_questions","I checked every assessment question, option and learning objective."],
+ ["answer_keys_and_rationales","I checked every answer key and its supporting rationale."],
+ ["privacy_and_safety","I checked privacy, beneficiary safety, compliance and escalation considerations."],
+ ["learner_readiness","I confirm the lesson is suitable for learner use after publication controls are separately completed."]
+];
+function renderHumanReviewForm(lessonId,version){
+ const host=document.getElementById("review-form-"+lessonId);if(!host)return;
+ host.innerHTML='<div class="admin-lesson"><h4>Reviewer checklist · Lesson version '+esc(version)+'</h4><p class="muted">Do not approve until you have personally reviewed the manuscript and source material. No items are preselected.</p>'+
+ HUMAN_REVIEW_CHECKS.map(([key,label])=>'<label class="option"><input type="checkbox" data-review-check="'+esc(key)+'"> '+esc(label)+'</label>').join("")+
+ '<label class="option"><strong>Reviewer notes (required)</strong><textarea data-review-notes rows="4" style="width:100%;margin-top:6px;background:#071025;color:#eef4ff;border:1px solid var(--line);border-radius:8px;padding:10px" placeholder="Record findings, limitations, corrections or approval notes (minimum 10 characters)."></textarea></label>'+
+ '<label class="option"><strong>Human attestation (required for approval)</strong><input data-review-attestation type="text" style="width:100%;margin-top:6px;background:#071025;color:#eef4ff;border:1px solid var(--line);border-radius:8px;padding:10px" placeholder="I personally reviewed this lesson and its cited sources."></label>'+
+ '<div><button class="action-btn" data-submit-review="approved">Approve for human review completion</button><button class="action-btn" data-submit-review="changes_requested">Request changes</button><button class="action-btn" data-submit-review="rejected">Reject</button></div><div data-review-message class="muted"></div></div>';
+ host.querySelectorAll("[data-submit-review]").forEach(btn=>btn.addEventListener("click",()=>submitHumanReview(lessonId,version,btn.dataset.submitReview,host)));
+}
+async function submitHumanReview(lessonId,version,outcome,host){
+ const message=host.querySelector("[data-review-message]");
+ const checklist={};host.querySelectorAll("[data-review-check]").forEach(el=>checklist[el.dataset.reviewCheck]=el.checked);
+ const notes=host.querySelector("[data-review-notes]").value.trim();
+ const attestation=host.querySelector("[data-review-attestation]").value.trim();
+ if(notes.length<10){message.textContent="Please provide reviewer notes (at least 10 characters).";return}
+ if(outcome==="approved"&&HUMAN_REVIEW_CHECKS.some(([key])=>checklist[key]!==true)){message.textContent="Complete every checklist item before approval.";return}
+ if(outcome==="approved"&&!attestation.toLowerCase().includes("i personally reviewed")){message.textContent='Enter the attestation beginning "I personally reviewed".';return}
+ const buttons=host.querySelectorAll("[data-submit-review]");buttons.forEach(b=>b.disabled=true);message.textContent="Submitting review record…";
+ const {data,error}=await invoke("learning-admin-review-action",{action:"submit_review",lesson_id:lessonId,expected_version:version,outcome,checklist,reviewer_notes:notes,attestation});
+ buttons.forEach(b=>b.disabled=false);
+ if(error){message.textContent=data?.problems?("Validation blocked: "+data.problems.join(", ")):((data?.error)||"Review could not be recorded.");return}
+ message.textContent="Review recorded. Lesson remains unpublished.";
+ await loadReviewHistory(lessonId);
+}
+async function loadReviewHistory(lessonId){
+ const host=document.getElementById("review-history-"+lessonId);if(!host)return;
+ host.textContent="Loading review history…";
+ const {data,error}=await invoke("learning-admin-review-action",{action:"history",lesson_id:lessonId});
+ if(error){host.textContent=data?.error||"Review history unavailable.";return}
+ const rows=data.history||[];
+ host.innerHTML=rows.length?'<h5>Audit history</h5>'+rows.map(r=>'<div class="admin-source"><strong>'+esc(r.outcome.replace("_"," "))+'</strong> · '+esc(r.created_at)+'<br><small>Reviewer: '+esc(r.reviewer_id)+' · Version '+esc(r.lesson_version)+'</small><p>'+esc(r.reviewer_notes)+'</p></div>').join(""):'<p class="muted">No review actions recorded yet.</p>';
+}
+
 document.getElementById("adminReview").addEventListener("click",openAdminReview);
 document.getElementById("closeAdminReview").addEventListener("click",()=>document.getElementById("adminPanel").classList.add("hidden"));
 document.getElementById("adminCourseSelect").addEventListener("change",e=>showAdminCourse(e.target.value));
