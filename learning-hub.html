@@ -19,17 +19,17 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 .course-list{display:grid;gap:12px}.course{cursor:pointer;text-align:left;color:var(--text);width:100%;font:inherit;transition:.2s}.course:hover,.course.selected{border-color:var(--teal);background:var(--panel2)}
 .course small{display:block;color:var(--muted);margin-top:6px}.lesson-list{display:grid;gap:8px;margin-top:20px}.lesson-link{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text);font:inherit;cursor:pointer}.lesson-link:hover,.lesson-link.selected{border-color:var(--teal)}
 .lesson-view{margin-top:20px;min-height:250px}.lesson-view h1,.lesson-view h2,.lesson-view h3{line-height:1.3;margin:24px 0 12px}.lesson-view p,.lesson-view li{color:#d5e0f5}.lesson-view a{overflow-wrap:anywhere}.lesson-view pre{overflow:auto;padding:14px;background:#071025;border-radius:8px}.lesson-view code{background:#071025;padding:2px 5px;border-radius:4px}.lesson-view blockquote{border-left:3px solid var(--teal);padding-left:15px;color:var(--muted)}
-.action-btn{display:inline-block;margin:12px 8px 8px 0;padding:10px 16px;border:1px solid var(--teal);border-radius:9px;background:rgba(20,214,192,.12);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.action-btn:disabled{opacity:.5;cursor:not-allowed}.question{padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.option{display:block;padding:7px 0;color:#d5e0f5}.result-good{color:#72e6b5}.result-bad{color:#ffb6b6}.admin-tag{display:inline-block;padding:3px 8px;margin-left:8px;border-radius:20px;background:rgba(20,214,192,.15);color:var(--teal);font-size:11px;font-weight:700}.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+.action-btn{display:inline-block;margin:12px 8px 8px 0;padding:10px 16px;border:1px solid var(--teal);border-radius:9px;background:rgba(20,214,192,.12);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.action-btn:disabled{opacity:.5;cursor:not-allowed}.question{padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.option{display:block;padding:7px 0;color:#d5e0f5}.result-good{color:#72e6b5}.result-bad{color:#ffb6b6}.admin-tag{display:inline-block;padding:3px 8px;margin-left:8px;border-radius:20px;background:rgba(20,214,192,.15);color:var(--teal);font-size:11px;font-weight:700}.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}.admin-review{margin:22px 0;padding:22px;border:1px solid rgba(20,214,192,.45);border-radius:16px;background:var(--panel)}.admin-lesson{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.admin-pill{display:inline-block;margin:4px;padding:3px 9px;border-radius:20px;background:rgba(20,214,192,.12);color:var(--teal);font-size:12px}.admin-question,.admin-source{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.nav{padding:0 5%}.wrap{margin:30px auto}.panel{padding:17px}}
 </style>
 </head>
 <body>
-<nav class="nav"><a class="brand" href="index.html">DME<b>via</b></a><div class="nav-actions"><a href="dashboard.html">My Account</a><button id="signOut">Sign Out</button></div></nav>
+<nav class="nav"><a class="brand" href="index.html">DME<b>via</b></a><div class="nav-actions"><a href="dashboard.html">My Account</a><button id="adminReview" class="hidden">Admin Review</button><button id="signOut">Sign Out</button></div></nav>
 <main class="wrap">
 <div class="eyebrow">DMEvia Professional Education</div>
 <h1>Learning Hub</h1>
 <p class="muted">Structured learning for DMEPOS teams — courses, lessons and knowledge checks in one place.</p>
-<div id="status" class="notice">Checking your DMEvia account…</div>
+<div id="status" class="notice">Checking your DMEvia account…</div><section id="adminPanel" class="admin-review hidden"><div class="eyebrow">Restricted · Admin only · Read only</div><h2>Content Review &amp; Preview</h2><p class="muted">Draft manuscripts, source references, assessments, private answer keys and approval status. No approval or publishing actions.</p><select id="adminCourseSelect"><option value="">Choose a course…</option></select> <button id="closeAdminReview" class="action-btn">Close</button><div id="adminPreviewBody"></div></section>
 <div id="hub" class="layout hidden">
 <aside class="panel"><h2>Courses</h2><p class="muted">Published learning paths</p><div id="courses" class="course-list"></div></aside>
 <section class="panel"><div id="courseIntro"><h2>Choose a course</h2><p class="muted">Select a course to browse its lessons.</p></div><div id="lessons" class="lesson-list"></div><article id="lessonView" class="lesson-view"></article></section>
@@ -52,7 +52,7 @@ async function init(){
  if(accessError){notice("Unable to verify Learning Hub access. Please try again.",true);return}
  if(!access?.has_access){notice("An active DMEvia subscription is required to access the Learning Hub.");return}
  hub.classList.remove("hidden");statusBox.classList.add("hidden");
- if(access.is_admin)document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');
+ if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminReview").classList.remove("hidden");}
  const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
  if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later.",true);return}
  if(!courses?.length){notice("The Learning Hub is being prepared. Courses will appear here once their content and regulatory review are approved.");return}
@@ -129,6 +129,38 @@ async function submitAssessment(){
  (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
  (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson and try again if attempts remain.</p>');
 }
+
+async function openAdminReview(){
+ const panel=document.getElementById("adminPanel"),sel=document.getElementById("adminCourseSelect"),out=document.getElementById("adminPreviewBody");
+ panel.classList.remove("hidden");out.textContent="Loading…";
+ const r=await invoke("learning-admin-preview",{action:"list"});
+ if(r.error){out.textContent=r.data?.error||"Preview unavailable";return}
+ sel.innerHTML="<option value=''>Choose a course…</option>";
+ (r.data.courses||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.course_code+" · "+x.title+" ["+x.status+"]";sel.appendChild(o)});
+ out.textContent="Choose a course to review.";
+}
+async function showAdminCourse(id){
+ const out=document.getElementById("adminPreviewBody");if(!id){out.textContent="Choose a course to review.";return}
+ out.textContent="Loading protected content…";
+ const r=await invoke("learning-admin-preview",{action:"detail",course_id:id});
+ if(r.error){out.textContent=r.data?.error||"Unable to load review content.";return}
+ const d=r.data,c=d.course;let html="<h3>"+esc(c.course_code+" · "+c.title)+"</h3><p>"+esc(c.description||"")+"</p>";
+ d.lessons.forEach(l=>{
+  html+="<details class='admin-lesson'><summary><strong>"+esc(l.lesson_code+" · "+l.title)+"</strong><br><span class='admin-pill'>"+esc(l.status)+"</span><span class='admin-pill'>"+esc(l.regulatory_review_status)+"</span><span class='admin-pill'>"+(l.human_approved_at?"Human approved":"Human review pending")+"</span><span class='admin-pill'>"+(l.published_at?"Published":"Unpublished")+"</span></summary>";
+  html+="<h4>Manuscript preview</h4><div class='lesson-view'>"+DOMPurify.sanitize(marked.parse(l.content_markdown||""))+"</div><h4>Sources ("+l.sources.length+")</h4>";
+  l.sources.forEach(s=>{html+="<div class='admin-source'><strong>"+esc(s.source_name)+"</strong><br><a href='"+esc(s.source_url)+"' target='_blank' rel='noopener noreferrer'>Open source</a><br><small>"+esc(s.source_version||"Version not displayed")+" · "+esc(s.published_or_effective_date||"Date not stated")+" · Checked "+esc(s.last_checked_at||"not recorded")+"</small><p>"+esc(s.verification_notes||"")+"</p></div>"});
+  html+="<h4>Assessments</h4>";
+  l.assessments.forEach(a=>{html+="<h5>"+esc(a.title)+" · "+esc(a.status)+" · Pass "+esc(a.passing_score)+"%</h5>";
+   a.questions.forEach(q=>{html+="<div class='admin-question'><strong>"+esc(q.question_code+" · "+q.question_text)+"</strong><ol type='A'>";q.options.forEach(o=>{html+="<li>"+esc(o.text)+"</li>"});html+="</ol><p><strong>Answer key:</strong> "+esc((q.answer_key?.correct_option_keys||[]).join(", ")||"MISSING")+"</p><p><strong>Rationale:</strong> "+esc(q.answer_key?.rationale||"MISSING")+"</p></div>"});
+  });
+  html+="</details>";
+ });
+ html+="<div class='notice'>Read-only review. Human approval and publication remain separate controlled actions.</div>";out.innerHTML=html;
+}
+document.getElementById("adminReview").addEventListener("click",openAdminReview);
+document.getElementById("closeAdminReview").addEventListener("click",()=>document.getElementById("adminPanel").classList.add("hidden"));
+document.getElementById("adminCourseSelect").addEventListener("change",e=>showAdminCourse(e.target.value));
+
 document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.replace("account.html?mode=login")});
 init();
 </script>
