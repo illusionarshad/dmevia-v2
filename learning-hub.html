@@ -89,12 +89,20 @@ async function loadLesson(id,lesson,button){
  const {data,error}=await db.from("learning_lessons").select("title,content_markdown").eq("id",id).eq("status","published").single();
  if(error||!data){view.textContent="This lesson could not be loaded.";return}
  const html=DOMPurify.sanitize(marked.parse(data.content_markdown||""));
- view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1>'+html+
- '<div class="notice"><strong>Lesson progress</strong><p class="muted">Save your progress as you work through this lesson. Final completion may require passing its assessment.</p><button class="action-btn" id="saveProgress">Save lesson progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
+ view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1><div id="lessonContent">'+html+'</div>'+
+ '<div class="notice"><strong>Lesson progress</strong><p class="muted">Saved progress is estimated from how far you have read. Passing the required assessment records lesson completion.</p><button class="action-btn" id="saveProgress">Save reading progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
+ const progressContent=document.getElementById("lessonContent");
+ const saveReadingProgress=()=>{
+  const rect=progressContent.getBoundingClientRect();
+  const total=Math.max(progressContent.offsetHeight,1);
+  const viewed=Math.max(0,Math.min(total,window.innerHeight-rect.top));
+  return Math.max(1,Math.min(99,Math.round((viewed/total)*100)));
+ };
  document.getElementById("saveProgress").addEventListener("click",async()=>{
   const btn=document.getElementById("saveProgress"),msg=document.getElementById("progressMessage");btn.disabled=true;msg.textContent="Saving…";
-  const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:90});
-  btn.disabled=false;msg.textContent=error?(data?.error||"Could not save progress"):"Progress saved.";
+  const percent=saveReadingProgress();
+  const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:percent});
+  btn.disabled=false;msg.textContent=error?(data?.error||"Could not save progress"):"Saved reading progress: "+percent+"%.";
  });
  const {data:assessment,error:aErr}=await db.from("learning_assessments").select("id,title,passing_score,is_required").eq("lesson_id",id).eq("status","published").maybeSingle();
  if(aErr){document.getElementById("assessmentArea").innerHTML="<p class='muted'>Assessment information is temporarily unavailable.</p>";return}
