@@ -138,7 +138,18 @@ async function loadLesson(id,lesson,button){
 async function startAssessment(assessment){
  const btn=document.getElementById("startAssessment"),body=document.getElementById("assessmentBody");btn.disabled=true;body.textContent="Preparing assessment…";
  const {data,error}=await invoke("learning-start-attempt",{assessment_id:assessment.id});
- if(error){btn.disabled=false;body.textContent=data?.error||"Unable to start assessment.";return}
+ if(error){
+  btn.disabled=false;
+  const messages={
+   maximum_attempts_reached:"You have used all available attempts for this assessment.",
+   active_course_enrollment_required:"An active course enrollment is required to start this assessment.",
+   active_live_compliance_suite_subscription_required:"An eligible active DMEvia subscription is required to access this assessment.",
+   published_assessment_not_found:"This assessment is not currently available.",
+   assessment_has_no_published_questions:"This assessment is not ready yet. Please check back later."
+  };
+  body.textContent=messages[data?.error]||"Unable to start assessment. Please try again shortly.";
+  return;
+ }
  activeAttempt=data.attempt;currentQuestions=data.questions||[];
  body.innerHTML=(data.resumed?'<p class="muted">Your previous in-progress attempt has been restored.</p>':'')+currentQuestions.map((q,i)=>{
   const multi=q.question_type==="multiple_choice";
