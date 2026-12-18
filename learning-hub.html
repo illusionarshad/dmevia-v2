@@ -156,7 +156,7 @@ async function startAssessment(assessment){
   return;
  }
  activeAttempt=data.attempt;currentQuestions=data.questions||[];
- body.innerHTML=(data.resumed?'<p class="muted">Your previous in-progress attempt has been restored.</p>':'')+currentQuestions.map((q,i)=>{
+ body.innerHTML=(data.resumed?'<p class="muted">Your previous in-progress attempt has been restored.</p>':'')+(data.attempts_remaining!==null&&data.attempts_remaining!==undefined?'<p class="muted">Attempts remaining after this attempt: '+esc(data.attempts_remaining)+'</p>':'')+currentQuestions.map((q,i)=>{
   const multi=q.question_type==="multiple_choice";
   return '<div class="question" data-question="'+esc(q.id)+'"><strong>'+ (i+1)+'. '+esc(q.question_text)+'</strong><div class="muted">'+(multi?"Select all that apply":"Select one answer")+'</div>'+
    (q.options||[]).map(o=>'<label class="option"><input type="'+(multi?"checkbox":"radio")+'" name="q_'+esc(q.id)+'" value="'+esc(o.key)+'"> '+esc(o.text)+'</label>').join("")+'</div>';
