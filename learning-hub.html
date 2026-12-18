@@ -154,15 +154,29 @@ async function submitAssessment(){
  if(responses.some(r=>!r.selected_option_keys.length)){result.textContent="Please answer every question before submitting.";return}
  btn.disabled=true;result.textContent="Submitting and scoring your answers…";
  const {data,error}=await invoke("learning-submit-attempt",{attempt_id:activeAttempt.id,responses});
+ const renderResult=(data)=>{
+  activeAttempt=null;
+  result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
+   (data.recovered?'<p class="muted">Your previously recorded result has been recovered.</p>':'')+
+   (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
+   (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson and try again if attempts remain.</p>');
+ };
  if(error){
-  // A network/5xx failure can occur after the database committed. Do not allow a blind duplicate submit.
-  result.textContent="We couldn't confirm the submission. Do not submit again; your attempt may already have been recorded. Refresh the page and contact DMEvia support if the result does not appear.";
+  result.textContent="Submission confirmation was interrupted. Checking whether your answers were already recorded…";
+  const retry=await invoke("learning-submit-attempt",{attempt_id:activeAttempt.id,responses});
+  if(retry.error){
+   result.innerHTML='<p class="result-bad">We could not recover the result automatically. Your attempt may already be recorded. Please refresh and contact DMEvia support if the result remains unavailable.</p><button class="action-btn" id="recoverAssessment">Check recorded result again</button>';
+   document.getElementById("recoverAssessment").addEventListener("click",async()=>{
+    const recovery=await invoke("learning-submit-attempt",{attempt_id:activeAttempt.id,responses});
+    if(recovery.error){result.textContent="Result recovery is still unavailable. Please contact DMEvia support.";return;}
+    renderResult(recovery.data);
+   });
+   return;
+  }
+  renderResult(retry.data);
   return;
  }
- activeAttempt=null;
- result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
- (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
- (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson and try again if attempts remain.</p>');
+ renderResult(data);
 }
 
 async function openAdminReview(){
