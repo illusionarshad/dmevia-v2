@@ -146,6 +146,7 @@ async function showAdminCourse(id){
  if(r.error){out.textContent=r.data?.error||"Unable to load review content.";return}
  const d=r.data,c=d.course;let html="<h3>"+esc(c.course_code+" · "+c.title)+"</h3><p>"+esc(c.description||"")+"</p>";
  html+='<div class="notice"><h4>Automated regulatory QA</h4><p class="muted">Deterministic checks only; not semantic regulatory review, legal certification, human approval or publication.</p><button class="action-btn" id="runCourseQA">Run automated QA</button><span id="courseQAStatus" class="muted"></span><div id="courseQAResult"></div></div>';
+ html+='<div class="notice"><h3>Consolidated QA &amp; correction workspace</h3><p class="muted">Review findings, record manual source checks, and manage correction proposals. AI/deterministic QA is not regulatory approval.</p><button class="action-btn" id="refreshWorkflow">Load review workspace</button><div id="workflowDashboard"></div></div>';
  d.lessons.forEach(l=>{
   html+="<details class='admin-lesson'><summary><strong>"+esc(l.lesson_code+" · "+l.title)+"</strong><br><span class='admin-pill'>"+esc(l.status)+"</span><span class='admin-pill'>"+esc(l.regulatory_review_status)+"</span><span class='admin-pill'>"+(l.human_approved_at?"Human approved":"Human review pending")+"</span><span class='admin-pill'>"+(l.published_at?"Published":"Unpublished")+"</span></summary>";
   html+="<h4>Manuscript preview</h4><div class='lesson-view'>"+DOMPurify.sanitize(marked.parse(l.content_markdown||""))+"</div><h4>Sources ("+l.sources.length+")</h4>";
@@ -159,6 +160,7 @@ async function showAdminCourse(id){
  });
  html+="<div class='notice'>Human approval is explicit and audited. Approval updates the human-review fields only; it does not publish the lesson or course.</div>";out.innerHTML=html;
  const qaButton=out.querySelector("#runCourseQA");if(qaButton)qaButton.addEventListener("click",()=>runCourseQA(id,out));
+ const wfButton=out.querySelector("#refreshWorkflow");if(wfButton)wfButton.addEventListener("click",()=>loadWorkflowDashboard(id,out));
  out.querySelectorAll("[data-open-review]").forEach(btn=>btn.addEventListener("click",()=>renderHumanReviewForm(btn.dataset.openReview,Number(btn.dataset.version))));
  out.querySelectorAll("[data-review-history]").forEach(btn=>btn.addEventListener("click",()=>loadReviewHistory(btn.dataset.reviewHistory)));
 }
@@ -177,6 +179,58 @@ async function runCourseQA(courseId,host){
  }catch(e){status.textContent=" Request failed";result.textContent="No content or approval state was changed."}
  finally{button.disabled=false}
 }
+async function loadWorkflowDashboard(courseId,host){
+ window.workflowCourseId=courseId;
+ const box=host.querySelector("#workflowDashboard");if(!box)return;box.textContent="Loading course QA history and proposals…";
+ const {data,error}=await invoke("learning-admin-workflow",{action:"dashboard",course_id:courseId});
+ if(error){box.textContent=data?.error||"Unable to load review workspace.";return}
+ const d=data;let h="<h4>"+esc(d.course.course_code)+" · "+esc(d.course.status)+" · Course v"+esc(d.course.version)+"</h4>";
+ h+="<h4>QA runs</h4>"+(d.runs.length?d.runs.map(r=>"<div class='admin-source'><strong>"+esc(r.run_status)+"</strong> · "+esc(r.ruleset_version)+"<br>"+esc(r.finding_count)+" findings · "+esc(r.blocker_count)+" blockers · "+esc(r.warning_count)+" warnings<br><small>"+esc(r.created_at)+" · "+esc(r.id)+"</small></div>").join(""):"<p class='muted'>No QA runs.</p>");
+ h+="<h4>Findings</h4>"+(d.findings.length?d.findings.map(f=>"<div class='admin-source'><strong>"+esc(f.title)+"</strong> · "+esc(f.severity)+" · "+esc(f.finding_status)+"<p>"+esc(f.description)+"</p><small>"+esc(f.finding_code)+" · "+esc(f.id)+"</small></div>").join(""):"<p class='muted'>No findings recorded.</p>");
+ h+="<h4>Source verification</h4>"+d.sources.map(s=>{const v=s.latest_verification;return "<div class='admin-source'><strong>"+esc(s.source_name)+"</strong><br><a target='_blank' rel='noopener noreferrer' href='"+esc(s.source_url)+"'>Open official source</a><br><small>Last system check: "+esc(s.last_checked_at||"not recorded")+" · Latest manual result: "+esc(v?.verification_result||"not verified")+"</small>"+(v?"<p>"+esc(v.checked_at)+" · "+esc(v.verification_method)+" · "+esc(v.notes)+"</p>":"")+'<button class="action-btn" data-verify-source="'+esc(s.id)+'" data-lesson="'+esc(s.lesson_id)+'">Record manual verification</button><div id="verify-form-'+esc(s.id)+'"></div></div>'}).join("");
+ h+="<h4>Correction proposals</h4>"+(d.revisions.length?d.revisions.map(v=>"<div class='admin-source'><strong>"+esc(v.proposal_status)+"</strong> · "+esc(v.change_summary)+"<br><small>Base lesson version "+esc(v.base_lesson_version)+" · "+esc(v.created_at)+" · "+esc(v.id)+"</small>"+(v.proposal_status==="proposed"?"<p><button class='action-btn' data-revision-decision='"+esc(v.id)+"' data-decision='accepted'>Accept proposal</button><button class='action-btn' data-revision-decision='"+esc(v.id)+"' data-decision='rejected'>Reject proposal</button></p>":"")+(v.proposal_status==="accepted"?"<button class='action-btn' data-apply-revision='"+esc(v.id)+"'>Apply accepted correction</button>":"")+"</div>").join(""):"<p class='muted'>No correction proposals yet.</p>");
+ h+="<h4>Propose a lesson correction</h4>"+d.lessons.map(l=>"<div class='admin-source'><strong>"+esc(l.lesson_code)+" · "+esc(l.title)+"</strong> · version "+esc(l.version)+"<br><button class='action-btn' data-new-revision='"+esc(l.id)+"'>Draft correction proposal</button><div id='revision-form-"+esc(l.id)+"'></div></div>").join("");
+ box.innerHTML=h;
+ box.querySelectorAll("[data-verify-source]").forEach(b=>b.addEventListener("click",()=>renderSourceVerificationForm(b.dataset.verifySource,b.dataset.lesson,box)));
+ box.querySelectorAll("[data-new-revision]").forEach(b=>b.addEventListener("click",()=>renderRevisionForm(b.dataset.newRevision,d.lessons.find(x=>x.id===b.dataset.newRevision),box)));
+ box.querySelectorAll("[data-revision-decision]").forEach(b=>b.addEventListener("click",()=>reviewRevision(b.dataset.revisionDecision,b.dataset.decision,courseId,host)));
+ box.querySelectorAll("[data-apply-revision]").forEach(b=>b.addEventListener("click",()=>applyRevision(b.dataset.applyRevision,courseId,host)));
+}
+function renderSourceVerificationForm(sourceId,lessonId,host){
+ const el=host.querySelector("#verify-form-"+sourceId);if(!el)return;
+ const sourceUrl=host.querySelector('[data-verify-source="'+sourceId+'"]')?.parentElement.querySelector("a")?.href||"";
+ el.innerHTML='<div class="admin-lesson"><label>Result <select data-v-result><option value="verified_current">Verified current</option><option value="verified_superseded">Verified superseded</option><option value="unavailable">Unavailable</option><option value="needs_review">Needs review</option></select></label><br><label>Method <select data-v-method><option value="normal_browser">Normal browser</option><option value="official_document">Official document</option><option value="issuer_portal">Issuer portal</option><option value="other_manual">Other manual check</option></select></label><br><label>Version/effective date <input data-v-version></label><br><label>Evidence reference <input data-v-evidence placeholder="Official page title, document number or reference"></label><br><label>Notes <textarea data-v-notes rows="3" style="width:100%;background:#071025;color:white"></textarea></label><br><button class="action-btn" data-save-verification>Save verification record</button><span data-v-message class="muted"></span></div>';
+ el.querySelector("[data-save-verification]").addEventListener("click",async()=>{
+  const val=s=>el.querySelector("[data-v-"+s+"]")?.value||"";
+  const msg=el.querySelector("[data-v-message]"),notes=val("notes").trim();if(notes.length<10){msg.textContent="Add meaningful verification notes (minimum 10 characters).";return}
+  const {data,error}=await invoke("learning-admin-workflow",{action:"verify_source",course_id:window.workflowCourseId,lesson_id:lessonId,source_id:sourceId,checked_url:sourceUrl,verification_method:val("method"),verification_result:val("result"),source_version:val("version"),evidence_reference:val("evidence"),notes,checked_at:new Date().toISOString()});
+  if(error){msg.textContent=data?.detail||data?.error||"Could not save verification.";return}
+  msg.textContent="Saved. Refreshing…";await loadWorkflowDashboard(window.workflowCourseId,document.getElementById("adminPreviewBody"));
+ });
+}
+function renderRevisionForm(lessonId,lesson,host){
+ const el=host.querySelector("#revision-form-"+lessonId);if(!el)return;
+ el.innerHTML='<div class="admin-lesson"><p class="muted">This creates a proposal only. The existing manuscript remains unchanged until an accepted proposal is explicitly applied.</p><label>Change summary <input data-r-summary style="width:100%" placeholder="Describe the proposed correction"></label><label>Proposed complete manuscript <textarea data-r-content rows="12" style="width:100%;background:#071025;color:white">'+esc(lesson.content_markdown||"")+'</textarea></label><button class="action-btn" data-save-revision>Save proposal</button><span data-r-message class="muted"></span></div>';
+ el.querySelector("[data-save-revision]").addEventListener("click",async()=>{
+  const summary=el.querySelector("[data-r-summary]").value.trim(),content=el.querySelector("[data-r-content]").value,msg=el.querySelector("[data-r-message]");
+  if(summary.length<10||!content.trim()){msg.textContent="Provide a change summary and proposed manuscript.";return}
+  const {data,error}=await invoke("learning-admin-workflow",{action:"create_revision",course_id:window.workflowCourseId,lesson_id:lessonId,base_lesson_version:lesson.version,proposed_content_markdown:content,change_summary:summary,change_diff:{kind:"full_manuscript_proposal"}});
+  if(error){msg.textContent=data?.error||"Proposal could not be saved.";return}
+  msg.textContent="Proposal saved. Original lesson unchanged.";await loadWorkflowDashboard(window.workflowCourseId,document.getElementById("adminPreviewBody"));
+ });
+}
+async function reviewRevision(revisionId,decision,courseId,host){
+ if(!confirm("Are you sure you want to "+decision+" this correction proposal?"))return;
+ const {data,error}=await invoke("learning-admin-workflow",{action:"review_revision",revision_id:revisionId,decision});
+ if(error){alert(data?.error||"Review action failed.");return}await loadWorkflowDashboard(courseId,host);
+}
+async function applyRevision(revisionId,courseId,host){
+ if(!confirm("Apply this accepted correction to the draft lesson? This increments the lesson version. The operation is blocked if the base version is stale."))return;
+ const {data,error}=await invoke("learning-admin-workflow",{action:"apply_revision",revision_id:revisionId});
+ if(error){alert(data?.error||"Could not apply correction.");return}
+ alert("Correction applied. New lesson version: "+data.result);await loadWorkflowDashboard(courseId,host);
+}
+
 const HUMAN_REVIEW_CHECKS=[
  ["manuscript_accuracy","I reviewed the complete lesson manuscript for accuracy and clarity."],
  ["regulatory_sources_verified","I opened and verified the primary regulatory and official source material."],
