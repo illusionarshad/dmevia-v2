@@ -145,6 +145,7 @@ async function showAdminCourse(id){
  const r=await invoke("learning-admin-preview",{action:"detail",course_id:id});
  if(r.error){out.textContent=r.data?.error||"Unable to load review content.";return}
  const d=r.data,c=d.course;let html="<h3>"+esc(c.course_code+" · "+c.title)+"</h3><p>"+esc(c.description||"")+"</p>";
+ html+='<div class="notice"><h4>Automated regulatory QA</h4><p class="muted">Deterministic checks only; not semantic regulatory review, legal certification, human approval or publication.</p><button class="action-btn" id="runCourseQA">Run automated QA</button><span id="courseQAStatus" class="muted"></span><div id="courseQAResult"></div></div>';
  d.lessons.forEach(l=>{
   html+="<details class='admin-lesson'><summary><strong>"+esc(l.lesson_code+" · "+l.title)+"</strong><br><span class='admin-pill'>"+esc(l.status)+"</span><span class='admin-pill'>"+esc(l.regulatory_review_status)+"</span><span class='admin-pill'>"+(l.human_approved_at?"Human approved":"Human review pending")+"</span><span class='admin-pill'>"+(l.published_at?"Published":"Unpublished")+"</span></summary>";
   html+="<h4>Manuscript preview</h4><div class='lesson-view'>"+DOMPurify.sanitize(marked.parse(l.content_markdown||""))+"</div><h4>Sources ("+l.sources.length+")</h4>";
@@ -157,10 +158,25 @@ async function showAdminCourse(id){
   html+="</details>";
  });
  html+="<div class='notice'>Human approval is explicit and audited. Approval updates the human-review fields only; it does not publish the lesson or course.</div>";out.innerHTML=html;
+ const qaButton=out.querySelector("#runCourseQA");if(qaButton)qaButton.addEventListener("click",()=>runCourseQA(id,out));
  out.querySelectorAll("[data-open-review]").forEach(btn=>btn.addEventListener("click",()=>renderHumanReviewForm(btn.dataset.openReview,Number(btn.dataset.version))));
  out.querySelectorAll("[data-review-history]").forEach(btn=>btn.addEventListener("click",()=>loadReviewHistory(btn.dataset.reviewHistory)));
 }
 
+
+async function runCourseQA(courseId,host){
+ const button=host.querySelector("#runCourseQA"),status=host.querySelector("#courseQAStatus"),result=host.querySelector("#courseQAResult");
+ if(!button||!status||!result)return;
+ button.disabled=true;status.textContent=" Running…";
+ try{
+  const response=await invoke("learning-regulatory-qa",{action:"run_course",course_id:courseId});
+  if(response.error){status.textContent=" Failed";result.textContent=response.data?.error||"QA run failed; no content changed.";return}
+  const d=response.data,f=d.findings||{},src=d.source_checks||{};
+  status.textContent=" Completed · "+d.status;
+  result.innerHTML="<p><strong>"+esc(f.total||0)+" findings</strong> · "+esc(f.blockers||0)+" blockers · "+esc(f.warnings||0)+" warnings · "+esc(f.info||0)+" info</p><p>Lessons: "+esc(d.lesson_count)+" · Sources checked: "+esc(src.checked||0)+" · Reachable: "+esc(src.reachable||0)+" · Unconfirmed: "+esc(src.unverified||0)+"</p><p>Run ID: "+esc(d.run_id)+"</p><p class='muted'>Deterministic checks only. No approval or publication status was changed.</p>";
+ }catch(e){status.textContent=" Request failed";result.textContent="No content or approval state was changed."}
+ finally{button.disabled=false}
+}
 const HUMAN_REVIEW_CHECKS=[
  ["manuscript_accuracy","I reviewed the complete lesson manuscript for accuracy and clarity."],
  ["regulatory_sources_verified","I opened and verified the primary regulatory and official source material."],
