@@ -90,7 +90,7 @@ async function loadLesson(id,lesson,button){
  if(error||!data){view.textContent="This lesson could not be loaded.";return}
  const html=DOMPurify.sanitize(marked.parse(data.content_markdown||""));
  view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1><div id="lessonContent">'+html+'</div>'+
- '<div class="notice"><strong>Lesson progress</strong><p class="muted">Saved progress is estimated from how far you have read. Passing the required assessment records lesson completion.</p><button class="action-btn" id="saveProgress">Save reading progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
+ '<div class="notice"><strong>Lesson progress</strong><p class="muted">Saved progress is estimated from how far you have read. Lessons without a required assessment can be completed by finishing the reading; required assessments must be passed.</p><button class="action-btn" id="saveProgress">Save reading progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
  const progressContent=document.getElementById("lessonContent");
  const progressMessage=document.getElementById("progressMessage");
  const saveButton=document.getElementById("saveProgress");
@@ -110,27 +110,32 @@ async function loadLesson(id,lesson,button){
  }else{
   progressMessage.textContent="No saved reading progress yet.";
  }
- const saveReadingProgress=()=>{
+ let requiredAssessment=false;
+  const saveReadingProgress=()=>{
   const rect=progressContent.getBoundingClientRect();
   const total=Math.max(progressContent.offsetHeight,1);
   const viewed=Math.max(0,Math.min(total,window.innerHeight-rect.top));
-  return Math.max(1,Math.min(99,Math.round((viewed/total)*100)));
+  return Math.max(1,Math.min(100,Math.round((viewed/total)*100)));
  };
  document.getElementById("saveProgress").addEventListener("click",async()=>{
   const btn=document.getElementById("saveProgress"),msg=document.getElementById("progressMessage");btn.disabled=true;msg.textContent="Saving…";
   const percent=saveReadingProgress();
-  const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:percent});
+   const safePercent=requiredAssessment?Math.min(99,percent):percent;
+  const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:safePercent});
   if(error){
    btn.disabled=false;
-   msg.textContent=data?.error||"Could not save progress. Please try again.";
+   const messages={required_assessment_must_be_passed:"Pass the required assessment to complete this lesson."};
+    msg.textContent=messages[data?.error]||"Could not save progress. Please try again.";
   }else{
-   const saved=Number(data?.progress?.percent_complete??percent);
-   msg.textContent="Saved reading progress: "+saved+"%.";
+   const saved=Number(data?.progress?.percent_complete??safePercent);
+   if(data?.progress?.progress_status==="completed"){msg.textContent="Lesson completed · 100%";btn.disabled=true;btn.textContent="Lesson completed";}
+    else{msg.textContent="Saved reading progress: "+saved+"%."; }
   }
  });
  const {data:assessment,error:aErr}=await db.from("learning_assessments").select("id,title,passing_score,is_required").eq("lesson_id",id).eq("status","published").maybeSingle();
  if(aErr){document.getElementById("assessmentArea").innerHTML="<p class='muted'>Assessment information is temporarily unavailable.</p>";return}
  if(assessment){
+   requiredAssessment=assessment.is_required===true;
   document.getElementById("assessmentArea").innerHTML='<div class="notice"><h2>'+esc(assessment.title)+'</h2><p class="muted">Passing score: '+esc(assessment.passing_score)+'%'+(assessment.is_required?' · Required assessment':'')+'</p><button class="action-btn" id="startAssessment">Start assessment</button><div id="assessmentBody"></div></div>';
   document.getElementById("startAssessment").addEventListener("click",()=>startAssessment(assessment));
  }
