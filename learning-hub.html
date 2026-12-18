@@ -159,7 +159,12 @@ async function submitAssessment(){
   result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
    (data.recovered?'<p class="muted">Your previously recorded result has been recovered.</p>':'')+
    (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
-   (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson and try again if attempts remain.</p>');
+   (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson before retrying. Your remaining attempts are subject to the assessment limit.</p>');
+  const startBtn=document.getElementById("startAssessment");
+  if(startBtn){
+   startBtn.disabled=!!data.passed;
+   startBtn.textContent=data.passed?"Assessment passed":"Try again";
+  }
  };
  if(error){
   result.textContent="Submission confirmation was interrupted. Checking whether your answers were already recorded…";
