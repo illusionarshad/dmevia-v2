@@ -762,49 +762,116 @@ async function loadDashboard() {
             verificationElement.style.color = "#ffd27a";
         }
 
-        // Load only this authenticated learner's saved progress. RLS also enforces ownership.
+        // Load published course/lesson totals and this learner's progress.
+        // RLS continues to enforce the authenticated learner's access.
         const progressBox = document.getElementById("learningProgressContent");
-        const { data: progressRows, error: progressError } = await supabaseClient
-            .from("learning_progress")
-            .select("progress_status,percent_complete,completed_at,lesson:learning_lessons!inner(lesson_code,title,course:learning_courses!inner(course_code,title))")
-            .eq("user_id", user.id)
-            .order("updated_at", { ascending: false });
+        const [coursesResult, lessonsResult, progressResult] = await Promise.all([
+            supabaseClient.from("learning_courses")
+                .select("id,course_code,title")
+                .eq("status", "published")
+                .order("course_code", { ascending: true }),
+            supabaseClient.from("learning_lessons")
+                .select("id,course_id,lesson_code,title")
+                .eq("status", "published")
+                .order("sequence_no", { ascending: true }),
+            supabaseClient.from("learning_progress")
+                .select("lesson_id,progress_status,percent_complete,completed_at")
+                .eq("user_id", user.id)
+        ]);
 
-        if (progressError) {
+        if (coursesResult.error || lessonsResult.error || progressResult.error) {
+            console.error("Learning progress loading issue:",
+                coursesResult.error || lessonsResult.error || progressResult.error);
             progressBox.textContent = "Learning progress is temporarily unavailable.";
-        } else if (!progressRows || progressRows.length === 0) {
-            progressBox.textContent = "You haven't saved any lesson progress yet. Visit the Learning Hub to get started.";
         } else {
-            progressBox.textContent = "";
-            const grouped = new Map();
-            progressRows.forEach(row => {
-                const lesson = Array.isArray(row.lesson) ? row.lesson[0] : row.lesson;
-                const course = Array.isArray(lesson?.course) ? lesson.course[0] : lesson?.course;
-                if (!lesson || !course) return;
-                if (!grouped.has(course.course_code)) grouped.set(course.course_code, { course, lessons: [] });
-                grouped.get(course.course_code).lessons.push({ ...row, lesson });
-            });
+            const courses = coursesResult.data || [];
+            const lessons = lessonsResult.data || [];
+            const progressByLesson = new Map(
+                (progressResult.data || []).map(row => [row.lesson_id, row])
+            );
 
-            grouped.forEach(group => {
-                const section = document.createElement("div");
-                section.style.marginBottom = "16px";
-                const heading = document.createElement("strong");
-                heading.textContent = group.course.course_code + " · " + group.course.title;
-                section.appendChild(heading);
-                group.lessons.forEach(item => {
-                    const row = document.createElement("div");
-                    row.className = "account-row";
-                    const label = document.createElement("span");
-                    label.textContent = item.lesson.lesson_code + " · " + item.lesson.title;
-                    const value = document.createElement("span");
-                    value.textContent = item.progress_status === "completed"
-                        ? "Completed · 100%"
-                        : Math.round(Number(item.percent_complete || 0)) + "% saved";
-                    row.append(label, value);
-                    section.appendChild(row);
+            progressBox.textContent = "";
+            if (courses.length === 0 || lessons.length === 0) {
+                progressBox.textContent = "No published courses are available yet. Check back when the Learning Hub launches its first course.";
+            } else {
+                const lessonsByCourse = new Map();
+                lessons.forEach(lesson => {
+                    if (!lessonsByCourse.has(lesson.course_id)) {
+                        lessonsByCourse.set(lesson.course_id, []);
+                    }
+                    lessonsByCourse.get(lesson.course_id).push(lesson);
                 });
-                progressBox.appendChild(section);
-            });
+
+                let visibleCourseCount = 0;
+                courses.forEach(course => {
+                    const courseLessons = lessonsByCourse.get(course.id) || [];
+                    if (courseLessons.length === 0) return;
+                    visibleCourseCount++;
+
+                    const completedCount = courseLessons.filter(lesson => {
+                        const progress = progressByLesson.get(lesson.id);
+                        return progress &&
+                            progress.progress_status === "completed" &&
+                            Number(progress.percent_complete) === 100 &&
+                            !!progress.completed_at;
+                    }).length;
+                    const percent = Math.round((completedCount / courseLessons.length) * 100);
+
+                    const section = document.createElement("div");
+                    section.style.marginBottom = "20px";
+
+                    const heading = document.createElement("strong");
+                    heading.textContent = course.course_code + " · " + course.title;
+                    section.appendChild(heading);
+
+                    const summary = document.createElement("p");
+                    summary.style.marginTop = "6px";
+                    summary.textContent = completedCount + " of " + courseLessons.length +
+                        " lessons completed · " + percent + "% course progress";
+                    section.appendChild(summary);
+
+                    const track = document.createElement("div");
+                    track.style.height = "8px";
+                    track.style.marginTop = "10px";
+                    track.style.borderRadius = "8px";
+                    track.style.background = "rgba(255,255,255,.10)";
+                    track.style.overflow = "hidden";
+
+                    const fill = document.createElement("div");
+                    fill.style.height = "100%";
+                    fill.style.width = percent + "%";
+                    fill.style.borderRadius = "8px";
+                    fill.style.background = "var(--green)";
+                    track.appendChild(fill);
+                    section.appendChild(track);
+
+                    courseLessons.forEach(lesson => {
+                        const progress = progressByLesson.get(lesson.id);
+                        const row = document.createElement("div");
+                        row.className = "account-row";
+
+                        const label = document.createElement("span");
+                        label.textContent = lesson.lesson_code + " · " + lesson.title;
+
+                        const value = document.createElement("span");
+                        if (progress && progress.progress_status === "completed" &&
+                            Number(progress.percent_complete) === 100 && progress.completed_at) {
+                            value.textContent = "Completed · 100%";
+                        } else {
+                            value.textContent = Math.round(Number(progress?.percent_complete || 0)) + "% saved";
+                        }
+
+                        row.append(label, value);
+                        section.appendChild(row);
+                    });
+
+                    progressBox.appendChild(section);
+                });
+
+                if (visibleCourseCount === 0) {
+                    progressBox.textContent = "Published courses do not have any published lessons available yet.";
+                }
+            }
         }
 
         // Retrieve every subscription belonging to this user.
