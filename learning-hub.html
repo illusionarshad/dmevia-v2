@@ -92,6 +92,24 @@ async function loadLesson(id,lesson,button){
  view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1><div id="lessonContent">'+html+'</div>'+
  '<div class="notice"><strong>Lesson progress</strong><p class="muted">Saved progress is estimated from how far you have read. Passing the required assessment records lesson completion.</p><button class="action-btn" id="saveProgress">Save reading progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
  const progressContent=document.getElementById("lessonContent");
+ const progressMessage=document.getElementById("progressMessage");
+ const saveButton=document.getElementById("saveProgress");
+ const {data:savedProgress,error:progressLoadError}=await db.from("learning_progress")
+  .select("progress_status,percent_complete,completed_at")
+  .eq("lesson_id",id).maybeSingle();
+ if(progressLoadError){
+  progressMessage.textContent="Previously saved progress could not be loaded.";
+ }else if(savedProgress){
+  if(savedProgress.progress_status==="completed"){
+   progressMessage.textContent="Completed · 100%";
+   saveButton.disabled=true;
+   saveButton.textContent="Lesson completed";
+  }else{
+   progressMessage.textContent="Previously saved: "+Number(savedProgress.percent_complete||0)+"%.";
+  }
+ }else{
+  progressMessage.textContent="No saved reading progress yet.";
+ }
  const saveReadingProgress=()=>{
   const rect=progressContent.getBoundingClientRect();
   const total=Math.max(progressContent.offsetHeight,1);
@@ -102,7 +120,13 @@ async function loadLesson(id,lesson,button){
   const btn=document.getElementById("saveProgress"),msg=document.getElementById("progressMessage");btn.disabled=true;msg.textContent="Saving…";
   const percent=saveReadingProgress();
   const {data,error}=await invoke("learning-update-progress",{lesson_id:id,percent_complete:percent});
-  btn.disabled=false;msg.textContent=error?(data?.error||"Could not save progress"):"Saved reading progress: "+percent+"%.";
+  if(error){
+   btn.disabled=false;
+   msg.textContent=data?.error||"Could not save progress. Please try again.";
+  }else{
+   const saved=Number(data?.progress?.percent_complete??percent);
+   msg.textContent="Saved reading progress: "+saved+"%.";
+  }
  });
  const {data:assessment,error:aErr}=await db.from("learning_assessments").select("id,title,passing_score,is_required").eq("lesson_id",id).eq("status","published").maybeSingle();
  if(aErr){document.getElementById("assessmentArea").innerHTML="<p class='muted'>Assessment information is temporarily unavailable.</p>";return}
@@ -128,10 +152,13 @@ async function submitAssessment(){
  const btn=document.getElementById("submitAssessment"),result=document.getElementById("assessmentResult");
  const responses=currentQuestions.map(q=>({question_id:q.id,selected_option_keys:[...document.querySelectorAll('[name="q_'+q.id+'"]:checked')].map(el=>el.value)}));
  if(responses.some(r=>!r.selected_option_keys.length)){result.textContent="Please answer every question before submitting.";return}
- btn.disabled=true;result.textContent="Scoring your answers…";
+ btn.disabled=true;result.textContent="Submitting and scoring your answers…";
  const {data,error}=await invoke("learning-submit-attempt",{attempt_id:activeAttempt.id,responses});
- btn.disabled=false;
- if(error){result.textContent=data?.error||"Submission failed. Your attempt has not been confirmed.";return}
+ if(error){
+  // A network/5xx failure can occur after the database committed. Do not allow a blind duplicate submit.
+  result.textContent="We couldn't confirm the submission. Do not submit again; your attempt may already have been recorded. Refresh the page and contact DMEvia support if the result does not appear.";
+  return;
+ }
  activeAttempt=null;
  result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
  (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
