@@ -42,7 +42,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statusBox=document.getElementById("status");
 const hub=document.getElementById("hub");
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let activeCourse=null, activeEnrollment=null, activeAttempt=null, currentQuestions=[];
+let activeCourse=null, activeEnrollment=null, activeAttempt=null, activeAssessment=null, currentQuestions=[];
 function notice(text,error=false){statusBox.textContent=text;statusBox.className=error?"notice error":"notice";statusBox.classList.remove("hidden")}
 function invoke(name,body){return db.functions.invoke(name,{body});}
 async function init(){
@@ -135,7 +135,8 @@ async function loadLesson(id,lesson,button){
  const {data:assessment,error:aErr}=await db.from("learning_assessments").select("id,title,passing_score,is_required").eq("lesson_id",id).eq("status","published").maybeSingle();
  if(aErr){document.getElementById("assessmentArea").innerHTML="<p class='muted'>Assessment information is temporarily unavailable.</p>";return}
  if(assessment){
-   requiredAssessment=assessment.is_required===true;
+  activeAssessment=assessment;
+  requiredAssessment=assessment.is_required===true;
   document.getElementById("assessmentArea").innerHTML='<div class="notice"><h2>'+esc(assessment.title)+'</h2><p class="muted">Passing score: '+esc(assessment.passing_score)+'%'+(assessment.is_required?' · Required assessment':'')+'</p><button class="action-btn" id="startAssessment">Start assessment</button><div id="assessmentBody"></div></div>';
   document.getElementById("startAssessment").addEventListener("click",()=>startAssessment(assessment));
  }
@@ -175,7 +176,7 @@ async function submitAssessment(){
   result.innerHTML='<h3 class="'+(data.passed?"result-good":"result-bad")+'">'+(data.passed?"Assessment passed":"Assessment not passed")+' · '+esc(data.score)+'%</h3><p>Required: '+esc(data.passing_score)+'%</p>'+
    (data.recovered?'<p class="muted">Your previously recorded result has been recovered.</p>':'')+
    (data.results||[]).map((r,i)=>'<div class="question"><strong>'+(i+1)+'. '+(r.correct?'<span class="result-good">Correct</span>':'<span class="result-bad">Incorrect</span>')+'</strong><p class="muted">Correct answer: '+esc((r.correct_option_keys||[]).join(", "))+'</p><p>'+esc(r.rationale||"")+'</p></div>').join("")+
-   (data.passed?'<p class="result-good">Lesson completion recorded.</p>':'<p class="muted">Review the lesson before retrying. Your remaining attempts are subject to the assessment limit.</p>');
+   (data.passed?'<p class="result-good">Lesson completion recorded.</p>':(activeAssessment&&!activeAssessment.is_required?'<p class="muted">This optional assessment was not passed. Your lesson completion remains based on your reading progress.</p>':'<p class="muted">Review the lesson before retrying. Your remaining attempts are subject to the assessment limit.</p>'));
   const startBtn=document.getElementById("startAssessment");
   if(startBtn){
    startBtn.disabled=!!data.passed;
