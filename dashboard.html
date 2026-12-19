@@ -438,7 +438,7 @@ footer a {
             <div class="plan-name" id="planName">No active plan</div>
 
             <p id="planDescription">
-                You haven't subscribed to Rule Radar yet.
+                You don't currently have an active DMEvia subscription.
             </p>
 
             <span class="status" id="subscriptionStatus">
@@ -685,7 +685,7 @@ function displaySubscription(subscriptions) {
         statusElement.classList.add("active");
 
         planDescription.textContent =
-            "Your account has an active Rule Radar subscription.";
+            "Your account has an active DMEvia subscription.";
 
         planButton.textContent = "View Rule Radar";
 
@@ -694,7 +694,7 @@ function displaySubscription(subscriptions) {
         statusElement.classList.add("warning");
 
         planDescription.textContent =
-            "There is a payment issue with your subscription. Please review your billing.";
+            "There is a payment issue with your DMEvia subscription. Please review your billing.";
 
         planButton.textContent = "Review Rule Radar";
 
@@ -706,7 +706,7 @@ function displaySubscription(subscriptions) {
         statusElement.classList.add("cancelled");
 
         planDescription.textContent =
-            "This subscription is not currently entitled to paid Rule Radar access.";
+            "This subscription is not currently entitled to paid DMEvia access.";
 
         planButton.textContent = "View Plans";
 
@@ -802,7 +802,7 @@ async function loadDashboard() {
 
             progressBox.textContent = "";
             if (courses.length === 0 || lessons.length === 0) {
-                progressBox.textContent = "No published courses are available yet. Check back when the Learning Hub launches its first course.";
+                progressBox.textContent = "No Learning Hub courses are currently available to this account.";
             } else {
                 const lessonsByCourse = new Map();
                 lessons.forEach(lesson => {
