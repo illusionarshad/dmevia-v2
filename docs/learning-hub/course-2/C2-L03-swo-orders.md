@@ -42,4 +42,4 @@ Before accepting an order, confirm that the beneficiary identifier matches the c
 
 
 ## Required order versus supporting evidence
-CMS states that all claims billed to Medicare require a written order or prescription from the treating practitioner as a condition for payment. The SWO is one component of the file; it does not replace medical-record support, correct coding or proof of delivery. Confirm the six standardized order elements and separately check whether the item is subject to WOPD. The order's existence does not establish that the clinical record supports the requested item or that other payment conditions have been met.
+CMS guidance states that Medicare-billed DMEPOS claims require a written order or prescription from the treating practitioner as a condition for payment. The SWO is one component of the file; it does not replace medical-record support, correct coding or proof of delivery. Confirm the six standardized order elements and separately check whether the item is subject to WOPD. The order's existence does not establish that the clinical record supports the requested item or that other payment conditions have been met.
