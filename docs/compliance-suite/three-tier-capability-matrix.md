@@ -201,3 +201,15 @@ Implications:
 - Do not manufacture Professional/Enterprise content or impose Learning Hub restrictions to make the matrix appear differentiated. The business/content roadmap must supply the actual higher-tier content and any future education-tier differences.
 
 This is a content/catalogue completeness item, distinct from billing and entitlement correctness.
+
+
+## 13. Repository release-branch reconciliation finding
+
+A GitHub compare of `main` and `feature/learning-hub-website` returned:
+
+- Feature branch is **45 commits ahead** of `main`.
+- Feature branch is **143 commits behind** `main`.
+- The histories have diverged; this is not a simple fast-forward.
+- The feature branch contains the Learning Hub release and Compliance Suite work, while the default `main` dashboard still contains stale Rule Radar development messaging.
+
+**Release safety decision:** Do not merge `main` into the production feature branch, merge the feature branch into `main`, or open a broad release PR until the 143-commit divergence is understood. A blind merge could overwrite newer main work or unintentionally deploy unrelated features. The production branch remains the working branch for this phase; all release integration should use a reviewed, scoped reconciliation plan.
