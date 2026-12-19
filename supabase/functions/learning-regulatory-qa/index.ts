@@ -5,7 +5,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED_ORIGINS = new Set(["https://dmevia.com", "https://www.dmevia.com"]);
 const ENGINE = "dmevia-deterministic-content-qa";
 const ENGINE_VERSION = "0.1.1";
-const RULESET = "dmevia-learning-qa-2026-12-19-r8";
+const RULESET = "dmevia-learning-qa-2026-12-19-r9";
 const APPROVED_NON_GOV_HOSTS = new Set(["cedi.wellpointfederal.com"]);
 
 const headers = (origin: string | null) => ({
@@ -269,8 +269,34 @@ Deno.serve(async (req: Request) => {
             [{ question_code: q.question_code, rationale_length: rationale.length }]);
         }
         const options = Array.isArray(q.options) ? q.options as Array<Record<string, unknown>> : [];
-        const optionKeys = new Set(options.map(o => String(o.key)));
+        if (options.length < 3 || options.length > 6) {
+          addFinding(findings, course.id, lessonId, "OPTION_COUNT_OUT_OF_RANGE", "assessment", "blocker",
+            "Question option count is outside the supported range", q.question_code + " has " + options.length + " options; expected 3–6.",
+            [{ question_code: q.question_code, option_count: options.length }]);
+        }
+        const optionKeyList = options.map(o => String(o.key ?? ""));
+        const optionKeys = new Set(optionKeyList);
+        if (optionKeys.size !== optionKeyList.length || optionKeyList.some(k => !k)) {
+          addFinding(findings, course.id, lessonId, "DUPLICATE_OR_EMPTY_OPTION_KEY", "assessment", "blocker",
+            "Question options contain duplicate or empty keys", q.question_code + " has duplicate or empty option identifiers.",
+            [{ question_code: q.question_code, option_keys: optionKeyList }]);
+        }
+        if (options.some(o => typeof o.text !== "string" || !String(o.text).trim())) {
+          addFinding(findings, course.id, lessonId, "OPTION_TEXT_MISSING", "assessment", "blocker",
+            "Question option text is missing", q.question_code + " contains an empty option.",
+            [{ question_code: q.question_code }]);
+        }
         const correct = Array.isArray(key.correct_option_keys) ? key.correct_option_keys.map(String) : [];
+        if (q.question_type === "single_choice" && correct.length !== 1) {
+          addFinding(findings, course.id, lessonId, "SINGLE_CHOICE_KEY_CARDINALITY", "answer_key", "blocker",
+            "Single-choice question must have exactly one correct answer", q.question_code + " has " + correct.length + " correct option keys.",
+            [{ question_code: q.question_code, correct_option_keys: correct }]);
+        }
+        if (new Set(correct).size !== correct.length) {
+          addFinding(findings, course.id, lessonId, "DUPLICATE_CORRECT_OPTION_KEY", "answer_key", "blocker",
+            "Answer key repeats a correct option", q.question_code + " repeats one or more correct option keys.",
+            [{ question_code: q.question_code, correct_option_keys: correct }]);
+        }
         if (!correct.length || correct.some(k => !optionKeys.has(k))) {
           addFinding(findings, course.id, lessonId, "ANSWER_KEY_OPTION_MISMATCH", "answer_key", "blocker",
             "Correct answer does not match available options", `${q.question_code} has missing or invalid correct option keys.`,
@@ -278,6 +304,29 @@ Deno.serve(async (req: Request) => {
         }
       }
       for (const assessment of assessments) {
+        const assessmentQuestions = questions.filter(q => q.assessment_id === assessment.id);
+        if (assessmentQuestions.length < 3 || assessmentQuestions.length > 10) {
+          addFinding(findings, course.id, lessonId, "ASSESSMENT_QUESTION_COUNT_OUT_OF_RANGE", "assessment", "warning",
+            "Assessment question count is unusual", assessment.title + " has " + assessmentQuestions.length + " questions; expected 3–10 for this course format.",
+            [{ assessment_id: assessment.id, question_count: assessmentQuestions.length }]);
+        }
+        const codes = assessmentQuestions.map(q => String(q.question_code ?? "").trim().toLowerCase());
+        if (codes.some(x => !x) || new Set(codes).size !== codes.length) {
+          addFinding(findings, course.id, lessonId, "DUPLICATE_OR_EMPTY_QUESTION_CODE", "assessment", "blocker",
+            "Assessment contains duplicate or empty question codes", assessment.title + " has missing or duplicate question identifiers.",
+            [{ assessment_id: assessment.id, question_codes: codes }]);
+        }
+        const texts = assessmentQuestions.map(q => String(q.question_text ?? "").trim().toLowerCase());
+        if (new Set(texts).size !== texts.length) {
+          addFinding(findings, course.id, lessonId, "DUPLICATE_QUESTION_TEXT", "assessment", "warning",
+            "Assessment repeats a question", assessment.title + " contains duplicate question text.",
+            [{ assessment_id: assessment.id }]);
+        }
+        if (Number(assessment.passing_score) < 50 || Number(assessment.passing_score) > 100) {
+          addFinding(findings, course.id, lessonId, "PASSING_SCORE_OUT_OF_RANGE", "assessment", "blocker",
+            "Assessment passing score is invalid", assessment.title + " has an unsupported passing score.",
+            [{ assessment_id: assessment.id, passing_score: assessment.passing_score }]);
+        }
         if (assessment.status !== "draft") {
           addFinding(findings, course.id, lessonId, "ASSESSMENT_NOT_DRAFT", "assessment", "blocker",
             "Assessment is not in draft state", `${assessment.title} is not in draft status.`,
