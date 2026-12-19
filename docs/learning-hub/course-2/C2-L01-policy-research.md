@@ -35,3 +35,7 @@ Medicare Program Integrity Manual: https://www.cms.gov/Regulations-and-Guidance/
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Research record example
+For each item, create a compact evidence record: payer and jurisdiction; date of service; item description and HCPCS code; policy number and title; status and effective date; related article; specific criteria checked; source URL; and the date the reviewer accessed it. If a policy has been revised, preserve the version that applied to the service date and note whether a later version changes the analysis. Search results and snippets are discovery aids only. Open the primary source and inspect the complete relevant sections, including limitations, documentation and coding. If an item appears on a CMS Master List, determine separately whether it is also on a Required List; presence on the Master List alone does not automatically impose prior authorization or WOPD. Escalate uncertainty and retain the reason for the decision.
