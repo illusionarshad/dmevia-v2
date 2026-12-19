@@ -168,3 +168,20 @@ This confirms the current model: Rule Radar has tier-differentiated content; Lea
 The `subscriptions` table currently has a unique index on `paddle_subscription_id`, but no unique constraint limiting one non-terminal subscription per `user_id` and Paddle environment. The existing `claim_paddle_checkout_attempt` RPC takes a per-user advisory transaction lock, but that lock only protects the rate-limit counter transaction; it does not remain held while the Edge Function calls Paddle. It therefore does not by itself guarantee one subscription per customer under concurrent requests.
 
 A future guard must use an atomic reservation/checkout-intent design or another transactionally safe approach. It must account for Paddle checkout completion and abandonment, webhook confirmation, environment separation, and legitimate tier changes. Do not add a simplistic unique index over subscription rows: historical terminal records and the Paddle event ledger must remain preserved.
+
+
+### Read-only parity simulation
+
+A read-only SQL simulation of the current policy predicates was run against representative synthetic states (no production rows were changed):
+
+| Simulated subscription state | Current Rule Radar Basic-content predicate | Current Learning Hub predicate |
+|---|---:|---:|
+| Live active, future period | Allow | Allow |
+| Live trialing, future period | Allow | Allow |
+| Live active, expired period | **Allow** | Deny |
+| Live trialing, expired period | **Allow** | Deny |
+| Sandbox active, future period | Deny | Deny |
+| Live past_due, future period | Deny | Deny |
+| Live paused, future period | Deny | Deny |
+
+This confirms a real authorization mismatch: Rule Radar can continue to expose content to an active/trialing subscription after its billing period has expired, while Learning Hub denies access. The shared policy must deny expired periods consistently unless a deliberately specified cancellation/grace rule applies. This is a release blocker for access-policy cutover, not a reason to change the current production RLS policy immediately.
