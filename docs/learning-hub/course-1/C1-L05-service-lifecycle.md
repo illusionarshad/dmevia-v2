@@ -38,3 +38,7 @@ CMS Program Integrity Manual: https://www.cms.gov/Regulations-and-Guidance/Guida
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Control points across the lifecycle
+Each stage should have an accountable owner and a recorded outcome. Intake confirms identity and captures the request without promising coverage. Eligibility and coverage research establish payer route, item-specific policy and required pre-delivery conditions. Documentation review checks that the record actually supports the item. Fulfilment confirms that the item delivered matches the order and approved workflow. Billing validates the code, units and supporting documents. Follow-up tracks equipment issues, refills, continued need/use where applicable and payer requests. A workflow status such as “complete” should be based on evidence, not a verbal assurance. When a required document is missing, the record should show the gap, the person responsible for resolution and whether delivery or billing is on hold.
