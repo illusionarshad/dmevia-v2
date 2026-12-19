@@ -35,3 +35,7 @@ CMS Medicare Coverage Database: https://www.cms.gov/medicare-coverage-database/
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Distinguishing the CMS lists
+CMS maintains a Master List of DMEPOS items that may be subject to additional conditions. Presence on the Master List does not, by itself, mean that every item requires prior authorization or a face-to-face encounter. CMS separately identifies the Required Prior Authorization List and the Required Face-to-Face Encounter and Written Order Prior to Delivery List. These lists can differ and may be updated on different timelines. As of October 28, 2026, CMS reported 550 items on the Master List, 82 on the Required Prior Authorization List and 105 on the face-to-face/WOPD list. These counts are time-sensitive; consult the current CMS page and the list applicable to the date of service. Confirm each program independently and retain the source version used.
