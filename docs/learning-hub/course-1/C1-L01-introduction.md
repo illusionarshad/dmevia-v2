@@ -33,3 +33,7 @@ Social Security Act: https://www.ssa.gov/OP_Home/ssact/title18/1862.htm
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## DME definition detail
+For equipment classified as DME after January 1, 2012, Medicare's statutory definition includes an expected life of at least three years, in addition to repeated-use capability, primary medical purpose, general lack of usefulness to a person without illness or injury, and suitability for use in the home. This definition is specific to the DME benefit category and should not be substituted for the statutory descriptions of prosthetics, orthotics or supplies.
