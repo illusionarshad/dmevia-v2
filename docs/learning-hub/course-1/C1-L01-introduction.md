@@ -28,7 +28,7 @@ A practitioner orders a hospital bed. The supplier should not assume every hospi
 ## Sources
 CMS Medicare coverage: https://www.medicare.gov/coverage
 CMS DME coverage: https://www.medicare.gov/coverage/durable-medical-equipment-dme-coverage
-CMS DME MAC information: https://www.cms.gov/medicare/coding-billing/dmepos
+CMS DME MAC information: https://www.cms.gov/medicare/enrollment-renewal/providers-suppliers/information-centers/dmepos
 Social Security Act: https://www.ssa.gov/OP_Home/ssact/title18/1862.htm
 
 ---
