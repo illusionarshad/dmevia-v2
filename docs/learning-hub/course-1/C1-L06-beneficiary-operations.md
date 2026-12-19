@@ -35,3 +35,7 @@ CMS Medicare Supplier Standards: https://www.cms.gov/medicare/enrollment-renewal
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Communication examples and escalation
+Use conditional language when coverage is not confirmed: “We are checking the applicable Medicare policy and documentation requirements; payment depends on the payer's review of the complete claim.” If an estimate changes, explain the reason and update the beneficiary before proceeding where practicable. For a complaint, record the beneficiary's own description, the date received, the product or service involved, the response provided and the follow-up owner. For suspected product harm, stop the affected workflow as appropriate and notify the designated safety/compliance contact. For a suspected privacy incident, preserve relevant facts and report through the incident process promptly; staff should not investigate by accessing unrelated records. Respectful communication includes explaining alternatives and avoiding pressure or misleading statements.
