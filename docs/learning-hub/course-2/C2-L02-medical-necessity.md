@@ -35,3 +35,7 @@ CMS Program Integrity Manual, Chapter 5: https://www.cms.gov/Regulations-and-Gui
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Practical documentation review sequence
+Read the record in context rather than searching only for a diagnosis or keyword. Confirm the encounter date and author; identify the condition and functional limitation; locate the findings required by the applicable policy; connect those findings to the requested item and its features; and check whether the record supports quantity, duration and continued use where relevant. Compare the record with the SWO and the actual item furnished. A discrepancy should be documented and resolved through an authorized clarification process. Do not copy a prior beneficiary's clinical narrative or use boilerplate as a substitute for individualized evidence. If the practitioner supplies a legitimate late entry, retain its true creation date and author and follow the applicable professional and payer rules. The supplier should not edit the practitioner's medical record.
