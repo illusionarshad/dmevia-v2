@@ -55,7 +55,7 @@ async function init(){
  if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminReview").classList.remove("hidden");setTimeout(()=>openAdminReview(),0);}
  const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
  if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later.",true);return}
- if(!courses?.length){notice("The Learning Hub is being prepared. Courses will appear here once their content and regulatory review are approved.");return}
+ if(!courses?.length){notice("No published courses are currently available for this account. If you believe you should have access, please contact DMEvia support.");return}
  const host=document.getElementById("courses");
  host.innerHTML=courses.map(c=>'<button class="course" data-id="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(c.course_code)+' · '+esc(c.level)+' · '+(c.estimated_minutes?esc(c.estimated_minutes)+" min":"Self-paced")+'</small></button>').join("");
  host.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadCourse(btn.dataset.id,courses.find(c=>c.id===btn.dataset.id),btn)));
