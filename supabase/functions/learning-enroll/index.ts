@@ -119,6 +119,32 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (insertError) {
+      // A concurrent request may have inserted the unique user/course enrollment
+      // after our initial lookup. Treat that race as an idempotent success.
+      if (insertError.code === "23505") {
+        const { data: racedEnrollment, error: raceLookupError } = await admin
+          .from("learning_enrollments")
+          .select("id,enrollment_status,enrolled_at,completed_at")
+          .eq("user_id", user.id)
+          .eq("course_id", course.id)
+          .maybeSingle();
+
+        if (raceLookupError) {
+          console.error("Concurrent enrollment lookup failed:", raceLookupError.message);
+          return reply({ error: "enrollment_lookup_failed" }, 500, origin);
+        }
+        if (racedEnrollment) {
+          if (["suspended", "cancelled"].includes(racedEnrollment.enrollment_status)) {
+            return reply({ error: "enrollment_not_eligible", enrollment_status: racedEnrollment.enrollment_status }, 409, origin);
+          }
+          return reply({
+            enrolled: true,
+            already_enrolled: true,
+            enrollment: racedEnrollment,
+            course: { id: course.id, code: course.course_code, title: course.title },
+          }, 200, origin);
+        }
+      }
       console.error("Enrollment creation failed:", insertError.message);
       return reply({ error: "enrollment_creation_failed" }, 500, origin);
     }
