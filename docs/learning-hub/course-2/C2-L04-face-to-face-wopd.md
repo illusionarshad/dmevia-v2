@@ -30,7 +30,7 @@ A listed item has a signed order but no qualifying encounter within the required
 
 ## Sources
 CMS DMEPOS Order Requirements: https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/medical-review-and-education/dmepos-order-requirements
-CMS DMEPOS Prior Authorization: https://www.cms.gov/medicare/coding-billing/medicare-fee-for-service-payment/dmepos-prior-authorization
+CMS DMEPOS Prior Authorization: https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/prior-authorization-and-pre-claim-review-initiatives/prior-authorization-process-certain-durable-medical-equipment-prosthetics-orthotics-and-supplies
 CMS Medicare Coverage Database: https://www.cms.gov/medicare-coverage-database/
 
 ---
