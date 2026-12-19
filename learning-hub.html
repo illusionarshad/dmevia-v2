@@ -222,7 +222,7 @@ async function openAdminReview(){
    const latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
    const latestContentUpdate=Math.max(latestLessonUpdate,Date.parse(dash.data?.course?.updated_at||0)||0);
    const lessonsStamped=lessons.length>0&&lessons.every(l=>l.automated_check_status!=="not_run"&&l.automated_check_run_id===latest?.id);
-   const current=latest&&latest.ruleset_version==="dmevia-learning-qa-2026-12-19-r10"&&Date.parse(latest.created_at)>=latestContentUpdate&&lessonsStamped;
+   const current=latest&&latest.ruleset_version==="dmevia-learning-qa-2026-12-19-r11"&&Date.parse(latest.created_at)>=latestContentUpdate&&lessonsStamped;
    if(current){results.push(course.course_code+": already checked");continue}
    const run=await invoke("learning-regulatory-qa",{action:"run_course",course_id:course.id});
    results.push(course.course_code+": "+(run.error?(run.data?.error||"validation failed"):(run.data?.status+" · "+(run.data?.findings?.total||0)+" findings")));
