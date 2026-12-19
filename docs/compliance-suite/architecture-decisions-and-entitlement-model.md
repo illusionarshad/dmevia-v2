@@ -1,6 +1,6 @@
 # DMEvia Compliance Suite — Architecture Decision Record
 
-**Status:** Proposed; implementation gated by billing reconciliation and product packaging decision  
+**Status:** Proposed; implementation gated by billing reconciliation and tier-to-capability mapping  
 **Date:** 2026-12-20
 
 ## Decision 1 — Preserve the existing identity boundary
@@ -132,15 +132,19 @@ One shared policy must define:
 | User A requests User B entitlement | Deny | Deny | RLS / server authorization |
 | Learning progress/certificate | Preserve | Preserve | Existing learner state unchanged |
 
-## Open product packaging decision
+## Confirmed commercial packaging decision
 
-The current Learning Hub entitlement implementation treats any eligible live Basic / Professional / Enterprise subscription as access to Learning Hub. Before a product-price mapping is populated, DMEvia must decide whether:
-- Learning Hub remains included in every eligible Rule Radar plan;
-- Learning Hub becomes independently purchasable;
-- a combined Compliance Suite bundle is introduced; or
-- a combination of standalone products and bundles is offered.
+DMEvia has confirmed that there are exactly three subscription plans: **Basic, Professional, and Enterprise**. There will be **one subscription per customer**, not separate subscriptions for Rule Radar and Learning Hub. All DMEvia product capabilities are packaged into those three tiers, with access determined by the customer's tier.
 
-The schema supports these options, but no commercial behavior should be inferred or changed without confirming the intended offer.
+Implementation implications:
+- Rule Radar and Learning Hub are product areas/capability sets within the same tiered subscription model, not separately purchasable subscription products.
+- Do not create separate Learning Hub subscriptions, checkout flows, Paddle products, or recurring charges.
+- Define a single authoritative capability matrix mapping Basic, Professional, and Enterprise to the included Rule Radar, Learning Hub, and future Suite capabilities.
+- Preserve the existing Paddle subscription ledger and current plan identifiers; do not change prices or customer billing as part of the entitlement integration.
+- The entitlement model may retain product-scoped access projections internally, but each projection must derive from the one customer subscription and the approved tier capability matrix. It must never imply a second subscription.
+- Confirm exact capability differences between the three tiers from the current commercial offer before implementing tier-specific restrictions; do not invent feature limits.
+
+This decision supersedes the earlier open packaging alternatives. The remaining implementation input is the exact Basic / Professional / Enterprise capability matrix, not whether products are sold separately.
 
 ## Security notes
 
