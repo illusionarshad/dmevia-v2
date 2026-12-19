@@ -52,7 +52,7 @@ async function init(){
  if(accessError){notice("Unable to verify Learning Hub access. Please try again.",true);return}
  if(!access?.has_access){notice("An active DMEvia subscription is required to access the Learning Hub.");return}
  hub.classList.remove("hidden");statusBox.classList.add("hidden");
- if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminReview").classList.remove("hidden");setTimeout(()=>openAdminReview(),0);}
+ if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminPanel").classList.remove("hidden");setTimeout(()=>openAdminReview(),0);}
  const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
  if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later.",true);return}
  if(!courses?.length){notice("No published courses are currently available for this account. If you believe you should have access, please contact DMEvia support.");return}
@@ -270,7 +270,7 @@ async function loadWorkflowDashboard(courseId,host){
  h+="<p class='muted'>The system runs validation automatically when the administrator opens the Hub. No lesson-by-lesson checklist or manual approval action is required.</p>";
  box.innerHTML=h;
 }
-document.getElementById("adminReview").addEventListener("click",openAdminReview);
+
 document.getElementById("closeAdminReview").addEventListener("click",()=>document.getElementById("adminPanel").classList.add("hidden"));
 document.getElementById("adminCourseSelect").addEventListener("change",e=>showAdminCourse(e.target.value));
 
