@@ -215,10 +215,11 @@ async function loadCourseCertificate(courseId){
   area.innerHTML='<div class="certificate-box muted">Your course certificate will appear here automatically after all required lessons and assessments are completed.</div>';return;
  }
  area.innerHTML='<div class="certificate-box">Course completed. Preparing your certificate…</div>';
- const {data,error}=await db.rpc("learning_issue_course_certificate",{p_course_id:courseId});
- const cert=Array.isArray(data)?data[0]:data;
+ const {data:cert,error}=await db.from("learning_certificates")
+  .select("certificate_number,verification_token,learner_name,course_code,course_title,issued_at,is_test,status")
+  .eq("course_id",courseId).eq("status","issued").maybeSingle();
  if(error||!cert){
-  area.innerHTML='<div class="certificate-box">Course completed. Certificate issuance needs attention; your course completion is safely recorded.</div>';return;
+  area.innerHTML='<div class="certificate-box">Course completed. Your certificate record is being reconciled; your course completion is safely recorded.</div>';return;
  }
  area.innerHTML='<div class="certificate-box"><strong>Certificate issued</strong>'+(cert.is_test?'<p class="muted">Administrator test certificate · not valid as professional or continuing-education credit.</p>':'')+
  '<p class="muted">'+esc(cert.certificate_number)+' · Issued '+esc(new Date(cert.issued_at).toLocaleDateString())+'</p><button class="action-btn" id="viewCourseCertificate">View / Print Certificate</button></div>';
