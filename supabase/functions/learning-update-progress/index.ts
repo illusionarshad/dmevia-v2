@@ -20,8 +20,8 @@ Deno.serve(async(req:Request)=>{
   if(adminErr){console.error("Admin lookup:",adminErr.message);return out({error:"admin_lookup_failed"},500,origin);}
   const isAdmin=!!adminRecord;
   let body:Record<string,unknown>;try{body=await req.json();}catch{return out({error:"invalid_json"},400,origin);}
-  if(!uuid(body.lesson_id)||typeof body.percent_complete!=="number"||!Number.isFinite(body.percent_complete)||body.percent_complete<0||body.percent_complete>=100||Object.keys(body).some(k=>!["lesson_id","percent_complete"].includes(k)))
-   return out({error:"lesson_id_and_progress_between_0_and_99_required"},400,origin);
+  if(!uuid(body.lesson_id)||typeof body.percent_complete!=="number"||!Number.isFinite(body.percent_complete)||body.percent_complete<0||body.percent_complete>100||Object.keys(body).some(k=>!["lesson_id","percent_complete"].includes(k)))
+   return out({error:"lesson_id_and_progress_between_0_and_100_required"},400,origin);
   const now=new Date().toISOString();
   const {data:lesson,error:lErr}=await db.from("learning_lessons")
    .select("id,course_id,status,course:learning_courses!inner(id,status)")
@@ -37,16 +37,10 @@ Deno.serve(async(req:Request)=>{
    .in("subscription_status",["active","trialing"]).gt("current_period_end",now);
   if(sErr){console.error("Entitlement lookup:",sErr.message);return out({error:"entitlement_lookup_failed"},500,origin);}
   if(!(subs??[]).some(s=>s.paddle_environment==="live"&&["Basic","Professional","Enterprise"].includes(s.plan_name))&&!isAdmin)return out({error:"active_live_compliance_suite_subscription_required"},403,origin);
-  const {data:existing,error:pErr}=await db.from("learning_progress").select("id,progress_status,percent_complete,first_started_at,completed_at")
-   .eq("user_id",auth.user.id).eq("lesson_id",lesson.id).maybeSingle();
-  if(pErr){console.error("Progress lookup:",pErr.message);return out({error:"progress_lookup_failed"},500,origin);}
-  if(existing?.progress_status==="completed")return out({progress:existing,already_completed:true},200,origin);
-  const percent=Math.max(Number(existing?.percent_complete??0),body.percent_complete);
-  const values={user_id:auth.user.id,lesson_id:lesson.id,progress_status:percent>0?"in_progress":"not_started",
-   percent_complete:percent,first_started_at:existing?.first_started_at??now,last_accessed_at:now};
-  const {data:progress,error:saveErr}=await db.from("learning_progress").upsert(values,{onConflict:"user_id,lesson_id"})
-   .select("id,progress_status,percent_complete,first_started_at,last_accessed_at,completed_at").single();
-  if(saveErr){console.error("Progress save:",saveErr.message);return out({error:"progress_save_failed"},500,origin);}
-  return out({progress,admin_testing_access:isAdmin,completion_requires_passing_assessment:true},200,origin);
+  const {data:progress,error:saveErr}=await db.rpc("learning_save_reading_progress",{
+   p_user_id:auth.user.id,p_lesson_id:lesson.id,p_percent:body.percent_complete
+  });
+  if(saveErr){console.error("Atomic progress save:",saveErr.message);if(saveErr.message?.includes("required_assessment_must_be_passed"))return out({error:"required_assessment_must_be_passed"},409,origin);return out({error:"progress_save_failed"},500,origin);}
+  return out({progress,admin_testing_access:isAdmin,completion_requires_passing_assessment:progress.progress_status!=="completed"&&body.percent_complete<100},200,origin);
  }catch(error){console.error("Progress update failed:",error);return out({error:"internal_error"},500,origin);}
 });
