@@ -30,7 +30,7 @@ A policy article was updated after the date of service. Staff must determine whi
 
 ## Sources
 CMS Medicare Coverage Database: https://www.cms.gov/medicare-coverage-database/
-CMS DME MAC resources: https://www.cms.gov/medicare/coding-billing/dmepos
+CMS DME MAC resources: https://www.cms.gov/medicare/enrollment-renewal/providers-suppliers/information-centers/dmepos
 Medicare Program Integrity Manual: https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/pim83c05.pdf
 
 ---
