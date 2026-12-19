@@ -185,3 +185,19 @@ A read-only SQL simulation of the current policy predicates was run against repr
 | Live paused, future period | Deny | Deny |
 
 This confirms a real authorization mismatch: Rule Radar can continue to expose content to an active/trialing subscription after its billing period has expired, while Learning Hub denies access. The shared policy must deny expired periods consistently unless a deliberately specified cancellation/grace rule applies. This is a release blocker for access-policy cutover, not a reason to change the current production RLS policy immediately.
+
+
+## 12. Current published content inventory by tier
+
+A read-only production aggregate found:
+
+- Rule Radar: 6 content records total, 4 published; all 6 records currently have `minimum_plan = Basic`.
+- Learning Hub: 4 courses, all 4 currently published.
+
+Implications:
+- The Rule Radar database currently has no Professional-only or Enterprise-only content records, even though the public pricing page advertises those higher-tier alert levels and broader coverage.
+- Higher tiers currently inherit all published Basic-tier Rule Radar content through the RLS rank comparison.
+- The Learning Hub course catalogue is currently shared across all eligible tiers; no course-level tier restriction was identified in the inspected schema/policy.
+- Do not manufacture Professional/Enterprise content or impose Learning Hub restrictions to make the matrix appear differentiated. The business/content roadmap must supply the actual higher-tier content and any future education-tier differences.
+
+This is a content/catalogue completeness item, distinct from billing and entitlement correctness.
