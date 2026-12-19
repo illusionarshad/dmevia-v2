@@ -1,6 +1,6 @@
 # DMEvia Compliance Suite — Architecture Decision Record
 
-**Status:** Proposed; implementation gated by billing reconciliation and tier-to-capability mapping  
+**Status:** Proposed; Live billing inventory reconciled as empty in Paddle and Supabase; implementation gated by tier-to-capability and subscription-lifecycle policy validation  
 **Date:** 2026-12-20
 
 ## Decision 1 — Preserve the existing identity boundary
