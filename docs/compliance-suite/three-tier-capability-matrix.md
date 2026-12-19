@@ -120,3 +120,44 @@ The shared policy must explicitly define:
 ## 9. Current UX debt discovered
 
 The customer dashboard currently contains stale text claiming Rule Radar member/subscription features are still being developed. Rule Radar is a live paid service. Correct this copy during the Suite dashboard UX pass, without changing billing or access logic in the same edit.
+
+
+## 10. Verified Paddle price mapping and checkout control audit
+
+The deployed production Edge Functions were inspected read-only:
+
+- `create-paddle-checkout` version 19
+- `paddle-webhook` version 25
+- `learning-entitlement` version 3
+
+The checkout and webhook functions agree on one price ID per tier in each environment:
+
+| Tier | Sandbox price ID | Live price ID |
+|---|---|---|
+| Basic | `pri_01m84akj4bhphgvkwh0xrkfhkv` | `pri_01m9rf6q3fx292e1cd13ngvnwj` |
+| Professional | `pri_01m84apjygw7vg9sa674mdg3nd` | `pri_01m9rf90em07zmra7d30t4hyfx` |
+| Enterprise | `pri_01m84atd90ddwcxhccexmcnyvd` | `pri_01m9rfas3dh5njezeajbk72mr4` |
+
+These are identifiers, not credentials. The live Rule Radar pricing page uses the same live IDs. The webhook rejects subscription events with anything other than one item and rejects unrecognized prices.
+
+**Important implementation gap:** the current checkout function validates the requested tier and rate-limits attempts, but the inspected code does not check whether the authenticated user already has an existing subscription before creating a new Paddle transaction. Therefore the business invariant “one subscription per customer” is not yet enforced at checkout. The current production database snapshot contains three active Sandbox Basic subscription rows belonging to one distinct user, and zero Live subscription rows. These Sandbox records must not be converted or deleted as part of this work.
+
+Before changing checkout, design a safe server-side guard that:
+- checks for an existing non-terminal subscription for the authenticated user in the configured Paddle environment;
+- prevents accidental duplicate subscriptions while allowing an explicitly supported plan-change path;
+- handles concurrent checkout requests safely (a simple read-before-create check alone is race-prone);
+- never blocks a legitimate customer solely because of unrelated Sandbox records while operating in Live, or vice versa;
+- leaves webhook idempotency and subscription event ordering intact.
+
+No checkout, webhook, price, or production database behavior was changed during this audit.
+
+## 11. Verified current access-policy behavior
+
+The live database RLS policies were inspected:
+
+- `rule_radar_content` SELECT uses `minimum_plan` to gate Basic / Professional / Enterprise content, with higher tiers inheriting lower-tier content.
+- The Rule Radar policy checks Live environment and active/trialing status, but does not check `current_period_end`.
+- `learning_courses` SELECT permits published courses when `has_active_learning_entitlement()` returns true, or when the user is an administrator.
+- The Learning Hub entitlement function accepts all three plan names and checks Live environment, active/trialing status, and a future `current_period_end`.
+
+This confirms the current model: Rule Radar has tier-differentiated content; Learning Hub currently grants the shared catalogue to all three eligible tiers. The period-end mismatch must be resolved in shadow mode before switching authorization behavior.
