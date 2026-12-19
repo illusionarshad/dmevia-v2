@@ -87,7 +87,24 @@ Enrollments, progress, assessment attempts and certificates are established prod
 
 **Recommendation:** Preserve all existing user UUIDs and learning rows. Suite dashboard reads should be additive and read-only initially.
 
-### Finding E — Existing dashboard is a useful integration shell
+### Finding E — Current subscription rows are sandbox-only
+
+A grouped production query found 3 subscription rows, all `sandbox` / `Basic` / `active`, sharing one Paddle price and one Paddle product. The query returned **zero live-environment subscription rows**.
+
+**Risk:** This conflicts with the intended live paid Rule Radar operating model and with both product experiences, which require live-environment subscriptions for customer entitlement. It may mean the current database contains test records only, or that live customer billing records are held elsewhere / have not yet synchronized. The read-only database evidence alone cannot determine which explanation is correct.
+
+**Required blocker resolution:** Before any entitlement design or migration, reconcile the live Paddle account's subscription inventory against `public.subscriptions` and the configured webhook destination. Do not convert sandbox records into live records, and do not change the current environment filter to make sandbox subscriptions grant production access.
+
+### Finding F — Access rules are not fully consistent
+
+- Rule Radar's `rule_radar_content` SELECT RLS policy grants access based on a live active/trialing subscription and plan rank, but does not check `current_period_end`.
+- Learning Hub's `has_active_learning_entitlement()` checks live environment, plan, active/trialing status **and** that `current_period_end > now()`.
+- The `learning-entitlement` Edge Function independently checks the same period-end condition and permits administrator testing access.
+- The dashboard subscription display has its own status selection/display logic.
+
+**Risk:** A subscription whose period end has passed could be treated differently by Rule Radar RLS, Learning Hub, and dashboard surfaces. The access contract needs one authoritative, server-side definition with explicit grace-period and cancellation semantics.
+
+### Finding G — Existing dashboard is a useful integration shell
 The current dashboard already aggregates Rule Radar subscription status and Learning Hub progress.
 
 **Recommendation:** Evolve it into the Suite home after the entitlement model is specified. Avoid building a second dashboard or duplicating account settings.
@@ -181,9 +198,29 @@ Only after the Suite is stable, redesign the public marketing site with progress
 
 Discovery is complete only when:
 - All relevant RLS policies, grants and privileged RPCs are understood.
-- Every live subscription price is mapped to its current Rule Radar product/plan.
+- The live Paddle account's subscription inventory is reconciled against the database; the current database query shows sandbox-only rows.\n- Every live subscription price is mapped to its current Rule Radar product/plan.
 - Existing Rule Radar and Learning Hub access decisions are documented with testable rules.
 - Paddle event ordering, retries, idempotency and failure handling are documented.
 - A backwards-compatible target schema and migration/rollback design are ready.
 
 **Current decision:** Proceed with read-only discovery and architecture specification. No production schema or billing changes are authorized by this assessment.
+
+
+## 8. Additional security and access-control observations
+
+- RLS is enabled on the inspected customer-facing tables.
+- Profiles, subscriptions, enrollments, progress, assessment attempts and certificates have authenticated-user ownership SELECT policies.
+- Learning course visibility is protected by the `has_active_learning_entitlement()` database function or an administrator check.
+- Rule Radar content visibility is protected by its subscriber/admin RLS policy; administrator write policies call the private admin helper.
+- The Paddle webhook RPC is SECURITY DEFINER and has a fixed `pg_catalog, public` search path. It performs event deduplication, subscription ownership/environment/customer checks, event ordering and atomic subscription upsert.
+- Checkout rate limiting is performed by a SECURITY DEFINER RPC using an advisory transaction lock and a per-user attempt ledger.
+- The assessment-key RPC is service-role restricted. The certificate verification RPC returns a deliberately limited public verification projection.
+
+These controls should be retained and re-audited as part of any future schema/function change. A complete role-grant audit is still required; RLS policy inspection alone does not prove that table/function grants are correct.
+
+## 9. Open blockers before schema design
+
+1. **Live billing reconciliation:** production database contains only sandbox subscription rows in the current snapshot. Verify live Paddle subscription inventory and webhook routing.
+2. **Entitlement parity:** define and test consistent expiration, cancellation, past-due and grace-period rules across Rule Radar RLS, Learning Hub RPC/Edge Function and dashboard.
+3. **Learning Hub commercial model:** confirm whether Learning Hub is intentionally included in every eligible Rule Radar subscription, or should be a separate product/plan. Preserve current access until explicitly decided.
+4. **Complete grant review:** inspect table grants, function EXECUTE grants, and all relevant private-schema boundaries before drafting migrations.
