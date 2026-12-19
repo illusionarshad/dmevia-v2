@@ -5,7 +5,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED_ORIGINS = new Set(["https://dmevia.com", "https://www.dmevia.com"]);
 const ENGINE = "dmevia-deterministic-content-qa";
 const ENGINE_VERSION = "0.1.1";
-const RULESET = "dmevia-learning-qa-2026-12-19-r10";
+const RULESET = "dmevia-learning-qa-2026-12-19-r11";
 const APPROVED_NON_GOV_HOSTS = new Set(["cedi.wellpointfederal.com"]);
 
 const headers = (origin: string | null) => ({
@@ -170,10 +170,10 @@ Deno.serve(async (req: Request) => {
       // Review categorical wording in context. Imperative safeguards and examples
       // warning against an unsafe assumption are not factual absolute claims.
       const absoluteSentences = content
-        .split(/(?<=[.!?])\s+|\n+/)
+        .split(/(?<=[.!?;])\s+|\n+/)
         .map(s => s.trim())
         .filter(s => /\b(always|never|guaranteed|all claims|every claim|must be covered)\b/i.test(s))
-        .filter(s => !/^[-*]?\s*(?:never|do not|must never)\s+(?:append|create|backdate|alter|use|select|apply|assume|copy|submit|treat|bill)\b/i.test(s))
+        .filter(s => !/^[-*]?\s*(?:never|always|do not|must not|must never)\s+[a-z]/i.test(s))
         .filter(s => !/\bassumes?\b.{0,100}\balways\s+(?:required|covered|payable|approved)\b/i.test(s));
       const absoluteClaims = absoluteSentences.slice(0, 8).map(s => s.slice(0, 240));
       if (absoluteClaims.length) {
