@@ -14,7 +14,7 @@ const headers = (origin: string | null) => ({
   "Vary": "Origin",
   ...(origin && ALLOWED_ORIGINS.has(origin) ? {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-dmevia-automation-key",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
   } : {}),
 });
@@ -84,23 +84,37 @@ Deno.serve(async (req: Request) => {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return reply({ error: "server_configuration_error" }, 500, origin);
 
   const token = (req.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return reply({ error: "authentication_required" }, 401, origin);
+  const automationKey = req.headers.get("x-dmevia-automation-key");
+  let initiatedBy: string | null = null;
 
   try {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: authData, error: authError } = await admin.auth.getUser(token);
-    const user = authData?.user;
-    if (authError || !user) return reply({ error: "invalid_or_expired_session" }, 401, origin);
-
-    const { data: adminRecord, error: adminError } = await admin.from("dmevia_admins")
-      .select("user_id,role").eq("user_id", user.id).maybeSingle();
-    if (adminError) {
-      console.error("QA admin lookup failed:", adminError.message);
-      return reply({ error: "admin_lookup_failed" }, 500, origin);
+    if (token) {
+      const { data: authData, error: authError } = await admin.auth.getUser(token);
+      const user = authData?.user;
+      if (authError || !user) return reply({ error: "invalid_or_expired_session" }, 401, origin);
+      const { data: adminRecord, error: adminError } = await admin.from("dmevia_admins")
+        .select("user_id,role").eq("user_id", user.id).maybeSingle();
+      if (adminError) {
+        console.error("QA admin lookup failed:", adminError.message);
+        return reply({ error: "admin_lookup_failed" }, 500, origin);
+      }
+      if (!adminRecord) return reply({ error: "admin_access_required" }, 403, origin);
+      initiatedBy = user.id;
+    } else if (automationKey) {
+      const { data: validAutomationKey, error: automationError } = await admin.rpc(
+        "learning_hub_validate_automation_secret",
+        { p_candidate: automationKey }
+      );
+      if (automationError || validAutomationKey !== true) {
+        console.error("QA automation authentication failed:", automationError?.message);
+        return reply({ error: "automation_authentication_failed" }, 401, origin);
+      }
+    } else {
+      return reply({ error: "authentication_required" }, 401, origin);
     }
-    if (!adminRecord) return reply({ error: "admin_access_required" }, 403, origin);
 
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400, origin); }
@@ -356,7 +370,7 @@ Deno.serve(async (req: Request) => {
       course_id: course.id, run_status: runStatus, qa_engine: ENGINE,
       qa_engine_version: ENGINE_VERSION, ruleset_version: RULESET,
       model_provider: null, model_name: null, model_version: null,
-      initiated_by: user.id, started_at: started, completed_at: finished,
+      initiated_by: initiatedBy, started_at: started, completed_at: finished,
       lesson_count: lessons.length, finding_count: findings.length,
       blocker_count: blockers, warning_count: warnings, info_count: infos,
       source_check_summary: sourceSummary,
