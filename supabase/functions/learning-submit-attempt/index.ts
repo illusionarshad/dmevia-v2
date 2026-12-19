@@ -24,11 +24,11 @@ Deno.serve(async (req: Request) => {
     try{body=await req.json();}catch{return out({error:"invalid_json"},400,origin);}
     if(!uuid(body.attempt_id)||!Array.isArray(body.responses)||Object.keys(body).some(k=>!["attempt_id","responses"].includes(k))) return out({error:"attempt_id_and_responses_required"},400,origin);
     const {data:attempt,error:aErr}=await db.from("learning_assessment_attempts")
-      .select("id,user_id,assessment_id,attempt_no,status")
+      .select("id,user_id,assessment_id,attempt_no,status,score,passed,submitted_at")
       .eq("id",body.attempt_id).eq("user_id",auth.user.id).maybeSingle();
     if(aErr){console.error("Attempt lookup:",aErr.message);return out({error:"attempt_lookup_failed"},500,origin);}
     if(!attempt) return out({error:"attempt_not_found"},404,origin);
-    if(attempt.status!=="in_progress") return out({error:"attempt_not_in_progress"},409,origin);
+    if(!["in_progress","scored"].includes(attempt.status)) return out({error:"attempt_not_in_progress"},409,origin);
 
     const {data:assessment,error:asErr}=await db.from("learning_assessments")
       .select("id,title,passing_score,is_required,lesson:learning_lessons!inner(id,course_id,status,course:learning_courses!inner(id,status))")
@@ -40,12 +40,6 @@ Deno.serve(async (req: Request) => {
       .eq("user_id",auth.user.id).eq("course_id",lesson.course_id).maybeSingle();
     if(eErr){console.error("Enrollment lookup:",eErr.message);return out({error:"enrollment_lookup_failed"},500,origin);}
     if(!enrollment||!["active","completed"].includes(enrollment.enrollment_status)) return out({error:"active_course_enrollment_required"},403,origin);
-
-    const {data:subs,error:sErr}=await db.from("subscriptions").select("plan_name,subscription_status,paddle_environment,current_period_end")
-      .eq("user_id",auth.user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"])
-      .in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString());
-    if(sErr){console.error("Entitlement lookup:",sErr.message);return out({error:"entitlement_lookup_failed"},500,origin);}
-    if(!(subs??[]).some(s=>s.paddle_environment==="live"&&["Basic","Professional","Enterprise"].includes(s.plan_name))&&!isAdmin) return out({error:"active_live_compliance_suite_subscription_required"},403,origin);
 
     const {data:questions,error:qErr}=await db.from("learning_questions").select("id,question_code,question_type,options,points")
       .eq("assessment_id",assessment.id).eq("status","published").order("sequence_no");
@@ -70,8 +64,9 @@ Deno.serve(async (req: Request) => {
       seen.add(r.question_id);
       normalized.push({attempt_id:attempt.id,question_id:r.question_id,selected_option_keys:keys as string[]});
     }
-    const {data:keyRows,error:keyErr}=await db.schema("private").from("learning_question_keys")
-      .select("question_id,correct_option_keys,rationale").in("question_id",questions.map(q=>q.id));
+    const {data:keyRows,error:keyErr}=await db.rpc("learning_get_assessment_keys",{
+      p_question_ids:questions.map(q=>q.id)
+    });
     if(keyErr){console.error("Answer key lookup:",keyErr.message);return out({error:"scoring_unavailable"},500,origin);}
     const keysByQuestion=new Map((keyRows??[]).map(k=>[k.question_id,k]));
     if(questions.some(q=>!keysByQuestion.has(q.id))) return out({error:"assessment_answer_key_incomplete"},409,origin);
@@ -87,6 +82,33 @@ Deno.serve(async (req: Request) => {
     const score=total>0?Number(((earned/total)*100).toFixed(2)):0;
     const passed=score>=Number(assessment.passing_score);
     const now=new Date().toISOString();
+
+    if(attempt.status==="scored"){
+      const {data:storedResponses,error:storedErr}=await db.from("learning_assessment_responses")
+        .select("question_id,selected_option_keys").eq("attempt_id",attempt.id);
+      if(storedErr){console.error("Stored response lookup:",storedErr.message);return out({error:"submission_recovery_unavailable"},500,origin);}
+      const canonical=(rows: any[])=>rows.map(r=>({
+        question_id:r.question_id,
+        selected_option_keys:[...(r.selected_option_keys??[])].sort()
+      })).sort((a,b)=>a.question_id.localeCompare(b.question_id));
+      const submittedCanonical=canonical(normalized);
+      const storedCanonical=canonical(storedResponses??[]);
+      if(JSON.stringify(submittedCanonical)!==JSON.stringify(storedCanonical))
+        return out({error:"attempt_already_submitted_with_different_answers"},409,origin);
+      return out({
+        attempt:{id:attempt.id,attempt_no:attempt.attempt_no,status:attempt.status,score:attempt.score,passed:attempt.passed,submitted_at:attempt.submitted_at},
+        score:Number(attempt.score??0),passed:!!attempt.passed,passing_score:assessment.passing_score,
+        admin_testing_access:isAdmin,results,recovered:true
+      },200,origin);
+    }
+
+
+
+    const {data:subs,error:sErr}=await db.from("subscriptions").select("plan_name,subscription_status,paddle_environment,current_period_end")
+      .eq("user_id",auth.user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"])
+      .in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString());
+    if(sErr){console.error("Entitlement lookup:",sErr.message);return out({error:"entitlement_lookup_failed"},500,origin);}
+    if(!(subs??[]).some(s=>s.paddle_environment==="live"&&["Basic","Professional","Enterprise"].includes(s.plan_name))&&!isAdmin) return out({error:"active_live_compliance_suite_subscription_required"},403,origin);
 
     const {data:committed,error:commitErr}=await db.rpc("commit_learning_assessment_submission",{
       p_attempt_id:attempt.id,
