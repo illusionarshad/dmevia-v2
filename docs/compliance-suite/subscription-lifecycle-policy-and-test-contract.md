@@ -209,8 +209,23 @@ Required constraints/indexes:
 9. Return only the transaction ID and environment needed by the existing checkout frontend.
 10. Signed Paddle webhook remains authoritative for subscription completion; it reconciles the intent to `completed`.
 
-### Important unresolved design detail
+### Verified Paddle correlation path
 
-Paddle's create-transaction API and webhook events must be reconciled using the actual returned transaction ID and any subscription custom data that is supported by the event payload. The implementation must not assume the subscription webhook includes the DMEvia intent UUID unless verified against Paddle's current webhook schema. If it does not, use a verified transaction-to-subscription correlation path before marking the intent complete.
+Paddle's current official documentation confirms:
+- `subscription.created` includes `transaction_id`, identifying the completed/billed transaction that created the subscription.
+- Custom data supplied on the transaction is automatically copied to the subscription created from it.
+- The subscription-created webhook contains the complete subscription entity (except temporary management URLs).
+
+Therefore the checkout intent UUID can be attached as a flat `custom_data.dmevia_checkout_intent_id` value on the transaction. On `subscription.created`, the webhook can correlate using both the Paddle `transaction_id` and the copied intent UUID, then verify user, environment, expected tier/price, transaction ID, and intent state before completing the intent. Do not trust custom_data alone: it is correlation metadata, not authorization. The signed webhook, recognized price mapping, transaction correlation, and ownership checks remain mandatory.
+
+Official references:
+- https://developer.paddle.com/webhooks/subscriptions/subscription-created/
+- https://developer.paddle.com/build/transactions/custom-data/
+- https://developer.paddle.com/webhooks/subscriptions/subscription-updated/
 
 This proposal deliberately does not add a new public endpoint, change current checkout behavior, or apply a production migration.
+
+
+## 10. Correlation implementation note
+
+The deployed webhook currently passes subscription ID, customer ID, product ID, price ID, plan, status, billing period, and scheduled change into the database event RPC. It does not currently pass the subscription-created `transaction_id` or validate a DMEvia checkout-intent identifier from Paddle custom data. Implementing the intent design will therefore require a carefully versioned webhook/RPC extension and tests for legacy events that have no intent identifier. Existing webhook processing must continue to accept legitimate lifecycle updates for subscriptions created before checkout intents are introduced.
