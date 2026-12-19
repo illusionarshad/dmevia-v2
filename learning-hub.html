@@ -52,7 +52,7 @@ async function init(){
  if(accessError){notice("Unable to verify Learning Hub access. Please try again.",true);return}
  if(!access?.has_access){notice("An active DMEvia subscription is required to access the Learning Hub.");return}
  hub.classList.remove("hidden");statusBox.classList.add("hidden");
- if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminReview").classList.remove("hidden");}
+ if(access.is_admin){document.querySelector("h1").insertAdjacentHTML("afterend",' <span class="admin-tag">ADMIN TEST ACCESS</span>');document.getElementById("adminReview").classList.remove("hidden");setTimeout(()=>openAdminReview(),0);}
  const {data:courses,error:courseError}=await db.from("learning_courses").select("id,course_code,slug,title,description,level,estimated_minutes").eq("status","published").order("course_code");
  if(courseError){notice("The Learning Hub catalogue is not available yet. Please try again later.",true);return}
  if(!courses?.length){notice("The Learning Hub is being prepared. Courses will appear here once their content and regulatory review are approved.");return}
@@ -201,14 +201,34 @@ async function submitAssessment(){
  renderResult(data);
 }
 
+let adminQAInFlight=null;
 async function openAdminReview(){
  const panel=document.getElementById("adminPanel"),sel=document.getElementById("adminCourseSelect"),out=document.getElementById("adminPreviewBody");
- panel.classList.remove("hidden");out.textContent="Loading…";
- const r=await invoke("learning-admin-preview",{action:"list"});
- if(r.error){out.textContent=r.data?.error||"Preview unavailable";return}
- sel.innerHTML="<option value=''>Choose a course…</option>";
- (r.data.courses||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.course_code+" · "+x.title+" ["+x.status+"]";sel.appendChild(o)});
- out.textContent="Choose a course to review.";
+ panel.classList.remove("hidden");out.textContent="Checking automated validation status…";
+ if(adminQAInFlight){await adminQAInFlight;return}
+ adminQAInFlight=(async()=>{
+  const r=await invoke("learning-admin-preview",{action:"list"});
+  if(r.error){out.textContent=r.data?.error||"Automated validation status unavailable.";return}
+  const courses=r.data.courses||[];
+  sel.innerHTML="<option value=''>Choose a course…</option>";
+  courses.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.course_code+" · "+x.title+" ["+x.status+"]";sel.appendChild(o)});
+  const results=[];
+  for(const course of courses){
+   if(course.status!=="draft"){results.push(course.course_code+": skipped (not a draft)");continue}
+   const dash=await invoke("learning-admin-workflow",{action:"dashboard",course_id:course.id});
+   if(dash.error){results.push(course.course_code+": status check failed");continue}
+   const lessons=dash.data?.lessons||[];
+   const latest=(dash.data?.runs||[])[0];
+   const latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
+   const current=latest&&latest.ruleset_version==="dmevia-learning-qa-2026-12-19-r7"&&Date.parse(latest.created_at)>=latestLessonUpdate;
+   if(current){results.push(course.course_code+": already checked");continue}
+   const run=await invoke("learning-regulatory-qa",{action:"run_course",course_id:course.id});
+   results.push(course.course_code+": "+(run.error?(run.data?.error||"validation failed"):(run.data?.status+" · "+(run.data?.findings?.total||0)+" findings")));
+  }
+  out.innerHTML="<h3>Automatic validation</h3><p class='muted'>Course checks run automatically when an administrator opens the Learning Hub. No per-lesson human checklist is required.</p><div class='admin-source'>"+results.map(esc).join("<br>")+"</div>";
+  if(courses.length){sel.value=courses[0].id;await showAdminCourse(courses[0].id)}
+ })();
+ try{await adminQAInFlight}finally{adminQAInFlight=null}
 }
 async function showAdminCourse(id){
  const out=document.getElementById("adminPreviewBody");if(!id){out.textContent="Choose a course to review.";return}
