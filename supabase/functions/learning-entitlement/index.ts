@@ -31,7 +31,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "server_configuration_error" }, 500, origin);
   }
 
-  const tokenMatch = (req.headers.get("Authorization") ?? "").match(/^Bearer\\s+(.+)$/i);
+  // Supabase sends the session token as "Bearer <JWT>".
+  const tokenMatch = (req.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) return json({ error: "authentication_required" }, 401, origin);
 
   try {
