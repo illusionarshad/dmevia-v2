@@ -30,7 +30,7 @@ A product is similar to an item previously billed but has a different feature th
 
 ## Sources
 CMS HCPCS: https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system
-CMS DME MAC resources: https://www.cms.gov/medicare/coding-billing/dmepos
+CMS DME MAC resources: https://www.cms.gov/medicare/enrollment-renewal/providers-suppliers/information-centers/dmepos
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
