@@ -35,3 +35,7 @@ CMS Medicare Claims Processing Manual, Chapter 20: https://www.cms.gov/regulatio
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Complete refill record for shipped items
+For shipped refills, the current CMS guidance identifies the beneficiary's name, date of contact, item requested, affirmative confirmation, and an explanation of the need for the refill as documentation elements to capture before dispensing. The contact must be individualized to the beneficiary or representative. Automated text or email may be used if the captured evidence contains the required information and is available upon request. For an in-person retail pickup, CMS identifies a signed delivery slip or itemized sales receipt as sufficient evidence of the refill request. Do not use a retrospective attestation to replace the required contemporaneous contact.
