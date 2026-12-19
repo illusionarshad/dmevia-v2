@@ -5,7 +5,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED_ORIGINS = new Set(["https://dmevia.com", "https://www.dmevia.com"]);
 const ENGINE = "dmevia-deterministic-content-qa";
 const ENGINE_VERSION = "0.1.1";
-const RULESET = "dmevia-learning-qa-2026-12-19-r9";
+const RULESET = "dmevia-learning-qa-2026-12-19-r10";
 const APPROVED_NON_GOV_HOSTS = new Set(["cedi.wellpointfederal.com"]);
 
 const headers = (origin: string | null) => ({
@@ -169,7 +169,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: sources, error: sourceError } = await admin.from("learning_lesson_sources")
-        .select("id,source_name,source_url,source_type,source_version,published_or_effective_date,last_checked_at,verification_notes,is_current")
+        .select("id,source_name,source_url,source_type,source_version,published_or_effective_date,valid_through,last_checked_at,verification_notes,is_current")
         .eq("lesson_id", lessonId).order("source_name");
       if (sourceError) return reply({ error: "source_lookup_failed", lesson_code: lesson.lesson_code }, 500, origin);
       if (!sources?.length) {
@@ -179,9 +179,20 @@ Deno.serve(async (req: Request) => {
       } else {
         for (const source of sources) {
           sourceSummary.checked = Number(sourceSummary.checked) + 1;
-          if (!source.is_current) {
+          const today = new Date().toISOString().slice(0,10);
+          const futureEffective = Boolean(source.published_or_effective_date && source.published_or_effective_date > today);
+          const expired = Boolean(source.valid_through && source.valid_through < today);
+          if (futureEffective) {
+            addFinding(findings, course.id, lessonId, "SOURCE_FUTURE_EFFECTIVE", "regulatory_currency", "info",
+              "Future-effective source is registered", source.source_name + " becomes effective " + source.published_or_effective_date + "; it is not treated as current before that date.",
+              [{ source_id: source.id, source_url: source.source_url, effective_date: source.published_or_effective_date }], "The scheduled currentness job activates this source on its effective date.");
+          } else if (expired) {
+            addFinding(findings, course.id, lessonId, "SOURCE_EXPIRED_HISTORICAL", "regulatory_currency", "info",
+              "Expired source retained for historical traceability", source.source_name + " was valid through " + source.valid_through + " and is retained as historical reference.",
+              [{ source_id: source.id, source_url: source.source_url, valid_through: source.valid_through }], "No action is required unless this expired version is still cited as current.");
+          } else if (!source.is_current) {
             addFinding(findings, course.id, lessonId, "SOURCE_MARKED_NOT_CURRENT", "regulatory_currency", "blocker",
-              "Source is marked not current", `${source.source_name} is flagged as not current in the source register.`,
+              "Source is marked not current", source.source_name + " is flagged as not current in the source register.",
               [{ source_id: source.id, source_url: source.source_url }], "Replace or formally revalidate this source before relying on it.");
           }
           if (!source.source_version && !source.published_or_effective_date) {
@@ -198,6 +209,7 @@ Deno.serve(async (req: Request) => {
               "Source check is older than one year", `${source.source_name} was last checked more than 365 days ago.`,
               [{ source_id: source.id, last_checked_at: source.last_checked_at }], "Recheck the source and update its version/effective-date metadata.");
           }
+          if (expired) continue;
           const reach = await checkSource(String(source.source_url ?? ""));
           if (reach.status === "reachable") sourceSummary.reachable = Number(sourceSummary.reachable) + 1;
           else if (reach.status === "http_error") sourceSummary.http_errors = Number(sourceSummary.http_errors) + 1;
