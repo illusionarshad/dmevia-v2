@@ -34,3 +34,7 @@ CMS DME MAC resources: https://www.cms.gov/medicare/enrollment-renewal/providers
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Operational application and common coding risks
+A defensible coding decision is traceable from the physical item to the code descriptor. Keep a product file containing manufacturer, model, relevant specifications, accessories included, and the source used to support classification. If a product changes, re-evaluate whether the existing code remains appropriate. Distinguish a replacement part from a complete item, and distinguish an accessory from a separately billable product according to current instructions. When a code is not clearly supported, pause billing and request coding review rather than choosing a code by reimbursement value. A coding reference should identify the file version and the date it was checked. This creates a repeatable audit trail and helps prevent staff from carrying forward a code after the underlying product or policy has changed.
