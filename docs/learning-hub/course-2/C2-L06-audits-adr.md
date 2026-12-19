@@ -35,3 +35,7 @@ CMS DMEPOS General Documentation Requirements: https://www.cms.gov/training-educ
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## Building an audit-ready file
+Organize the file so a reviewer can follow the transaction without relying on undocumented explanations. Include eligibility and payer verification; item identification and code rationale; applicable policy and effective version; clinical documentation; valid order; face-to-face/WOPD evidence where required; prior authorization outcome where applicable; delivery and POD; refill or continued-need/use evidence where required; claim and remittance; and all ADR/appeal correspondence. Use a file index and confirm that records are legible, complete and attributable. Keep the original records unchanged. If a correction or addendum is received, preserve both the original and the corrected record with clear authorship and dates. After an audit, assign corrective actions to owners, set due dates and test whether the changes prevent recurrence. Training alone is not an adequate corrective action when a system or process defect remains.
