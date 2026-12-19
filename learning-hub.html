@@ -91,6 +91,7 @@ async function loadLesson(id,lesson,button){
  const html=DOMPurify.sanitize(marked.parse(data.content_markdown||""));
  view.innerHTML='<div class="eyebrow">'+esc(lesson.lesson_code)+'</div><h1>'+esc(data.title)+'</h1><div id="lessonContent">'+html+'</div>'+
  '<div class="notice"><strong>Lesson progress</strong><p class="muted">Saved progress is estimated from how far you have read. Lessons without a required assessment can be completed by finishing the reading; required assessments must be passed.</p><button class="action-btn" id="saveProgress">Save reading progress</button><span id="progressMessage" class="muted"></span></div><div id="assessmentArea"></div>';
+ view.scrollIntoView({behavior:"smooth",block:"start"});
  const progressContent=document.getElementById("lessonContent");
  const progressMessage=document.getElementById("progressMessage");
  const saveButton=document.getElementById("saveProgress");
