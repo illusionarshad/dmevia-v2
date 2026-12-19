@@ -1541,7 +1541,20 @@ document.querySelectorAll(".checkout-button").forEach(function (button) {
 
             if (error) {
                 console.error("Secure checkout function error:", error);
-                throw new Error("We could not prepare your secure checkout. Please retry in a moment.");
+                let serverMessage = "";
+                try {
+                    if (error.context && typeof error.context.json === "function") {
+                        const responseBody = await error.context.json();
+                        if (responseBody && responseBody.code === "ACTIVE_SUBSCRIPTION_EXISTS") {
+                            serverMessage = "Your account already has a Live subscription. Please manage your existing subscription instead of starting another.";
+                        } else if (responseBody && responseBody.message) {
+                            serverMessage = responseBody.message;
+                        }
+                    }
+                } catch (readError) {
+                    console.warn("Could not read checkout error response:", readError);
+                }
+                throw new Error(serverMessage || "We could not prepare your secure checkout. Please retry in a moment.");
             }
 
             if (!data || !data.transactionId || data.environment !== "live") {
