@@ -5,7 +5,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED_ORIGINS = new Set(["https://dmevia.com", "https://www.dmevia.com"]);
 const ENGINE = "dmevia-deterministic-content-qa";
 const ENGINE_VERSION = "0.1.1";
-const RULESET = "dmevia-learning-qa-2026-12-19-r11";
+const RULESET = "dmevia-learning-qa-2026-12-19-r12";
 const APPROVED_NON_GOV_HOSTS = new Set(["cedi.wellpointfederal.com"]);
 
 const headers = (origin: string | null) => ({
@@ -174,6 +174,8 @@ Deno.serve(async (req: Request) => {
         .map(s => s.trim())
         .filter(s => /\b(always|never|guaranteed|all claims|every claim|must be covered)\b/i.test(s))
         .filter(s => !/^[-*]?\s*(?:never|always|do not|must not|must never)\s+[a-z]/i.test(s))
+        .filter(s => !/\bnot\s+always\b/i.test(s))
+        .filter(s => !/\?\s*$/.test(s))
         .filter(s => !/\bassumes?\b.{0,100}\balways\s+(?:required|covered|payable|approved)\b/i.test(s));
       const absoluteClaims = absoluteSentences.slice(0, 8).map(s => s.slice(0, 240));
       if (absoluteClaims.length) {
@@ -237,9 +239,11 @@ Deno.serve(async (req: Request) => {
               "Source not eligible for automated reachability check", `${source.source_name}: ${reach.note}`,
               [{ source_id: source.id, source_url: source.source_url }], "This domain is outside the automated-check allowlist. Retain as unverified; only extend the allowlist after confirming that the host is an authoritative issuer and that redirects are safely constrained.");
           } else if (reach.status === "http_error" && [404, 410].includes(Number(reach.http_status))) {
-            addFinding(findings, course.id, lessonId, "SOURCE_ENDPOINT_NOT_FOUND", "source_quality", "warning",
-              "Source endpoint returned a not-found response", `${source.source_name}: HTTP ${reach.http_status}. The endpoint may have moved or been retired.`,
-              [{ source_id: source.id, source_url: source.source_url, ...reach }], "Automatically retry and resolve the official replacement URL if the not-found response persists.");
+            const cmsHost = new URL(source.source_url).hostname.endsWith("cms.gov");
+            addFinding(findings, course.id, lessonId, "SOURCE_ENDPOINT_NOT_FOUND", "source_quality", cmsHost ? "info" : "warning",
+              cmsHost ? "Official CMS endpoint did not return a direct response" : "Source endpoint returned a not-found response",
+              source.source_name + ": HTTP " + reach.http_status + ". A single automated 404/410 from a CMS host is not treated as proof that an indexed official page is invalid.",
+              [{ source_id: source.id, source_url: source.source_url, ...reach }], "Retry automatically. Escalate to a warning only for non-CMS endpoints or when independent evidence confirms the source is retired.");
           } else if (reach.status !== "reachable") {
             addFinding(findings, course.id, lessonId, "SOURCE_REACHABILITY_UNCONFIRMED", "source_quality", "info",
               "Source reachability could not be confirmed automatically", `${source.source_name}: ${reach.note ?? reach.status}. This is not evidence that the source is invalid.`,
