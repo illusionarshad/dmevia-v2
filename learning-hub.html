@@ -69,7 +69,7 @@ async function ensureEnrollment(course){
 async function loadCourse(id,course,button){
  activeCourse=id;activeAttempt=null;currentQuestions=[];
  document.querySelectorAll(".course").forEach(el=>el.classList.toggle("selected",el===button));
- document.getElementById("courseIntro").innerHTML="<h2>"+esc(course.title)+"</h2><p class='muted'>"+esc(course.description||"Work through the lessons in sequence.")+"</p><p class='muted' id='enrollmentState'>Enrolling…</p>";
+ document.getElementById("courseIntro").innerHTML="<h2>"+esc(course.title)+"</h2><p class='muted'>"+esc(course.description||"Work through the lessons in sequence.")+"</p><p class='muted' id='enrollmentState'>Enrolling…</p><div id='certificateArea'></div>";
  document.getElementById("lessonView").innerHTML="";
  const list=document.getElementById("lessons");list.innerHTML="<p class='muted'>Loading lessons…</p>";
  try{
