@@ -510,6 +510,14 @@ footer a {
             </a>
         </section>
 
+        <section class="card full-width" id="learningProgressCard">
+            <div class="icon">🎓</div>
+            <h2>Learning Hub Progress</h2>
+            <p>Your saved lesson progress and completed learning activities.</p>
+            <div id="learningProgressContent" class="notice">Loading your learning progress…</div>
+            <a href="learning-hub.html" class="action-btn">Open Learning Hub →</a>
+        </section>
+
         <section class="card">
             <div class="icon">💳</div>
             <h2>Billing & Payments</h2>
@@ -752,6 +760,148 @@ async function loadDashboard() {
         } else {
             verificationElement.textContent = "Not verified";
             verificationElement.style.color = "#ffd27a";
+        }
+
+        // Load published course/lesson totals and this learner's progress.
+        // RLS continues to enforce the authenticated learner's access.
+        const progressBox = document.getElementById("learningProgressContent");
+        const [coursesResult, lessonsResult, progressResult, certificatesResult] = await Promise.all([
+            supabaseClient.from("learning_courses")
+                .select("id,course_code,title")
+                .eq("status", "published")
+                .order("course_code", { ascending: true }),
+            supabaseClient.from("learning_lessons")
+                .select("id,course_id,lesson_code,title")
+                .eq("status", "published")
+                .order("sequence_no", { ascending: true }),
+            supabaseClient.from("learning_progress")
+                .select("lesson_id,progress_status,percent_complete,completed_at")
+                .eq("user_id", user.id),
+            supabaseClient.from("learning_certificates")
+                .select("course_id,certificate_number,verification_token,is_test,status,issued_at")
+                .eq("user_id", user.id)
+        ]);
+
+        if (coursesResult.error || lessonsResult.error || progressResult.error) {
+            console.error("Learning progress loading issue:",
+                coursesResult.error || lessonsResult.error || progressResult.error);
+            progressBox.textContent = "Learning progress is temporarily unavailable.";
+        } else {
+            const courses = coursesResult.data || [];
+            const lessons = lessonsResult.data || [];
+            const progressByLesson = new Map(
+                (progressResult.data || []).map(row => [row.lesson_id, row])
+            );
+            const certificatesByCourse = new Map(
+                (certificatesResult.data || []).filter(row => row.status === "issued")
+                    .map(row => [row.course_id, row])
+            );
+            if (certificatesResult.error) {
+                console.warn("Certificate records could not be loaded:", certificatesResult.error);
+            }
+
+            progressBox.textContent = "";
+            if (courses.length === 0 || lessons.length === 0) {
+                progressBox.textContent = "No published courses are available yet. Check back when the Learning Hub launches its first course.";
+            } else {
+                const lessonsByCourse = new Map();
+                lessons.forEach(lesson => {
+                    if (!lessonsByCourse.has(lesson.course_id)) {
+                        lessonsByCourse.set(lesson.course_id, []);
+                    }
+                    lessonsByCourse.get(lesson.course_id).push(lesson);
+                });
+
+                let visibleCourseCount = 0;
+                courses.forEach(course => {
+                    const courseLessons = lessonsByCourse.get(course.id) || [];
+                    if (courseLessons.length === 0) return;
+                    visibleCourseCount++;
+
+                    const completedCount = courseLessons.filter(lesson => {
+                        const progress = progressByLesson.get(lesson.id);
+                        return progress &&
+                            progress.progress_status === "completed" &&
+                            Number(progress.percent_complete) === 100 &&
+                            !!progress.completed_at;
+                    }).length;
+                    const percent = Math.round((completedCount / courseLessons.length) * 100);
+
+                    const section = document.createElement("div");
+                    section.style.marginBottom = "20px";
+
+                    const heading = document.createElement("strong");
+                    heading.textContent = course.course_code + " · " + course.title;
+                    section.appendChild(heading);
+
+                    const summary = document.createElement("p");
+                    summary.style.marginTop = "6px";
+                    summary.textContent = completedCount + " of " + courseLessons.length +
+                        " lessons completed · " + percent + "% course progress";
+                    section.appendChild(summary);
+
+                    const track = document.createElement("div");
+                    track.style.height = "8px";
+                    track.style.marginTop = "10px";
+                    track.style.borderRadius = "8px";
+                    track.style.background = "rgba(255,255,255,.10)";
+                    track.style.overflow = "hidden";
+
+                    const fill = document.createElement("div");
+                    fill.style.height = "100%";
+                    fill.style.width = percent + "%";
+                    fill.style.borderRadius = "8px";
+                    fill.style.background = "var(--green)";
+                    track.appendChild(fill);
+                    section.appendChild(track);
+
+                    if (completedCount === courseLessons.length) {
+                        const certificate = certificatesByCourse.get(course.id);
+                        const certificateRow = document.createElement("p");
+                        certificateRow.style.marginTop = "10px";
+                        if (certificate) {
+                            const certificateLink = document.createElement("a");
+                            certificateLink.href = "certificate-verify.html?token=" +
+                                encodeURIComponent(certificate.verification_token);
+                            certificateLink.textContent = "Certificate issued · " +
+                                certificate.certificate_number +
+                                (certificate.is_test ? " · TEST ONLY" : " · Verify");
+                            certificateLink.target = "_blank";
+                            certificateLink.rel = "noopener noreferrer";
+                            certificateRow.appendChild(certificateLink);
+                        } else {
+                            certificateRow.textContent = "Course completed · certificate issuance pending.";
+                        }
+                        section.appendChild(certificateRow);
+                    }
+
+                    courseLessons.forEach(lesson => {
+                        const progress = progressByLesson.get(lesson.id);
+                        const row = document.createElement("div");
+                        row.className = "account-row";
+
+                        const label = document.createElement("span");
+                        label.textContent = lesson.lesson_code + " · " + lesson.title;
+
+                        const value = document.createElement("span");
+                        if (progress && progress.progress_status === "completed" &&
+                            Number(progress.percent_complete) === 100 && progress.completed_at) {
+                            value.textContent = "Completed · 100%";
+                        } else {
+                            value.textContent = Math.round(Number(progress?.percent_complete || 0)) + "% saved";
+                        }
+
+                        row.append(label, value);
+                        section.appendChild(row);
+                    });
+
+                    progressBox.appendChild(section);
+                });
+
+                if (visibleCourseCount === 0) {
+                    progressBox.textContent = "Published courses do not have any published lessons available yet.";
+                }
+            }
         }
 
         // Retrieve every subscription belonging to this user.
