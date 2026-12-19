@@ -136,3 +136,28 @@ Release gate:
 - Deleting or rewriting customer or learner records.
 - Production entitlement cutover.
 - Choosing a new past-due grace period without commercial approval.
+
+
+## 8. Paddle API constraint verified against current official documentation
+
+The current Paddle developer documentation states that the Paddle API does **not** support client-supplied idempotency keys for arbitrary operations. Paddle advises checking whether the entity already exists before retrying a create operation after a timeout/network error.
+
+Official references:
+- https://developer.paddle.com/sdks/libraries/ — idempotent and retried requests.
+- https://developer.paddle.com/api-reference/transactions/create-transaction/ — create transaction.
+- https://developer.paddle.com/api-reference/transactions/get-transaction/ — retrieve transaction by ID.
+
+This changes the duplicate-checkout design: do not invent or send an unsupported idempotency header. Use a DMEvia-owned checkout-intent/reservation record with a stable internal intent UUID, a per-user/environment database lock, explicit pending/creating/created/failed/expired states, and the returned Paddle transaction ID. If the Paddle create call times out after submission, mark the intent as uncertain and reconcile before allowing a retry; do not immediately issue another create call. Where the transaction ID is known, retrieve that transaction from Paddle before deciding whether to resume, expire, or recover the intent.
+
+Paddle automatically creates a related subscription when an automatically-collected transaction is completed. A created draft/ready transaction is therefore not proof that a paid subscription exists. The signed subscription webhook remains the source of truth for the subscription ledger and access grants.
+
+The intent workflow must be designed to recover safely from:
+- request timeout before the request reaches Paddle;
+- Paddle creates a transaction but the response is lost;
+- response arrives but DMEvia fails to persist the transaction ID;
+- customer abandons checkout;
+- transaction completes and subscription webhook arrives before the browser returns;
+- duplicate browser submissions or multiple tabs;
+- webhook delivery delay or duplicate delivery.
+
+No Paddle API behavior or production integration was changed during this research.
