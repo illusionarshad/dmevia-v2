@@ -35,3 +35,7 @@ CMS DME coverage: https://www.medicare.gov/coverage/durable-medical-equipment-dm
 
 ---
 **Editorial status:** Reconstructed curriculum draft. This manuscript is not a compliance certification and must pass current-source verification and automated content QA before publication.
+
+
+## DME statutory definition detail
+For equipment classified as DME after January 1, 2012, the statutory definition includes an expected life of at least three years. It also requires that the equipment can withstand repeated use, is primarily and customarily used for a medical purpose, is generally not useful to a person without illness or injury, and is appropriate for use in the home. These criteria describe the DME benefit category; they do not replace item-specific reasonable-and-necessary coverage criteria.
