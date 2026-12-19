@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     if (!course) return reply({ error: "course_not_found" }, 404, origin);
 
     const { data: lessons, error: lessonError } = await admin.from("learning_lessons")
-      .select("id,lesson_code,slug,title,summary,sequence_no,estimated_minutes,content_markdown,status,version,regulatory_verified_at,regulatory_review_status,human_approved_at,human_approved_by,automated_check_status,automated_check_run_id,automated_checked_at,automated_check_summary,next_review_due,published_at,updated_at")
+      .select("id,lesson_code,slug,title,summary,sequence_no,estimated_minutes,content_markdown,status,version,automated_check_status,automated_check_run_id,automated_checked_at,automated_check_summary,next_review_due,published_at,updated_at")
       .eq("course_id", body.course_id).order("sequence_no");
     if (lessonError) {
       console.error("Admin lesson preview failed:", lessonError.message);
