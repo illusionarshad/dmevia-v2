@@ -126,8 +126,8 @@ The catalogue should be independent of Paddle price IDs. Product plans and Paddl
 ### Entitlements
 Create a server-authoritative entitlement layer that answers, for a user:
 - Which DMEvia products are available?
-- Which plan/tier applies to each product?
-- Why is access granted (paid subscription, bundle, admin/testing grant)?
+- Which capabilities are included in Basic, Professional, and Enterprise?
+- Which non-paid administrator/testing grants are explicitly permitted and how are they audited?
 - When does the grant start/end?
 - What is the current state (active, grace/past-due policy, expired, revoked)?
 
@@ -222,5 +222,5 @@ These controls should be retained and re-audited as part of any future schema/fu
 
 1. **Live billing reconciliation:** production database contains only sandbox subscription rows in the current snapshot. Verify live Paddle subscription inventory and webhook routing.
 2. **Entitlement parity:** define and test consistent expiration, cancellation, past-due and grace-period rules across Rule Radar RLS, Learning Hub RPC/Edge Function and dashboard.
-3. **Learning Hub commercial model:** confirm whether Learning Hub is intentionally included in every eligible Rule Radar subscription, or should be a separate product/plan. Preserve current access until explicitly decided.
+3. **Tier capability mapping:** confirm exact feature differences across Basic, Professional, and Enterprise. The single-subscription model and inclusion of Learning Hub within the three tiers are confirmed.
 4. **Complete grant review:** inspect table grants, function EXECUTE grants, and all relevant private-schema boundaries before drafting migrations.
