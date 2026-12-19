@@ -84,7 +84,8 @@ begin
         'warnings',(select count(*) from jsonb_array_elements(coalesce(p_findings,'[]'::jsonb)) f where f->>'lesson_id'=l.id::text and f->>'severity'='warning'),
         'info',(select count(*) from jsonb_array_elements(coalesce(p_findings,'[]'::jsonb)) f where f->>'lesson_id'=l.id::text and f->>'severity'='info'),
         'validation_scope','deterministic_structure_metadata_source_reachability_and_assessment_integrity'
-      )
+      ),
+      updated_at=now()
   where l.course_id=(p_run->>'course_id')::uuid;
   return v_run_id;
 end;
