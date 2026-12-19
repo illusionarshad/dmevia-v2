@@ -229,3 +229,17 @@ This proposal deliberately does not add a new public endpoint, change current ch
 ## 10. Correlation implementation note
 
 The deployed webhook currently passes subscription ID, customer ID, product ID, price ID, plan, status, billing period, and scheduled change into the database event RPC. It does not currently pass the subscription-created `transaction_id` or validate a DMEvia checkout-intent identifier from Paddle custom data. Implementing the intent design will therefore require a carefully versioned webhook/RPC extension and tests for legacy events that have no intent identifier. Existing webhook processing must continue to accept legitimate lifecycle updates for subscriptions created before checkout intents are introduced.
+
+
+## 11. Current subscription-ledger snapshot
+
+A read-only aggregate of the production `public.subscriptions` table found:
+
+- 3 subscription rows total.
+- All 3 are Sandbox / Basic / active.
+- All 3 have a future current-period end.
+- All 3 belong to one distinct DMEvia user.
+- There are 3 distinct Paddle subscription IDs.
+- There are zero Live subscription rows.
+
+This means the one-subscription business invariant is already violated in the Sandbox data for one account, although these records do not grant production access. Do not cancel, delete, merge, or rewrite them automatically: they may be intentional checkout tests. Reconcile them against the Paddle Sandbox dashboard and determine whether they are retained test subscriptions before any cleanup. The Live billing reconciliation is also still required before production entitlement cutover.
