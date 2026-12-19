@@ -161,3 +161,10 @@ The live database RLS policies were inspected:
 - The Learning Hub entitlement function accepts all three plan names and checks Live environment, active/trialing status, and a future `current_period_end`.
 
 This confirms the current model: Rule Radar has tier-differentiated content; Learning Hub currently grants the shared catalogue to all three eligible tiers. The period-end mismatch must be resolved in shadow mode before switching authorization behavior.
+
+
+### Additional database invariant finding
+
+The `subscriptions` table currently has a unique index on `paddle_subscription_id`, but no unique constraint limiting one non-terminal subscription per `user_id` and Paddle environment. The existing `claim_paddle_checkout_attempt` RPC takes a per-user advisory transaction lock, but that lock only protects the rate-limit counter transaction; it does not remain held while the Edge Function calls Paddle. It therefore does not by itself guarantee one subscription per customer under concurrent requests.
+
+A future guard must use an atomic reservation/checkout-intent design or another transactionally safe approach. It must account for Paddle checkout completion and abandonment, webhook confirmation, environment separation, and legitimate tier changes. Do not add a simplistic unique index over subscription rows: historical terminal records and the Paddle event ledger must remain preserved.
