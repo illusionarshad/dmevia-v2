@@ -9,16 +9,19 @@ Supabase Auth remains the only customer identity provider. The existing `auth.us
 
 No account merge, duplicate profile, alternate auth provider, or UUID migration is planned.
 
-## Decision 2 — Separate product identity, commercial plans, Paddle prices, and access grants
+## Decision 2 — One global subscription tier drives all Suite capabilities
 
-The target domain model separates four concepts:
+The commercial model has exactly three global tiers: `Basic`, `Professional`, and `Enterprise`. A customer has one DMEvia subscription. Rule Radar, Learning Hub, and future Suite areas are capability groups included within that tier; they are not independently subscribed products.
 
-1. **Product** — stable DMEvia service key, initially `rule_radar` and `learning_hub`.
-2. **Product plan** — tier and capability definition belonging to one product.
-3. **Billing price mapping** — Paddle environment + price ID mapped to one approved product plan.
-4. **Entitlement** — server-authoritative access grant for one user and one product, with source, state, validity interval, and audit metadata.
+The target domain model separates:
 
-A Paddle price ID must not itself become the product identity. The product key must remain stable if a price changes.
+1. **Capability area** — stable DMEvia area key, initially `rule_radar` and `learning_hub`.
+2. **Subscription tier** — one global Basic / Professional / Enterprise tier, not a product-specific plan.
+3. **Tier capability mapping** — the capabilities included in each global tier.
+4. **Billing price mapping** — Paddle environment + price ID mapped to exactly one global tier.
+5. **Entitlement projection** — server-authoritative user access derived from the one verified subscription and tier capability mapping, with source, state, validity interval, and audit metadata.
+
+A Paddle price ID must not itself become the tier identity. The tier key must remain stable if a price changes. Product-scoped capability projections are allowed internally, but they must derive from the same subscription and must never create separate commercial subscriptions.
 
 ## Decision 3 — Maintain the existing Paddle subscription ledger
 
@@ -26,7 +29,7 @@ A Paddle price ID must not itself become the product identity. The product key m
 
 Do not replace the webhook event ledger or weaken signature validation. Do not backfill product entitlements from sandbox rows into production access.
 
-Any later multi-item support must be explicitly engineered across checkout, webhook validation, event RPC, product-price mapping and entitlement reconciliation. Current webhook intentionally accepts exactly one subscription item.
+The existing single-item checkout/webhook contract is the intended model. Do not add multi-item subscription support; one recognized Paddle price selects one global tier.
 
 ## Decision 4 — Centralize access policy, not product data
 
@@ -39,58 +42,71 @@ All customer access decisions must be enforced server-side and by RLS where dire
 
 ## Proposed logical schema (not yet applied)
 
-### `public.dmevia_products`
-- `product_key` — primary key, stable text key
+### `public.dmevia_capability_areas`
+- `area_key` — primary key, stable text key such as `rule_radar` or `learning_hub`
 - `display_name`
 - `description`
 - `is_available`
 - `created_at`, `updated_at`
 
-### `public.dmevia_product_plans`
-- `id` — UUID primary key
-- `product_key` — FK to product
-- `plan_key` — stable plan key scoped to product
+### `public.dmevia_subscription_tiers`
+- `tier_key` — primary key; exactly `Basic`, `Professional`, `Enterprise` (or normalized stable keys)
 - `display_name`
-- `entitlement_policy` — constrained JSONB or normalized capability rows (final choice after capability inventory)
 - `is_available`
-- Unique `(product_key, plan_key)`
+- `created_at`, `updated_at`
+
+### `public.dmevia_capabilities`
+- `capability_key` — primary key, stable capability identifier
+- `area_key` — FK to capability area
+- `display_name`
+- `description`
+- `is_available`
+
+### `public.dmevia_tier_capabilities`
+- `tier_key` — FK to global subscription tier
+- `capability_key` — FK to capability
+- `created_at`
+- Composite primary key `(tier_key, capability_key)`
+
+This is the authoritative tier-to-capability matrix. It must represent inheritance explicitly or use a validated resolver that expands lower-tier capabilities for higher tiers. Do not create separate Basic/Professional/Enterprise plans per product.
 
 ### `private.dmevia_billing_price_map`
 - `id`
 - `paddle_environment` — sandbox/live
 - `paddle_price_id`
-- `product_plan_id`
+- `tier_key` — FK to the one global subscription tier
 - `is_active`
 - effective dates and audit timestamps
 - Unique `(paddle_environment, paddle_price_id)`
 
-This mapping belongs in the private schema; no browser role should read or edit Paddle price mappings.
+This mapping belongs in the private schema; no browser role should read or edit Paddle price mappings. Each environment must map exactly one Paddle price per tier.
 
-### `public.dmevia_entitlements`
+### Optional `public.dmevia_entitlements` projection
 - `id`
 - `user_id` — FK to auth user
-- `product_key`
-- `product_plan_id`
-- `source_type` — subscription, bundle, administrator_grant, trial
-- `source_reference` — internal subscription/grant reference
+- `area_key` and/or `capability_key`
+- `tier_key`
+- `source_type` — subscription, administrator_grant, or explicitly approved trial
+- `source_reference` — existing subscription ID or audited grant reference
 - `status` — active, grace, expired, revoked
 - `valid_from`, `valid_until`
 - `created_at`, `updated_at`
-- Unique source reference/product combination as appropriate for the final model
 
-Customer read access should be limited to the user's own entitlements. Writes must be service-role-only or performed by narrowly scoped audited RPCs. No client-supplied entitlement creation.
+This is a derived authorization projection, not a billing ledger. All subscription-derived rows for a user must reference the same canonical subscription. No separate product subscription, bundle purchase, or product-specific recurring charge is permitted by the current commercial model.
+
+Customer read access should be limited to the user's own entitlement projection. Writes must be service-role-only or performed by narrowly scoped audited RPCs. No client-supplied entitlement creation.
 
 ### Optional later tables
 - `dmevia_entitlement_events` — append-only grant/revoke/reconciliation audit trail.
 - `dmevia_suite_preferences` — non-sensitive dashboard preferences only; not required for initial release.
 
-The final physical schema may differ after validating FK conventions, current indexes, grants and product capability rules. No SQL migration is authorized by this proposal.
+The final physical schema may differ after validating FK conventions, current indexes, grants and the capability matrix. No SQL migration is authorized by this proposal.
 
 ## Backwards-compatible rollout
 
-1. Add product catalogue and price mapping tables with restrictive grants.
-2. Populate stable product and plan catalogue records.
-3. Map each known Paddle price in both environments; verify all current price IDs and their intended product.
+1. Add capability-area, global-tier, tier-capability, and private price-mapping tables with restrictive grants.
+2. Populate exactly three global subscription tiers and the evidence-backed capability matrix.
+3. Map each known Paddle price in both environments to exactly one global tier.
 4. Add entitlement calculation in shadow mode. It must not grant or revoke access.
 5. Compare shadow decisions against current Rule Radar RLS and Learning Hub Edge Function/RPC decisions for representative users and all subscription states.
 6. Resolve differences, including expired periods and past-due/cancelled subscriptions.
@@ -108,7 +124,7 @@ One shared policy must define:
 - past-due grace period (explicitly configured, not inferred);
 - paused and cancelled subscription behavior;
 - administrator/testing grants and their audit labels;
-- bundle and product-specific grants;
+- capability grants derived from the single global tier;
 - revocation and expiry timing.
 
 **Known current mismatch:** Rule Radar content RLS checks live environment and active/trialing status but does not enforce `current_period_end`. Learning Hub checks the period end in both its SQL entitlement function and Edge Function. This must be resolved before access checks are consolidated.
@@ -117,8 +133,8 @@ One shared policy must define:
 
 | Scenario | Rule Radar | Learning Hub | Expected |
 |---|---|---|---|
-| Live active, period in future, mapped product | Product policy | Product policy | Product-specific access |
-| Live trialing, period in future | Product policy | Product policy | Product-specific access |
+| Live active, period in future, recognized tier | Tier capability mapping | Tier capability mapping | Access to capabilities included in that tier |
+| Live trialing, period in future, recognized tier | Tier capability mapping | Tier capability mapping | Access to capabilities included in that tier |
 | Live active, period expired | Deny | Deny | No access |
 | Live past_due | Explicit grace policy | Explicit grace policy | Same documented outcome |
 | Live paused | Deny unless explicit policy | Deny unless explicit policy | No accidental access |
@@ -139,7 +155,7 @@ DMEvia has confirmed that there are exactly three subscription plans: **Basic, P
 Implementation implications:
 - Rule Radar and Learning Hub are product areas/capability sets within the same tiered subscription model, not separately purchasable subscription products.
 - Do not create separate Learning Hub subscriptions, checkout flows, Paddle products, or recurring charges.
-- Define a single authoritative capability matrix mapping Basic, Professional, and Enterprise to the included Rule Radar, Learning Hub, and future Suite capabilities.
+- Define a single global capability matrix mapping Basic, Professional, and Enterprise to all included Rule Radar, Learning Hub, and future Suite capabilities; do not create product-specific subscription plans.
 - Preserve the existing Paddle subscription ledger and current plan identifiers; do not change prices or customer billing as part of the entitlement integration.
 - The entitlement model may retain product-scoped access projections internally, but each projection must derive from the one customer subscription and the approved tier capability matrix. It must never imply a second subscription.
 - Confirm exact capability differences between the three tiers from the current commercial offer before implementing tier-specific restrictions; do not invent feature limits.
@@ -160,7 +176,7 @@ This decision supersedes the earlier open packaging alternatives. The remaining 
 
 No production cutover until:
 - live Paddle subscriptions are reconciled with database rows;
-- the product packaging decision is approved;
+- the global tier-to-capability matrix is approved;
 - price mapping coverage is complete for both environments;
 - access-policy parity is demonstrated;
 - RLS and function grants are reviewed;
