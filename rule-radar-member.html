@@ -136,6 +136,9 @@ async function initialiseMemberArea(){
  if(subscriptionError)throw subscriptionError;
  if(!subscriptions||!subscriptions.length){loading.classList.add("hidden");showError("An active Rule Radar subscription was not found for this account. You can review the plans on the Rule Radar page or contact DMEvia if you believe this is an error.");document.getElementById("planLabel").textContent="No active subscription";return}
  const sub=subscriptions[0];document.getElementById("planLabel").textContent=`${sub.plan_name||"Rule Radar"} · ${sub.subscription_status}`;
+  if(sub.subscription_status==="past_due"){
+   const notice=document.createElement("div");notice.className="notice";notice.setAttribute("role","status");notice.textContent="Your latest subscription payment is being recovered. Your access remains available while Paddle retries payment. Please update your payment method using your Paddle customer portal to avoid interruption.";document.querySelector(".status-row").insertAdjacentElement("afterend",notice);
+  }
  const{data,error:contentError}=await supabaseClient.from("rule_radar_content").select("id,slug,title,category,summary,body,is_published,published_at,source_name,source_url,source_published_at,effective_date,impact_level,jurisdiction,affected_products,recommended_action,update_type,minimum_plan").eq("is_published",true).order("published_at",{ascending:false,nullsFirst:false});
  if(contentError)throw contentError;articles=data||[];
  [...new Set(articles.map(x=>x.category).filter(Boolean))].sort().forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;categoryFilter.append(o)});
