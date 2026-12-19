@@ -39,3 +39,7 @@ CMS Program Integrity Manual: https://www.cms.gov/Regulations-and-Guidance/Guida
 
 ## SWO quality-control checklist
 Before accepting an order, confirm that the beneficiary identifier matches the claim; the order date is present; the item description is sufficiently specific under CMS instructions; quantity is present when applicable; the treating practitioner's name or NPI is recorded; and the practitioner's signature is present and valid. Check that the order corresponds to the item actually furnished and that any change or replacement has been handled under the applicable rule. Retain the received order and available transmission evidence. A supplier may request correction or clarification, but must not create missing clinical content, alter the practitioner's signature or change the order date. For items on the Required List, separately check that the completed order was received before delivery. Record the outcome of each check so another reviewer can reproduce it.
+
+
+## Required order versus supporting evidence
+CMS states that all claims billed to Medicare require a written order or prescription from the treating practitioner as a condition for payment. The SWO is one component of the file; it does not replace medical-record support, correct coding or proof of delivery. Confirm the six standardized order elements and separately check whether the item is subject to WOPD. The order's existence does not establish that the clinical record supports the requested item or that other payment conditions have been met.
