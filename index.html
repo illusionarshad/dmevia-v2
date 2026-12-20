@@ -798,11 +798,11 @@ footer .brand{color:#fff}
 .glass-sidebar{position:fixed;z-index:60;left:18px;top:112px;width:104px;padding:12px 9px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.64),rgba(235,245,240,.34));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 18px 48px rgba(28,62,53,.16),inset 0 1px 0 rgba(255,255,255,.9)}
 .glass-sidebar a{min-height:64px;margin:3px 0;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:15px;text-decoration:none;color:#40534e;font-size:11px;font-weight:700;line-height:1.2;text-align:center;transition:transform .22s,background .22s,color .22s,box-shadow .22s}
 .glass-sidebar a:hover{transform:translateY(-2px);background:rgba(8,127,120,.1);color:#087f78}
-.glass-sidebar a[aria-current=location]{background:linear-gradient(125deg,#f47721,#e12632);color:#fff;box-shadow:0 8px 18px rgba(225,38,50,.25)}
+.glass-sidebar a[aria-current="location"],.glass-sidebar a[aria-current="page"]{background:linear-gradient(125deg,#f47721,#e12632);color:#fff;box-shadow:0 8px 18px rgba(225,38,50,.25)}
 .glass-sidebar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .glass-sidebar .side-divider{height:1px;margin:8px 10px;background:rgba(24,54,46,.15)}
-@media(min-width:1200px){.wrap{width:min(1120px,calc(100% - 176px));margin-left:clamp(136px,calc((100vw - 1160px)/2 + 112px),190px);margin-right:24px}}
-@media(max-width:1199px){.glass-sidebar{display:none}}
+@media(min-width:1400px){.wrap{width:min(1120px,calc(100% - 176px));margin-left:clamp(136px,calc((100vw - 1160px)/2 + 112px),190px);margin-right:24px}}
+@media(max-width:1399px){.glass-sidebar{display:none}}
 @media(max-width:760px){.hero{padding-top:48px}.hero-grid{gap:30px}.texas-section,.contact{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){.hero-copy>*{animation:none}.reveal{transform:none;transition:none}}
 
