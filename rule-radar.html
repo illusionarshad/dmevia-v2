@@ -922,6 +922,13 @@ nav{background:rgba(255,255,255,.72);border-bottom:1px solid rgba(255,255,255,.8
   gtag('config', 'G-32ZSYF31NR');
 </script>
 
+<style>
+.dmevia-depth{opacity:0;transform:perspective(1200px) translateY(30px) rotateX(2.5deg);transform-origin:50% 0;transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.dmevia-depth.dmevia-depth-visible{opacity:1;transform:perspective(1200px) translateY(0) rotateX(0)}
+@media(prefers-reduced-motion:reduce){.dmevia-depth{opacity:1;transform:none;transition:none}}
+</style>
+
+
 </head>
 
 <body>
@@ -1613,11 +1620,5 @@ document.querySelectorAll(".checkout-button").forEach(function (button) {
  targets.forEach(function(el){io.observe(el)});
 })();
 </script>
-<style>
-.dmevia-depth{opacity:0;transform:perspective(1200px) translateY(30px) rotateX(2.5deg);transform-origin:50% 0;transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.dmevia-depth.dmevia-depth-visible{opacity:1;transform:perspective(1200px) translateY(0) rotateX(0)}
-@media(prefers-reduced-motion:reduce){.dmevia-depth{opacity:1;transform:none;transition:none}}
-</style>
-
 </body>
 </html>
