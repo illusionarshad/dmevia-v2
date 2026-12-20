@@ -867,6 +867,25 @@ footer {
         transform:none;
     }
 }
+
+/* DMEvia shared glass shell and warm teal/orange/red palette */
+:root{--navy:#f5f7f5;--navy2:#ffffff;--teal:#087f78;--cyan:#f47721;--purple:#e12632;--white:#172523;--muted:#5f706c;--border:rgba(21,62,56,.14)}
+body{background:#f5f7f5;color:#172523}
+.background{background:radial-gradient(ellipse at 12% 8%,rgba(244,119,33,.15),transparent 36%),radial-gradient(ellipse at 88% 32%,rgba(8,127,120,.14),transparent 38%),radial-gradient(ellipse at 70% 85%,rgba(225,38,50,.10),transparent 34%),#f5f7f5}
+nav{background:rgba(255,255,255,.72);border-bottom:1px solid rgba(255,255,255,.85);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 10px 35px rgba(26,55,48,.08)}
+.logo span{color:#087f78}.nav-links{color:#40534e}.nav-links a:hover{color:#e12632}
+.glass-sidebar{position:fixed;z-index:60;left:18px;top:112px;width:104px;padding:12px 9px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.64),rgba(235,245,240,.34));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 18px 48px rgba(28,62,53,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.glass-sidebar a{min-height:64px;margin:3px 0;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:15px;text-decoration:none;color:#40534e;font-size:11px;font-weight:700;line-height:1.2;text-align:center;transition:transform .22s,background .22s,color .22s,box-shadow .22s}
+.glass-sidebar a:hover{transform:translateY(-2px);background:rgba(8,127,120,.1);color:#087f78}.glass-sidebar a[aria-current=location]{background:linear-gradient(125deg,#f47721,#e12632);color:#fff;box-shadow:0 8px 18px rgba(225,38,50,.25)}
+.side-icon{font-size:24px;line-height:1}.container{width:min(1180px,calc(100% - 176px));margin-left:clamp(136px,calc((100vw - 1180px)/2 + 112px),190px);margin-right:24px}
+.hero{background:linear-gradient(125deg,rgba(8,127,120,.08),rgba(244,119,33,.08),rgba(225,38,50,.07));border-radius:0 0 34px 34px}
+.gradient{background:linear-gradient(100deg,#f47721,#e12632 52%,#087f78);-webkit-background-clip:text;background-clip:text;color:transparent}
+.button-primary{background:linear-gradient(120deg,#f47721,#e12632);color:#fff;box-shadow:0 10px 24px rgba(225,38,50,.2)}
+.button-secondary{background:rgba(255,255,255,.75);border:1px solid rgba(8,127,120,.25);color:#087f78}
+.section,.trust-strip{color:#172523}.section{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:28px;box-shadow:0 20px 60px rgba(24,50,43,.06)}
+@media(max-width:1199px){.glass-sidebar{display:none}.container{width:min(1180px,88%);margin:0 auto}}
+@media(max-width:760px){.section{border-radius:18px}}
+
 </style>
 <link rel="canonical" href="https://dmevia.com/rule-radar.html">    
 <script type="application/ld+json">
@@ -926,7 +945,13 @@ footer {
     </div>
 
 </nav>
-
+<aside class="glass-sidebar" aria-label="Quick navigation">
+<a href="index.html"><span class="side-icon">⌂</span><span>Home</span></a>
+<a href="rule-radar.html" aria-current="location"><span class="side-icon">◎</span><span>Rule Radar</span></a>
+<a href="learning-hub.html"><span class="side-icon">▤</span><span>Learning Hub</span></a>
+<a href="dme-suppliers.html"><span class="side-icon">✚</span><span>Suppliers</span></a>
+<a href="contact.html"><span class="side-icon">◌</span><span>Support</span></a>
+</aside>
 <header class="hero">
     <div class="container">
 
