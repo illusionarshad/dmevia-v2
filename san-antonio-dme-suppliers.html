@@ -368,6 +368,15 @@ section.content-section{padding:60px 0}
   gtag('config', 'G-32ZSYF31NR');
 </script>
 
+<style>
+/* Shared DMEvia glass navigation rail — visual-only, non-invasive */
+.glass-sidebar{position:fixed;z-index:60;left:10px;top:112px;width:70px;padding:8px 6px;border:1px solid rgba(255,255,255,.82);border-radius:21px;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(235,245,240,.42));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 16px 42px rgba(28,62,53,.15),inset 0 1px 0 rgba(255,255,255,.9)}
+.glass-sidebar a{min-height:58px;margin:3px 0;padding:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;text-decoration:none;color:#40534e;font-size:10px;font-weight:700;line-height:1.15;text-align:center;transition:transform .22s,background .22s,color .22s,box-shadow .22s}
+.glass-sidebar a:hover{transform:translateY(-2px);background:rgba(8,127,120,.1);color:#087f78}.glass-sidebar a[aria-current=location]{background:linear-gradient(125deg,#f47721,#e12632);color:#fff;box-shadow:0 8px 18px rgba(225,38,50,.22)}
+.glass-sidebar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1399px){.glass-sidebar{display:none}}
+@media(prefers-reduced-motion:reduce){.glass-sidebar a{transition:none}}
+</style>
 </head>
 
 <body>
@@ -429,6 +438,14 @@ hospital beds and other essential medical equipment.
 
 </div>
 </header>
+<aside class="glass-sidebar" aria-label="DMEvia quick navigation">
+<a href="index.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/></svg><span>Home</span></a>
+<a href="rule-radar.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6-6"/></svg><span>Rule Radar</span></a>
+<a href="learning-hub.html"><svg viewBox="0 0 24 24"><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H12v19H6.5A3.5 3.5 0 0 0 3 24zM21 5.5A3.5 3.5 0 0 0 17.5 2H12v19h5.5A3.5 3.5 0 0 1 21 24z"/></svg><span>Learning</span></a>
+<a href="dme-suppliers.html"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14M8 21v-7h8v7M7 9h.01M12 9h.01M17 9h.01"/></svg><span>Suppliers</span></a>
+<a href="contact.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 7l8 6 8-6"/></svg><span>Contact</span></a>
+</aside>
+
 
 <section class="stats">
 <div class="container stat-grid">
