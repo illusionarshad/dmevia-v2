@@ -1604,5 +1604,20 @@ document.querySelectorAll(".checkout-button").forEach(function (button) {
     });
 });
 </script>
+<script id="DMEvia-scroll-depth">
+(function(){
+ var targets=[].slice.call(document.querySelectorAll('main .section, .trust-strip, .hero'));
+ if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ targets.forEach(function(el){el.classList.add('dmevia-depth')});
+ var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('dmevia-depth-visible');io.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -45px 0px'});
+ targets.forEach(function(el){io.observe(el)});
+})();
+</script>
+<style>
+.dmevia-depth{opacity:0;transform:perspective(1200px) translateY(30px) rotateX(2.5deg);transform-origin:50% 0;transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.dmevia-depth.dmevia-depth-visible{opacity:1;transform:perspective(1200px) translateY(0) rotateX(0)}
+@media(prefers-reduced-motion:reduce){.dmevia-depth{opacity:1;transform:none;transition:none}}
+</style>
+
 </body>
 </html>
