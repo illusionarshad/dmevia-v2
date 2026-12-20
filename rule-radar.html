@@ -1379,18 +1379,20 @@ nav{background:rgba(255,255,255,.72);border-bottom:1px solid rgba(255,255,255,.8
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-        }
-    });
-}, {threshold:0.12});
-
-document.querySelectorAll(".reveal").forEach(element => {
-    observer.observe(element);
-});
+const revealElements = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {threshold:0.12});
+    revealElements.forEach(element => observer.observe(element));
+} else {
+    revealElements.forEach(element => element.classList.add("visible"));
+}
 </script>
 
 <!-- Paddle.js and Supabase client libraries -->
