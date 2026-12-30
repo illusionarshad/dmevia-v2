@@ -1,0 +1,111 @@
+/* DMEvia shared high-contrast footer — authoritative sitewide treatment */
+#dmevia-site-footer.dme-site-footer{display:block!important;position:relative!important;isolation:isolate!important;box-sizing:border-box!important;width:100%!important;margin:64px 0 0!important;padding:58px 0 24px!important;background:linear-gradient(128deg,#211713 0%,#30201b 58%,#481d20 100%)!important;color:#FFF9F1!important;border:0!important;border-top:1px solid rgba(243,178,127,.38)!important;text-align:left!important;opacity:1!important;visibility:visible!important}
+#dmevia-site-footer *{box-sizing:border-box!important;text-shadow:none!important}
+#dmevia-site-footer .dme-site-footer-inner{width:min(1220px,calc(100% - 48px))!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(220px,1.65fr) repeat(3,minmax(120px,1fr))!important;gap:34px!important}
+#dmevia-site-footer .dme-site-footer-logo{display:inline-flex!important;align-items:center!important;gap:10px!important;color:#FFF9F1!important;text-decoration:none!important;font:800 27px/1.1 Manrope,Arial,sans-serif!important;letter-spacing:-1px!important}
+#dmevia-site-footer .dme-site-footer-logo svg{display:block!important;width:43px!important;height:48px!important;flex:0 0 43px!important}
+#dmevia-site-footer .dme-site-footer-logo span{display:inline-flex!important;gap:0!important;color:#FFF9F1!important}
+#dmevia-site-footer .dme-site-footer-logo strong{color:#FFF9F1!important;font-weight:850!important}
+#dmevia-site-footer .dme-site-footer-logo b{color:#F3B27F!important;font-weight:850!important}
+#dmevia-site-footer .dme-site-footer-brand p{max-width:330px!important;margin:14px 0 0!important;color:#E9DED4!important;font:400 14px/1.75 Manrope,Arial,sans-serif!important}
+#dmevia-site-footer .dme-site-footer-column{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:11px!important;min-width:0!important}
+#dmevia-site-footer .dme-site-footer-column h2{display:block!important;margin:4px 0 8px!important;padding:0!important;color:#FFF9F1!important;font:800 15px/1.35 Manrope,Arial,sans-serif!important;letter-spacing:.035em!important;text-transform:none!important;opacity:1!important}
+#dmevia-site-footer .dme-site-footer-column a{display:inline-block!important;margin:0!important;padding:0!important;color:#E9DED4!important;font:500 14px/1.55 Manrope,Arial,sans-serif!important;text-decoration:none!important;opacity:1!important;visibility:visible!important;transition:color .2s ease,transform .2s ease!important}
+#dmevia-site-footer .dme-site-footer-column a:hover,#dmevia-site-footer .dme-site-footer-column a:focus-visible{color:#F3B27F!important;transform:translateX(3px)!important;text-decoration:underline!important}
+#dmevia-site-footer .dme-site-footer-bottom{grid-column:1/-1!important;display:flex!important;justify-content:space-between!important;align-items:flex-end!important;gap:28px!important;margin:16px 0 0!important;padding:20px 0 0!important;border-top:1px solid rgba(255,249,241,.2)!important}
+#dmevia-site-footer .dme-site-footer-bottom p{max-width:780px!important;margin:0!important;color:#D8C9BF!important;font:400 12px/1.7 Manrope,Arial,sans-serif!important}
+#dmevia-site-footer .dme-site-footer-bottom span{flex:0 0 auto!important;color:#FFF9F1!important;font:500 12px/1.6 Manrope,Arial,sans-serif!important}
+@media(max-width:760px){#dmevia-site-footer.dme-site-footer{margin-top:42px!important;padding:42px 0 22px!important}#dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 40px)!important;grid-template-columns:1fr 1fr!important;gap:28px 20px!important}#dmevia-site-footer .dme-site-footer-brand{grid-column:1/-1!important}#dmevia-site-footer .dme-site-footer-brand p{max-width:440px!important;font-size:13px!important}#dmevia-site-footer .dme-site-footer-column h2{font-size:14px!important}#dmevia-site-footer .dme-site-footer-column a{font-size:13px!important;line-height:1.6!important}#dmevia-site-footer .dme-site-footer-bottom{display:block!important;grid-column:1/-1!important;margin-top:4px!important}#dmevia-site-footer .dme-site-footer-bottom span{display:block!important;margin-top:12px!important}}
+@media(max-width:360px){#dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 32px)!important;gap:24px 14px!important}#dmevia-site-footer .dme-site-footer-logo{font-size:24px!important}#dmevia-site-footer .dme-site-footer-logo svg{width:38px!important;height:43px!important;flex-basis:38px!important}}
+
+
+/* Footer consistency correction: remove inherited nav/card panels and match headings to the DMEvia via orange. */
+#dmevia-site-footer .dme-site-footer-column,
+#dmevia-site-footer nav.dme-site-footer-column{background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;max-width:none!important;transform:none!important}
+#dmevia-site-footer .dme-site-footer-column h2{color:#F3B27F!important;font-weight:850!important;letter-spacing:.02em!important;text-shadow:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#dmevia-site-footer .dme-site-footer-brand p{color:#E9DED4!important;opacity:1!important}
+#dmevia-site-footer .dme-site-footer-column a{color:#F2E8DF!important;opacity:1!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#dmevia-site-footer .dme-site-footer-bottom p{color:#D8C9BF!important;opacity:1!important}
+#dmevia-site-footer .dme-site-footer-logo b{color:#F3B27F!important}
+
+
+/* Exact landing-page footer layout: four columns remain side-by-side on phones. */
+#dmevia-site-footer.dme-site-footer{background:linear-gradient(112deg,#211713 0%,#2b1916 58%,#3c1b1c 100%)!important;padding:38px 0 18px!important;margin:0!important;border-top:0!important}
+#dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 34px)!important;max-width:1220px!important;grid-template-columns:minmax(0,1.65fr) repeat(3,minmax(0,.82fr))!important;gap:clamp(8px,2.2vw,28px)!important}
+#dmevia-site-footer .dme-site-footer-column{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;max-width:none!important;transform:none!important}
+#dmevia-site-footer .dme-site-footer-column h2{color:#F3B27F!important;font-size:13px!important;font-weight:800!important;margin:2px 0 5px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;white-space:nowrap!important}
+#dmevia-site-footer .dme-site-footer-column a{font-size:12px!important;line-height:1.45!important;white-space:normal!important;color:#F2E8DF!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#dmevia-site-footer .dme-site-footer-brand p{font-size:11px!important;line-height:1.55!important;margin-top:10px!important;color:#E9DED4!important}
+#dmevia-site-footer .dme-site-footer-logo{font-size:22px!important;gap:7px!important}
+#dmevia-site-footer .dme-site-footer-logo svg{width:34px!important;height:38px!important;flex-basis:34px!important}
+#dmevia-site-footer .dme-site-footer-bottom{grid-column:1/-1!important;display:flex!important;justify-content:space-between!important;align-items:flex-end!important;gap:12px!important;margin:10px 0 0!important;padding:14px 0 0!important;border-top:1px solid rgba(255,249,241,.18)!important}
+#dmevia-site-footer .dme-site-footer-bottom p{font-size:9px!important;line-height:1.55!important;color:#D8C9BF!important}
+#dmevia-site-footer .dme-site-footer-bottom span{font-size:9px!important;color:#FFF9F1!important;white-space:nowrap!important}
+@media(max-width:760px){#dmevia-site-footer.dme-site-footer{padding:24px 0 14px!important}#dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 34px)!important;grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(0,.8fr))!important;gap:clamp(7px,2vw,14px)!important}#dmevia-site-footer .dme-site-footer-brand{grid-column:auto!important;min-width:0!important}#dmevia-site-footer .dme-site-footer-brand p{font-size:9px!important;line-height:1.55!important;margin-top:8px!important}#dmevia-site-footer .dme-site-footer-logo{font-size:18px!important}#dmevia-site-footer .dme-site-footer-logo svg{width:29px!important;height:33px!important;flex-basis:29px!important}#dmevia-site-footer .dme-site-footer-column{gap:7px!important}#dmevia-site-footer .dme-site-footer-column h2{font-size:10px!important;letter-spacing:0!important;margin:2px 0 4px!important}#dmevia-site-footer .dme-site-footer-column a{font-size:9px!important;line-height:1.45!important}#dmevia-site-footer .dme-site-footer-bottom{display:flex!important;grid-column:1/-1!important;margin-top:8px!important;padding-top:10px!important;gap:8px!important}#dmevia-site-footer .dme-site-footer-bottom p{font-size:8px!important;line-height:1.45!important}#dmevia-site-footer .dme-site-footer-bottom span{font-size:8px!important}}
+@media(max-width:360px){#dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 26px)!important;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.78fr))!important;gap:6px!important}#dmevia-site-footer .dme-site-footer-column h2{font-size:9px!important}#dmevia-site-footer .dme-site-footer-column a{font-size:8px!important}#dmevia-site-footer .dme-site-footer-brand p{font-size:8px!important}}
+
+
+@media(min-width:480px) and (max-width:760px){#dmevia-site-footer .dme-site-footer-logo{font-size:20px!important}#dmevia-site-footer .dme-site-footer-logo svg{width:34px!important;height:38px!important;flex-basis:34px!important}#dmevia-site-footer .dme-site-footer-brand p{font-size:10px!important}#dmevia-site-footer .dme-site-footer-column h2{font-size:12px!important}#dmevia-site-footer .dme-site-footer-column a{font-size:11px!important}#dmevia-site-footer .dme-site-footer-bottom p,#dmevia-site-footer .dme-site-footer-bottom span{font-size:9px!important}}
+
+
+/* Mobile legibility pass: preserve four-column landing layout without microtype. */
+@media(max-width:760px){
+ #dmevia-site-footer.dme-site-footer{padding:28px 0 18px!important}
+ #dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 28px)!important;grid-template-columns:minmax(0,1.42fr) repeat(3,minmax(0,.86fr))!important;gap:8px!important}
+ #dmevia-site-footer .dme-site-footer-logo{font-size:19px!important}
+ #dmevia-site-footer .dme-site-footer-logo svg{width:31px!important;height:35px!important;flex-basis:31px!important}
+ #dmevia-site-footer .dme-site-footer-brand p{font-size:10px!important;line-height:1.55!important;color:#F0E5DC!important}
+ #dmevia-site-footer .dme-site-footer-column h2{font-size:11px!important;line-height:1.35!important;color:#F3B27F!important}
+ #dmevia-site-footer .dme-site-footer-column a{font-size:10px!important;line-height:1.5!important;color:#FFF3E8!important}
+ #dmevia-site-footer .dme-site-footer-bottom{margin-top:12px!important;padding-top:12px!important}
+ #dmevia-site-footer .dme-site-footer-bottom p{font-size:9px!important;line-height:1.55!important;color:#E8D9CE!important}
+ #dmevia-site-footer .dme-site-footer-bottom span{font-size:9px!important;color:#FFF9F1!important}
+}
+@media(max-width:380px){
+ #dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 24px)!important;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.84fr))!important;gap:7px!important}
+ #dmevia-site-footer .dme-site-footer-logo{font-size:17px!important}
+ #dmevia-site-footer .dme-site-footer-logo svg{width:28px!important;height:32px!important;flex-basis:28px!important}
+ #dmevia-site-footer .dme-site-footer-brand p{font-size:9px!important}
+ #dmevia-site-footer .dme-site-footer-column h2{font-size:10px!important}
+ #dmevia-site-footer .dme-site-footer-column a{font-size:9px!important}
+ #dmevia-site-footer .dme-site-footer-bottom p,#dmevia-site-footer .dme-site-footer-bottom span{font-size:9px!important}
+}
+
+
+/* Final authoritative footer lock: identical high-contrast landing-page footer on every page. */
+html body footer#dmevia-site-footer.dme-site-footer,
+html body #dmevia-site-footer.dme-site-footer{
+  display:block!important;position:relative!important;width:100%!important;
+  margin:64px 0 0!important;padding:58px 0 24px!important;
+  background:linear-gradient(128deg,#211713 0%,#30201b 58%,#481d20 100%)!important;
+  color:#FFF9F1!important;opacity:1!important;visibility:visible!important;
+  border:0!important;border-top:1px solid rgba(243,178,127,.38)!important;
+  text-align:left!important;
+}
+html body #dmevia-site-footer .dme-site-footer-brand p,
+html body #dmevia-site-footer .dme-site-footer-bottom p{
+  color:#E9DED4!important;-webkit-text-fill-color:#E9DED4!important;
+  opacity:1!important;visibility:visible!important;
+}
+html body #dmevia-site-footer .dme-site-footer-column h2{
+  color:#F3B27F!important;-webkit-text-fill-color:#F3B27F!important;
+  opacity:1!important;visibility:visible!important;
+}
+html body #dmevia-site-footer .dme-site-footer-column a{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+  opacity:1!important;visibility:visible!important;
+}
+html body #dmevia-site-footer .dme-site-footer-logo,
+html body #dmevia-site-footer .dme-site-footer-logo strong{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+html body #dmevia-site-footer .dme-site-footer-logo b{
+  color:#F3B27F!important;-webkit-text-fill-color:#F3B27F!important;
+}
+html body #dmevia-site-footer .dme-site-footer-bottom span{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+@media(max-width:760px){
+ html body #dmevia-site-footer.dme-site-footer{margin-top:42px!important;padding:42px 0 22px!important}
+ html body #dmevia-site-footer .dme-site-footer-inner{width:calc(100% - 40px)!important;grid-template-columns:1fr 1fr!important}
+}

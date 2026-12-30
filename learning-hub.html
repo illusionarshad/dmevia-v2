@@ -22,6 +22,12 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 .action-btn{display:inline-block;margin:12px 8px 8px 0;padding:10px 16px;border:1px solid var(--teal);border-radius:9px;background:rgba(20,214,192,.12);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.action-btn:disabled{opacity:.5;cursor:not-allowed}.question{padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.option{display:block;padding:7px 0;color:#d5e0f5}.result-good{color:#72e6b5}.result-bad{color:#ffb6b6}.admin-tag{display:inline-block;padding:3px 8px;margin-left:8px;border-radius:20px;background:rgba(20,214,192,.15);color:var(--teal);font-size:11px;font-weight:700}.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}.admin-review{margin:22px 0;padding:22px;border:1px solid rgba(20,214,192,.45);border-radius:16px;background:var(--panel)}.admin-lesson{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.admin-pill{display:inline-block;margin:4px;padding:3px 9px;border-radius:20px;background:rgba(20,214,192,.12);color:var(--teal);font-size:12px}.admin-question,.admin-source{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.certificate-box{margin-top:16px;padding:16px;border:1px solid rgba(20,214,192,.4);border-radius:12px;background:rgba(20,214,192,.06)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.nav{padding:0 5%}.wrap{margin:30px auto}.panel{padding:17px}}
 </style>
+
+  <!-- DMEvia shared warm production theme -->
+  <link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.0">
+  <link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0">
+  <link rel="stylesheet" href="assets/dmevia-theme.css?v=6.1">
+  <script src="assets/dmevia-theme-init.js?v=1.0"></script>
 </head>
 <body>
 <nav class="nav"><a class="brand" href="index.html">DME<b>via</b></a><div class="nav-actions"><a href="dashboard.html">My Account</a><button id="adminReview" class="hidden">Automated Validation</button><button id="signOut">Sign Out</button></div></nav>
@@ -313,5 +319,6 @@ document.getElementById("adminCourseSelect").addEventListener("change",e=>showAd
 document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.replace("account.html?mode=login")});
 init();
 </script>
+  <script src="assets/dmevia-footer.js?v=2.1"></script>
 </body>
 </html>

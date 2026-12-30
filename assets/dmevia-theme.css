@@ -1,0 +1,196 @@
+/* DMEvia unified warm design layer — loaded last on every primary page. */
+:root{--dme-ivory:#F7F4EF;--dme-paper:#FFFCF7;--dme-ink:#211A17;--dme-muted:#75675E;--dme-orange:#B95019;--dme-burgundy:#5D171B;--dme-line:rgba(70,43,29,.14);--dme-shadow:0 18px 54px rgba(53,32,21,.09)}
+html.dme-light-theme{color-scheme:light;background:var(--dme-ivory)}
+html.dme-light-theme body{background-color:var(--dme-ivory)!important;color:var(--dme-ink)!important;font-family:"DM Sans",system-ui,sans-serif!important}
+html.dme-light-theme body :is(h1,h2,h3,h4){font-family:"Manrope","DM Sans",sans-serif!important;color:var(--dme-ink)}
+html.dme-light-theme body :is(p,li,label,small,.muted,.subtitle,.description,.helper,.hint){color:var(--dme-muted)}
+html.dme-light-theme body a{accent-color:var(--dme-orange)}
+html.dme-light-theme body a:not(.dme-unified-header a):not(.dme-site-footer a):not(.btn):not(.button):not(.dh-button):not(.dme-nav-cta):not(.nav-cta){color:var(--dme-orange)}
+html.dme-light-theme body :is(input,select,textarea){color:var(--dme-ink)!important;background:#FFFEFC!important;border:1px solid rgba(87,57,39,.22)!important;border-radius:12px!important}
+html.dme-light-theme body :is(input,select,textarea)::placeholder{color:#94867C!important;opacity:1}
+html.dme-light-theme body :is(input,select,textarea):focus{outline:0!important;border-color:var(--dme-orange)!important;box-shadow:0 0 0 3px rgba(185,80,25,.13)!important}
+html.dme-light-theme body :is(.btn.primary,.button-primary,.button.button-primary,.action-btn,.search-btn,.nav-cta){background:linear-gradient(120deg,#B95019,#8F3518)!important;color:#FFF9F1!important;border-color:transparent!important;box-shadow:0 9px 22px rgba(143,53,24,.16)}
+html.dme-light-theme body :is(.btn.secondary,.button-secondary){background:#FFF9F1!important;color:#7B321C!important;border:1px solid rgba(143,53,24,.25)!important}
+html.dme-light-theme body :is(.card,.panel,.step,.step-card,.category-card,.course,.lesson,.search-panel,.policy-card,.featured-card,.account-layout,.form-card,.contact-card,.benefit,.feature-card){background:var(--dme-paper)!important;color:var(--dme-ink)!important;border-color:var(--dme-line)!important;box-shadow:var(--dme-shadow)}
+html.dme-light-theme body :is(.card,.panel,.step,.step-card,.category-card,.course,.lesson,.policy-card,.featured-card) :is(h2,h3,h4,strong,b){color:var(--dme-ink)!important}
+html.dme-light-theme body :is(.card,.panel,.step,.step-card,.category-card,.course,.lesson,.policy-card,.featured-card) :is(p,li,small,label){color:var(--dme-muted)!important}
+html.dme-light-theme body :is(.eyebrow,.badge,.section-kicker,.preview-label){color:var(--dme-orange)!important}
+html.dme-light-theme body :is(.gradient,.text-gradient){background:none!important;color:var(--dme-orange)!important;-webkit-text-fill-color:var(--dme-orange)!important}
+html.dme-light-theme body :is(.pill,.status,.admin-pill){background:#F8E9DE!important;color:#79351D!important;border-color:rgba(185,80,25,.2)!important}
+html.dme-light-theme body>header:not(.hero):not(.dh-nav),html.dme-light-theme body>nav,html.dme-light-theme body>.nav{visibility:hidden!important}
+html.dme-light-theme body>.dme-unified-header{visibility:visible!important}
+html.dme-light-theme body .dme-unified-header{position:sticky!important;top:0!important;z-index:10000!important;visibility:visible!important;min-height:78px!important;background:rgba(255,252,247,.97)!important;border-bottom:1px solid rgba(75,43,27,.13)!important;box-shadow:0 8px 28px rgba(53,32,21,.055)!important;backdrop-filter:blur(18px)!important}
+html.dme-light-theme body .dme-unified-nav-inner{max-width:1240px!important;width:min(94%,1240px)!important;min-height:78px!important}
+html.dme-light-theme body .dme-unified-header :is(a,span){color:#39271F!important;-webkit-text-fill-color:#39271F!important}
+html.dme-light-theme body .dme-unified-header .dme-brand-via{color:#9D351F!important;-webkit-text-fill-color:#9D351F!important}
+html.dme-light-theme body .dme-unified-header .dme-nav-cta{background:linear-gradient(120deg,#B95019,#8F3518)!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;border-radius:999px!important}
+html.dme-light-theme body .dme-nav-toggle{border:1px solid rgba(80,48,30,.18)!important;background:#FFF9F1!important}
+html.dme-light-theme body .dme-nav-toggle i{background:#39271F!important}
+html.dme-light-theme body .dme-site-footer{margin-top:56px!important;background:linear-gradient(135deg,#211613 0%,#3B211B 55%,#5D171B 100%)!important;color:#FFF9F1!important;border-top:1px solid rgba(243,178,127,.2)!important}
+html.dme-light-theme body .dme-site-footer :is(p,span,a,strong,b){color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important}
+html.dme-light-theme body .dme-site-footer .dme-site-footer-column h2,html.dme-light-theme body .dme-site-footer .dme-site-footer-logo b{color:#F3B27F!important;-webkit-text-fill-color:#F3B27F!important}
+html.dme-light-theme body .dme-site-footer a:hover{color:#F3B27F!important;-webkit-text-fill-color:#F3B27F!important}
+html.dme-light-theme body .dme-site-footer-bottom{border-top:1px solid rgba(255,249,241,.16)!important}
+html.dme-light-theme body :is(.course.selected,.course:hover,.lesson-link.selected,.lesson-link:hover){border-color:rgba(185,80,25,.55)!important;background:#FBF0E7!important}
+html.dme-light-theme body .lesson-view :is(p,li){color:#51443D!important}
+html.dme-light-theme body .lesson-view :is(pre,code){background:#F1EAE2!important;color:#39271F!important}
+html.dme-light-theme body .lesson-view blockquote{border-left-color:var(--dme-orange)!important;color:var(--dme-muted)!important}
+html.dme-light-theme body :is(.hero,.page-hero,.intro,.join-section,.action-banner,.final-cta){background-color:#F7F4EF!important;color:var(--dme-ink)!important}
+html.dme-light-theme body :is(.hero,.page-hero,.intro,.join-section,.action-banner,.final-cta) :is(h1,h2,h3,p,li){color:var(--dme-ink)!important}
+html.dme-light-theme body :is(.hero,.page-hero,.intro,.join-section,.action-banner,.final-cta) p{color:#65564D!important}
+@media(max-width:820px){html.dme-light-theme body .dme-unified-header,html.dme-light-theme body .dme-unified-nav-inner{min-height:68px!important}html.dme-light-theme body :is(.card,.panel,.step,.step-card,.category-card,.course,.lesson,.policy-card){border-radius:17px!important}}
+@media(prefers-reduced-motion:reduce){html.dme-light-theme body *,html.dme-light-theme body *:before,html.dme-light-theme body *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Homepage hero contrast correction: preserve the brown/orange hero artwork. */
+body.dmevia-home .dh-copy h1{color:#FFF8F0!important;-webkit-text-fill-color:#FFF8F0!important}
+body.dmevia-home .dh-copy h1 em{color:#FF8A3D!important;-webkit-text-fill-color:#FF8A3D!important}
+
+
+/* SITEWIDE LEGACY-PALETTE RESET — warm cream, espresso and DMEvia orange.
+   Loaded last so older page-local navy/teal/blue declarations cannot leak through. */
+html.dme-light-theme{--navy:#F7F3ED;--navy2:#FFF9F2;--teal:#B95019;--cyan:#D66A28;--blue:#9D351F;--purple:#8F1D24;--aqua:#E9A23B;--white:#211A17;--text:#211A17;--muted:#75675E;--line:rgba(70,43,29,.16);--border:rgba(70,43,29,.16);--glass:#FFFCF7}
+html.dme-light-theme body:not(.dmevia-home){
+ background:#F7F3ED!important;background-image:radial-gradient(ellipse at 8% 0%,rgba(232,106,44,.09),transparent 34%),radial-gradient(ellipse at 95% 18%,rgba(143,29,36,.055),transparent 32%),linear-gradient(145deg,#FBF8F3,#F3EDE5)!important;
+ color:#211A17!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.orb,.background,.bg){display:none!important}
+html.dme-light-theme body:not(.dmevia-home) :is(header,header.site,nav,.nav){
+ background:rgba(255,250,244,.98)!important;background-image:none!important;color:#30231D!important;
+ border-color:rgba(70,43,29,.14)!important;box-shadow:0 6px 24px rgba(53,32,21,.045)!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.brand,.logo,.nav a,.nav-actions a,.nav-actions button,.nav-link){
+ color:#30231D!important;-webkit-text-fill-color:#30231D!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.brand span,.brand b,.logo span){color:#B95019!important;-webkit-text-fill-color:#B95019!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.nav-cta,.cta,.button,.btn.primary,.primary,.action-btn,.search-btn){
+ background:linear-gradient(120deg,#E86A2C,#A83D16)!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;border-color:transparent!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.hero,.page-hero,.intro){
+ background:radial-gradient(ellipse at 82% 12%,rgba(232,106,44,.12),transparent 38%),linear-gradient(145deg,#FFF9F2,#F3EAE0)!important;
+ color:#211A17!important;border-color:rgba(70,43,29,.14)!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(h1,h2,h3,h4,h5){color:#211A17!important;-webkit-text-fill-color:#211A17!important}
+html.dme-light-theme body:not(.dmevia-home) :is(p,li,label,small,.muted,.subtitle,.description,.hint,.hero p,.intro p){color:#65564D!important;-webkit-text-fill-color:#65564D!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.eyebrow,.badge,.section-kicker,.preview-label,.step-number,.pulse){color:#A64219!important;-webkit-text-fill-color:#A64219!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.gradient,.text-gradient){background:none!important;color:#A64219!important;-webkit-text-fill-color:#A64219!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.panel,.step,.step-card,.category-card,.course,.lesson,.search-panel,.policy-card,.featured-card,.account-layout,.form-card,.contact-card,.benefit,.feature-card,.pricing-card,.plan-card,.price-card,.question,.notice,.admin-review,.certificate-box){
+ background:#FFFCF7!important;background-image:none!important;color:#211A17!important;border:1px solid rgba(70,43,29,.14)!important;box-shadow:0 14px 40px rgba(53,32,21,.075)!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.panel,.step,.step-card,.category-card,.course,.lesson,.search-panel,.policy-card,.featured-card,.account-layout,.form-card,.contact-card,.benefit,.feature-card,.pricing-card,.plan-card,.price-card,.question,.notice,.admin-review,.certificate-box) :is(h1,h2,h3,h4,strong,b){color:#211A17!important;-webkit-text-fill-color:#211A17!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.panel,.step,.step-card,.category-card,.course,.lesson,.search-panel,.policy-card,.featured-card,.account-layout,.form-card,.contact-card,.benefit,.feature-card,.pricing-card,.plan-card,.price-card,.question,.notice,.admin-review,.certificate-box) :is(p,li,small,label,span){color:#65564D!important;-webkit-text-fill-color:#65564D!important}
+html.dme-light-theme body:not(.dmevia-home) :is(input,select,textarea){background:#FFFEFC!important;color:#211A17!important;border:1px solid rgba(87,57,39,.24)!important}
+html.dme-light-theme body:not(.dmevia-home) :is(input,select,textarea)::placeholder{color:#94867C!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.tabs,.tab,.category,.category-btn,.lesson-link){
+ background:#F4EAE0!important;color:#5A3929!important;border-color:rgba(143,53,24,.18)!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.tab.active,.category.active,.category-btn.active,.lesson-link.selected,.course.selected){
+ background:#A64219!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;border-color:#A64219!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.final-cta,.trust-strip,.trust-band,.supplier-cta){
+ background:linear-gradient(120deg,#28150F,#54251B 65%,#762F1A)!important;color:#FFF9F1!important;
+}
+html.dme-light-theme body:not(.dmevia-home) :is(.final-cta,.trust-strip,.trust-band,.supplier-cta) :is(h1,h2,h3,p,span,strong,a){color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important}
+html.dme-light-theme body:not(.dmevia-home) a:not(.nav-cta):not(.btn):not(.button):not(.action-btn):not(.search-btn):not(.dme-site-footer a){color:#A64219!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.status,.notice,.admin-pill,.free-note,.tick,.check){background:#F8E9DE!important;color:#79351D!important;border-color:rgba(185,80,25,.22)!important}
+html.dme-light-theme body:not(.dmevia-home) :is(.lesson-view,.lesson-view *){color:#39271F!important}
+html.dme-light-theme body:not(.dmevia-home) .lesson-view :is(p,li){color:#51443D!important}
+html.dme-light-theme body:not(.dmevia-home) .lesson-view :is(pre,code){background:#F1EAE2!important;color:#39271F!important}
+html.dme-light-theme body:not(.dmevia-home) .lesson-view blockquote{border-left-color:#B95019!important;color:#75675E!important}
+
+/* Preserve the two dark, branded conversion bands and the homepage hero. */
+html.dme-light-theme body:not(.dmevia-home) :is(.final-cta,.trust-strip,.trust-band,.supplier-cta) :is(a,.btn,.button){background:#E86A2C!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important}
+body.dmevia-home .dh-copy h1{color:#FFF8F0!important;-webkit-text-fill-color:#FFF8F0!important}
+body.dmevia-home .dh-copy h1 em{color:#FF8A3D!important;-webkit-text-fill-color:#FF8A3D!important}
+@media(max-width:760px){
+ html.dme-light-theme body:not(.dmevia-home) :is(header,header.site,nav,.nav){background:#FFFAF4!important}
+ html.dme-light-theme body:not(.dmevia-home) :is(.hero,.page-hero,.intro){padding-top:42px!important;padding-bottom:38px!important}
+}
+
+
+/* Video-hero correction: retain footage but remove the mint/teal cast with a warm cream veil. */
+html.dme-light-theme body:not(.dmevia-home) .dme-video-hero>.dme-video-shade{
+ background:linear-gradient(90deg,rgba(255,249,241,.88),rgba(247,244,239,.76) 58%,rgba(247,244,239,.62)),linear-gradient(0deg,rgba(247,244,239,.66),rgba(247,244,239,.12) 62%)!important;
+}
+html.dme-light-theme body:not(.dmevia-home) .dme-video-hero .dme-video-kicker{
+ color:#A64219!important;-webkit-text-fill-color:#A64219!important;
+}
+html.dme-light-theme body:not(.dmevia-home) .dme-video-hero :is(h1,h2,.dme-account-learning-title){
+ color:#211A17!important;-webkit-text-fill-color:#211A17!important;
+}
+html.dme-light-theme body:not(.dmevia-home) .dme-video-hero :is(p,.hero-description){
+ color:#51443D!important;-webkit-text-fill-color:#51443D!important;
+}
+
+/* Supplier directory conversion band was still using its original teal background. */
+html.dme-light-theme body:not(.dmevia-home) .join-section{
+ background:radial-gradient(ellipse at 80% 10%,rgba(242,165,65,.16),transparent 40%),linear-gradient(125deg,#28150F,#5D2719 62%,#762F1A)!important;
+ border:1px solid rgba(255,249,241,.14)!important;color:#FFF9F1!important;
+}
+html.dme-light-theme body:not(.dmevia-home) .join-section :is(h1,h2,h3,p,span,strong){
+ color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+html.dme-light-theme body:not(.dmevia-home) .join-section .join-btn{
+ background:linear-gradient(120deg,#E86A2C,#B95019)!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+
+/* Learning Hub return-to-login banner: the video was washed out and its copy lacked contrast. */
+html.dme-light-theme.dme-account-page body section.dme-account-learning-video{
+ background:linear-gradient(125deg,#28150F,#5D2719 62%,#762F1A)!important;
+}
+html.dme-light-theme.dme-account-page body section.dme-account-learning-video .dme-video-shade{
+ background:linear-gradient(90deg,rgba(40,21,15,.90),rgba(40,21,15,.76) 58%,rgba(40,21,15,.62))!important;
+}
+html.dme-light-theme.dme-account-page body section.dme-account-learning-video .dme-learning-hero-copy :is(.dme-video-kicker,.dme-account-learning-title,p){
+ color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;text-shadow:0 2px 12px rgba(0,0,0,.24)!important;
+}
+html.dme-light-theme.dme-account-page body section.dme-account-learning-video .dme-learning-hero-copy .dme-video-kicker{
+ color:#F3B27F!important;-webkit-text-fill-color:#F3B27F!important;
+}
+
+/* Final warm-theme corrections for page-specific legacy selectors. */
+html.dme-light-theme body .categories .category{
+  color:#39271F!important;
+  background:#FFFDF9!important;
+  border:1px solid rgba(75,43,27,.14)!important;
+  box-shadow:0 10px 26px rgba(64,35,20,.07)!important;
+}
+html.dme-light-theme body .categories .category :is(strong,small){color:#51443D!important}
+html.dme-light-theme body .categories .category .icon{
+  color:#A64219!important;
+  background:linear-gradient(145deg,#F7EDE3,#FFFDF9)!important;
+  border-color:rgba(185,80,25,.18)!important;
+  box-shadow:0 9px 18px rgba(143,53,24,.10),inset 0 1px 0 #fff!important;
+}
+html.dme-light-theme body .categories .category .icon svg{filter:drop-shadow(2px 4px 2px rgba(143,53,24,.12))}
+html.dme-light-theme body .categories .category:hover,
+html.dme-light-theme body .categories .category.active{
+  background:#F7EDE3!important;
+  border-color:#B95019!important;
+  box-shadow:0 18px 34px rgba(143,53,24,.13)!important;
+}
+html.dme-light-theme body main .note{
+  background:#FFF9F1!important;
+  border:1px solid rgba(185,80,25,.18)!important;
+  color:#51443D!important;
+  box-shadow:0 12px 30px rgba(64,35,20,.06)!important;
+}
+html.dme-light-theme body main .note :is(strong,p){
+  color:#51443D!important;-webkit-text-fill-color:#51443D!important;
+}
+html.dme-light-theme body main .note strong{color:#9D351F!important;-webkit-text-fill-color:#9D351F!important}
+
+/* Final cascade guard: keep legacy page gradients and inline SVG marks on the approved warm palette. */
+html body :is(.gradient,.text-gradient){
+  background:none!important;
+  background-image:none!important;
+  color:#A64219!important;
+  -webkit-text-fill-color:#A64219!important;
+}
+html body :is(.brand,.logo) b,
+html body :is(.brand,.logo) .brand-via{color:#A64219!important;-webkit-text-fill-color:#A64219!important}
+html body :is(.brand,.logo) svg stop:first-child{stop-color:#F2A541!important}
+html body :is(.brand,.logo) svg stop:last-child{stop-color:#9D351F!important}
+html body :is(.brand,.logo) svg path{stroke:#8F3518!important}
+
+/* Production-safe override: retain existing production navigation rather than replacing it. */
+html.dme-light-theme body>header:not(.hero):not(.dh-nav),html.dme-light-theme body>nav,html.dme-light-theme body>.nav,html.dme-light-theme body:not(.dmevia-home) :is(header,header.site,nav,.nav){visibility:visible!important;}
