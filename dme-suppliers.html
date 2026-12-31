@@ -68,7 +68,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 
 
   <!-- DMEvia shared warm production theme -->
-  <link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.0">
+  <link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.1">
   <link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0">
   <link rel="stylesheet" href="assets/dmevia-theme.css?v=6.5">
   <script src="assets/dmevia-theme-init.js?v=1.0"></script>
@@ -81,7 +81,10 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:32px;height:32px;flex-shrink:0;display:block"><defs><linearGradient id="dmeviaLogoGradient1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14d6c0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M32 3C18.7 3 9 13.4 9 26c0 17 23 35 23 35s23-18 23-35C55 13.4 45.3 3 32 3z" fill="url(#dmeviaLogoGradient1)"/><path d="M28 15h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#0a1230"/></svg><span style="color:inherit">DME<b style="color:#14d6c0;font-weight:700">via</b></span></a>
 <nav><a href="index.html">Home</a><a href="rule-radar.html">Rule Radar</a><a href="#directory">Find Suppliers</a><a class="nav-cta" href="supplier-sign-in.html">Supplier Sign In →</a><a class="nav-cta" href="contact.html">Contact Us</a></nav>
 </header>
-<section class="hero"><div class="eyebrow"><span class="pulse"></span> DME Supplier Discovery</div><h1>Find the Right <span class="gradient">DME Supplier</span> Near You.</h1><p>Discover durable medical equipment suppliers by location and equipment category. Start with a ZIP code and explore your options.</p></section>
+<section class="hero dme-video-hero dme-video-directory">
+<video class="dme-hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="assets/DMEvia%20Suppliers%20Directory.mp4" type="video/mp4"></video>
+<div class="dme-video-shade" aria-hidden="true"></div>
+<div class="dme-directory-heading"><div class="eyebrow"><span class="pulse"></span> DME Supplier Discovery</div><h1>Find the Right <span class="gradient">DME Supplier</span> Near You.</h1><p>Discover durable medical equipment suppliers by location and equipment category. Start with a ZIP code and explore your options.</p></div></section>
 <section class="search-panel" id="directory"><div class="search-heading"><h2>Find suppliers in your area</h2><span>Search the US supplier directory</span></div>
 <form id="searchForm"><div class="search-grid"><div class="field"><label for="zip">ZIP code</label><input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 75001" required aria-describedby="zipError"><p class="field-error" id="zipError" role="alert" hidden></p></div>
 <div class="field"><label for="equipmentSelect">Equipment needed</label><select id="equipmentSelect"><option value="">All equipment categories</option><option value="cpap">CPAP equipment</option><option value="oxygen">Oxygen equipment</option><option value="wheelchair">Wheelchairs</option><option value="hospitalbed">Hospital beds</option><option value="walker">Walkers</option><option value="lift">Patient lifts</option><option value="nebulizer">Nebulizers</option><option value="glucose">Blood glucose supplies</option><option value="diabetic">Diabetic shoes</option><option value="enteral">Enteral supplies</option></select></div>
