@@ -19,13 +19,14 @@ main{width:min(1160px,calc(100% - 32px));margin:42px auto 80px}.eyebrow{color:va
 <div class="stats"><div class="stat"><span>Awaiting review</span><strong id="pendingCount">0</strong></div><div class="stat"><span>Approved</span><strong id="approvedCount">0</strong></div><div class="stat"><span>Needs information / rejected</span><strong id="attentionCount">0</strong></div></div>
 <section class="panel"><div class="toolbar"><h2>Supplier registrations</h2><div class="filters"><input id="search" type="search" placeholder="Search business or email" aria-label="Search supplier registrations"><select id="filter" aria-label="Filter supplier status"><option value="all">All statuses</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="needs_information">Needs information</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option></select></div></div><div id="list" class="list"><div class="empty">Loading registrations…</div></div></section>
 <section class="panel" style="margin-top:16px"><div class="toolbar"><h2>Location & listing requests</h2><div class="filters"><select id="requestFilter" aria-label="Filter listing requests"><option value="pending_review">Awaiting review</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div></div><div id="requestList" class="list"><div class="empty">Loading listing requests…</div></div></section>
+<section class="panel" style="margin-top:16px"><div class="toolbar"><h2>Claimed & verified directory listings</h2><select id="claimFilter" aria-label="Filter listing claims"><option value="pending_review">Awaiting review</option><option value="all">All claims</option><option value="approved">Approved</option><option value="needs_information">Needs information</option><option value="rejected">Rejected</option></select></div><div id="claimList" class="list"><div class="empty">Loading listing claims…</div></div></section>
 <p class="notice">Supplier account approval is separate from CMS matching and NPI verification. Keep NPI status as Unverified unless it has been independently checked. Every decision is recorded with the reviewing administrator and timestamp.</p>
 </section></main>
 <script>
 const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);let rows=[],changeRequests=[];
+const $=id=>document.getElementById(id);let rows=[],changeRequests=[],claims=[];
 function msg(t,error=false){$("pageMessage").textContent=t;$("pageMessage").classList.toggle("error",error)}
 function date(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}
 function label(s){return ({pending_review:"Pending review",approved:"Approved",needs_information:"Needs information",rejected:"Rejected",suspended:"Suspended"})[s]||s}
@@ -74,7 +75,48 @@ async function load(){
  $("pendingCount").textContent=rows.filter(x=>x.account_status==="pending_review").length;
  $("approvedCount").textContent=rows.filter(x=>x.account_status==="approved").length;
  $("attentionCount").textContent=rows.filter(x=>["needs_information","rejected","suspended"].includes(x.account_status)).length;
- render();renderChangeRequests();
+ render();renderChangeRequests();await loadClaims();
+}
+async function loadClaims(){
+ const filter=$("claimFilter").value,list=$("claimList");
+ const {data,error}=await client.from("supplier_listing_claims").select("id,account_id,cms_provider_id,cms_record,claimant_name,claimant_title,business_email,business_phone,authority_basis,evidence_summary,claim_status,submitted_at,reviewed_at,admin_notes,rejection_reason,supplier_accounts(legal_business_name,contact_email)").order("submitted_at",{ascending:false});
+ if(error)throw error;claims=data||[];renderClaims();
+}
+function renderClaims(){
+ const filter=$("claimFilter").value,list=$("claimList");list.replaceChildren();
+ const visible=claims.filter(c=>filter==="all"||c.claim_status===filter);
+ if(!visible.length){list.append(node("div","empty",filter==="pending_review"?"No supplier listing claims are awaiting review.":"No claims match this filter."));return}
+ visible.forEach(c=>{
+  const card=node("article","card"),head=node("div","cardhead"),left=node("div"),cms=c.cms_record||{},name=c.supplier_accounts?.legal_business_name||"Supplier account";
+  left.append(node("h3","",(cms.businessname||cms.practicename||"CMS supplier")+" · "+name));
+  left.append(node("div","meta","CMS provider ID "+c.cms_provider_id+" · Submitted "+date(c.submitted_at)));
+  head.append(left,node("span","badge "+c.claim_status,label(c.claim_status)));card.append(head);
+  [["Claimant",c.claimant_name],["Position",c.claimant_title],["Business email",c.business_email],["Business phone",c.business_phone],["Authority basis",c.authority_basis]].forEach(([k,v])=>card.append(node("div","meta",k+": "+(v||"—"))));
+  const address=[cms.practiceaddress1,cms.practiceaddress2,cms.practicecity,cms.practicestate,cms.practicezip9code].filter(Boolean).join(", ");
+  if(address)card.append(node("div","meta","CMS address snapshot: "+address));
+  card.append(node("div","note","Claimant evidence summary: "+c.evidence_summary));
+  if(c.admin_notes)card.append(node("div","meta","Admin note: "+c.admin_notes));
+  if(c.claim_status==="pending_review"){
+   const actions=node("div","actions"),approve=node("button","","Approve & verify listing");
+   approve.addEventListener("click",()=>reviewClaim(c,"approved"));actions.append(approve);
+   const more=node("button","blue","Request information");more.addEventListener("click",()=>reviewClaim(c,"needs_information"));actions.append(more);
+   const reject=node("button","danger","Reject claim");reject.addEventListener("click",()=>reviewClaim(c,"rejected"));actions.append(reject);card.append(actions);
+  }
+  list.append(card);
+ });
+}
+async function reviewClaim(row,decision){
+ let note="";
+ if(decision!=="approved"){note=prompt(decision==="rejected"?"Reason for rejecting this claim:":"What additional evidence or information is required?");if(note===null)return;if(!note.trim()){alert("A note is required.");return}}
+ const cms=row.cms_record||{},business=cms.businessname||cms.practicename||"this supplier listing";
+ if(!confirm((decision==="approved"?"Approve and verify authority to manage ":"Save decision for ")+business+"? Check the claimant's evidence against an independent business contact or authoritative source first."))return;
+ const buttons=[...document.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+ try{
+  const {data,error}=await client.functions.invoke("review-supplier-listing-claim",{body:{claim_id:row.id,decision,note}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||"Review was not saved");
+  await loadClaims();alert("Claim review saved: "+label(decision)+".");
+ }catch(e){alert("Could not save claim review: "+(e.message||"Please try again."))}
+ finally{buttons.forEach(b=>b.disabled=false)}
 }
 async function review(row,decision){
  let note=null;
@@ -132,7 +174,7 @@ async function init(){
  $("pageMessage").classList.add("hidden");$("app").classList.remove("hidden");await load();
  }catch(e){msg("Could not load supplier reviews: "+(e.message||"Unknown error"),true)}
 }
-$("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("requestFilter").addEventListener("change",renderChangeRequests);
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("requestFilter").addEventListener("change",renderChangeRequests);$("claimFilter").addEventListener("change",renderClaims);
 $("signOut").addEventListener("click",async()=>{await client.auth.signOut();location.href="account.html?mode=login"});
 init();
 </script></body></html>
