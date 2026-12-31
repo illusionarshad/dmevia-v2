@@ -198,7 +198,7 @@ function renderClaims(){
 async function loadAccountData(){
  if(!activeAccount)return;
  const [locRes,reqRes,claimRes]=await Promise.all([
-  client.from("supplier_locations").select("id,account_id,cms_provider_id,record_source,cms_record,approved_overrides,supplier_location_name,supplier_email,supplier_website,service_areas,additional_equipment,description,listing_status,approved_at,created_at").eq("account_id",activeAccount.id).order("created_at",{ascending:false}),
+  client.from("supplier_locations").select("id,account_id,cms_provider_id,record_source,cms_record,approved_overrides,supplier_location_name,supplier_email,supplier_website,service_areas,additional_equipment,description,listing_status,claim_verification_status,claim_verified_at,approved_at,created_at").eq("account_id",activeAccount.id).order("created_at",{ascending:false}),
   client.from("supplier_change_requests").select("id,account_id,location_id,request_type,proposed_data,request_status,submitted_at,reviewed_at,admin_notes,rejection_reason").eq("account_id",activeAccount.id).order("submitted_at",{ascending:false}),
   client.from("supplier_listing_claims").select("id,cms_provider_id,cms_record,claim_status,submitted_at,reviewed_at,admin_notes,rejection_reason").eq("account_id",activeAccount.id).order("submitted_at",{ascending:false})
  ]);
