@@ -96,3 +96,50 @@ html{scrollbar-gutter:stable}
     font-size:12px!important;
   }
 }
+
+
+/* Responsive breakpoint: keep account actions inside the collapsible nav.
+   This prevents the account controls from being pushed beyond the viewport
+   on laptop screens and when DevTools is docked beside the page. */
+@media(max-width:1450px){
+  #dmevia-global-header .dgh-inner{
+    width:min(1240px,94%)!important;
+    min-height:70px!important;
+    gap:12px!important;
+  }
+  #dmevia-global-header .dgh-toggle{display:flex!important;flex:0 0 44px!important}
+  #dmevia-global-header .dgh-links{
+    display:none!important;
+    position:absolute!important;
+    top:100%!important;left:0!important;right:0!important;
+    width:100%!important;max-height:calc(100vh - 70px)!important;
+    overflow-y:auto!important;
+    padding:14px 3% 20px!important;
+    background:#FFFCF7!important;
+    border-bottom:1px solid rgba(70,43,29,.14)!important;
+    box-shadow:0 14px 24px rgba(53,32,21,.09)!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:2px!important;flex-direction:column!important;
+  }
+  #dmevia-global-header.is-open .dgh-links{display:flex!important}
+  #dmevia-global-header .dgh-links a{
+    display:flex!important;width:100%!important;
+    padding:12px!important;border-radius:10px!important;
+    font-size:14px!important;
+  }
+  #dmevia-global-header .dgh-links a.dgh-cta{
+    margin-top:8px!important;justify-content:center!important;
+  }
+  #dmevia-global-header .dgh-links .dgh-extra{
+    display:flex!important;flex-wrap:wrap!important;
+    width:100%!important;margin:10px 0 0!important;
+    padding:12px 0 0!important;
+    border-top:1px solid rgba(70,43,29,.12)!important;
+    justify-content:flex-start!important;
+  }
+}
+@media(max-width:520px){
+  #dmevia-global-header .dgh-inner{width:94%!important;gap:8px!important}
+  #dmevia-global-header .dgh-brand{font-size:21px!important}
+  #dmevia-global-header .dgh-brand svg{width:33px!important;height:38px!important}
+}
