@@ -388,6 +388,33 @@ footer {
   <script src="assets/dmevia-theme-init.js?v=1.0"></script>
 <link rel="stylesheet" href="assets/dmevia-global-header.css?v=1.2">
 <script src="assets/dmevia-global-header.js?v=1.2" defer></script>
+
+<style>
+/* Customer account: make both mode tabs clearly readable on the warm portal surface. */
+html.dme-light-theme body .form-panel .tabs{
+  background:#F1E7DC!important;
+  border:1px solid #DDCBBB!important;
+}
+html.dme-light-theme body .form-panel .tabs .tab{
+  background:transparent!important;
+  color:#684B3A!important;
+  -webkit-text-fill-color:#684B3A!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html.dme-light-theme body .form-panel .tabs .tab:hover{
+  background:#F8E2D2!important;
+  color:#873D20!important;
+  -webkit-text-fill-color:#873D20!important;
+}
+html.dme-light-theme body .form-panel .tabs .tab.active{
+  background:linear-gradient(110deg,#E86A2C,#A64219)!important;
+  color:#FFF9F1!important;
+  -webkit-text-fill-color:#FFF9F1!important;
+  box-shadow:0 4px 12px rgba(166,66,25,.16)!important;
+}
+</style>
+
 </head>
 
 <body>
