@@ -24,7 +24,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 </style>
 
   <!-- DMEvia shared warm production theme -->
-  <link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.0">
+  <link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.1">
   <link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0">
   <link rel="stylesheet" href="assets/dmevia-theme.css?v=6.3">
   <script src="assets/dmevia-theme-init.js?v=1.0"></script>
@@ -34,10 +34,12 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 </head>
 <body>
 <nav class="nav"><a class="brand" href="index.html">DME<b>via</b></a><div class="nav-actions"><a href="dashboard.html">My Account</a><button id="adminReview" class="hidden">Automated Validation</button><button id="signOut">Sign Out</button></div></nav>
+<section class="dme-video-hero dme-video-learning">
+<video class="dme-hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="assets/DMEvia%20Learning%20hub.mp4" type="video/mp4"></video>
+<div class="dme-video-shade" aria-hidden="true"></div>
+<div class="dme-learning-hero-copy"><div class="eyebrow">DMEvia Professional Education</div><h1>Learning Hub</h1><p>Structured learning for DMEPOS teams — courses, lessons and knowledge checks in one place.</p></div>
+</section>
 <main class="wrap">
-<div class="eyebrow">DMEvia Professional Education</div>
-<h1>Learning Hub</h1>
-<p class="muted">Structured learning for DMEPOS teams — courses, lessons and knowledge checks in one place.</p>
 <div id="status" class="notice">Checking your DMEvia account…</div><section id="adminPanel" class="admin-review hidden"><div class="eyebrow">Restricted · Admin only · Read only</div><h2>Automated Validation &amp; Preview</h2><p class="muted">Draft manuscripts, source references, assessments, private answer keys and automated QA status. No manual signoff or publishing actions.</p><select id="adminCourseSelect"><option value="">Choose a course…</option></select> <button id="closeAdminReview" class="action-btn">Close</button><div id="adminPreviewBody"></div></section>
 <div id="hub" class="layout hidden">
 <aside class="panel"><h2>Courses</h2><p class="muted">Published learning paths</p><div id="courses" class="course-list"></div></aside>
