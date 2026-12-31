@@ -271,7 +271,7 @@ async function searchSuppliers(zip,category){
   const cmsMatches=cmsRows.filter(row=>categoryMatches(row,category));
   let submittedMatches=[];
   try{
-   const {data:submitted,error:submittedError}=await supplierDirectoryClient.from("supplier_locations").select("id,cms_provider_id,record_source,supplier_location_name,approved_overrides,claim_verification_status").eq("listing_status","approved").filter("approved_overrides->>postal_code","like",zip+"%");
+   const {data:submitted,error:submittedError}=await supplierDirectoryClient.from("supplier_locations").select("id,cms_provider_id,record_source,supplier_location_name,approved_overrides,claim_verification_status").eq("listing_status","approved");
    if(submittedError)throw submittedError;
    const approvedLocations=submitted||[];
    const cmsOverrides=new Map(approvedLocations.filter(x=>x.record_source==="cms"&&x.cms_provider_id!==null).map(x=>[String(x.cms_provider_id),x]));
@@ -282,7 +282,7 @@ async function searchSuppliers(zip,category){
     return {...row,businessname:o.location_name||row.businessname,practiceaddress1:o.address_line1||row.practiceaddress1,practiceaddress2:o.address_line2||row.practiceaddress2,practicecity:o.city||row.practicecity,practicestate:o.state||row.practicestate,practicezip9code:o.postal_code||row.practicezip9code,telephonenumber:o.phone||row.telephonenumber,supplieslist:Array.isArray(o.equipment_categories)?o.equipment_categories.join("|"):row.supplieslist,dmevia_reviewed_update:Object.keys(o).length>0,dmevia_claim_verified:linked.claim_verification_status==="verified"};
    });
    const submittedCmsMatches=dmeviaCmsRows.filter(row=>categoryMatches(row,category));
-   submittedMatches=approvedLocations.filter(row=>row.record_source==="supplier_submitted").map(row=>{
+   submittedMatches=approvedLocations.filter(row=>row.record_source==="supplier_submitted"&&String((row.approved_overrides||{}).postal_code||"").replace(/\\D/g,"").startsWith(zip)).map(row=>{
     const o=row.approved_overrides||{};
     return {businessname:row.supplier_location_name||o.location_name,practiceaddress1:o.address_line1,practiceaddress2:o.address_line2,practicecity:o.city,practicestate:o.state,practicezip9code:o.postal_code,telephonenumber:o.phone,supplieslist:Array.isArray(o.equipment_categories)?o.equipment_categories.join("|"):"",acceptsassignement:"",dmevia_source:"supplier_submitted"};
    }).filter(row=>categoryMatches(row,category));
