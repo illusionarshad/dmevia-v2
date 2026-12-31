@@ -522,6 +522,15 @@ html.dme-light-theme body.dmevia-home .dh-hero .dh-copy p{color:#F7E9DF!importan
 <script src="assets/dmevia-theme-init.js?v=1.0"></script>
 <link rel="stylesheet" href="assets/dmevia-global-header.css?v=1.2">
 <script src="assets/dmevia-global-header.js?v=1.2" defer></script>
+
+<style id="dmevia-city-directory-contrast-fix">
+/* Keep all Texas directory links readable against the dark trust-band background. */
+html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links{background:linear-gradient(110deg,#2b150e,#6d2b12,#a63d0c)!important;color:#fff8f0!important;gap:14px 22px!important}
+html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links strong{color:#fff8f0!important;-webkit-text-fill-color:#fff8f0!important;flex:0 0 100%;text-align:center;margin:0 0 2px}
+html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links a{display:inline-flex!important;align-items:center;justify-content:center;padding:9px 15px!important;border:1px solid rgba(255,226,204,.58)!important;border-radius:999px!important;background:#fff8f0!important;color:#542416!important;-webkit-text-fill-color:#542416!important;text-decoration:none!important;font-size:13px!important;font-weight:800!important;line-height:1.2!important;opacity:1!important;visibility:visible!important}
+html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links a:hover,html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links a:focus-visible{background:#ffdfc4!important;color:#7a2d12!important;-webkit-text-fill-color:#7a2d12!important;border-color:#ffb77e!important;outline:2px solid #fff8f0;outline-offset:2px}
+@media(max-width:700px){html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links{padding:28px 18px!important;gap:10px!important}html.dme-light-theme body.dmevia-home main .dh-trust.dh-city-links a{padding:9px 12px!important}}
+</style>
 </head>
 <body class="dmevia-home">
 <a class="dh-skip" href="#main-content">Skip to main content</a>
