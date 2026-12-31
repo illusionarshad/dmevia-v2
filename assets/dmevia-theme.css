@@ -17,8 +17,7 @@ html.dme-light-theme body :is(.card,.panel,.step,.step-card,.category-card,.cour
 html.dme-light-theme body :is(.eyebrow,.badge,.section-kicker,.preview-label){color:var(--dme-orange)!important}
 html.dme-light-theme body :is(.gradient,.text-gradient){background:none!important;color:var(--dme-orange)!important;-webkit-text-fill-color:var(--dme-orange)!important}
 html.dme-light-theme body :is(.pill,.status,.admin-pill){background:#F8E9DE!important;color:#79351D!important;border-color:rgba(185,80,25,.2)!important}
-html.dme-light-theme body>header:not(.hero):not(.dh-nav),html.dme-light-theme body>nav,html.dme-light-theme body>.nav{visibility:hidden!important}
-html.dme-light-theme body>.dme-unified-header{visibility:visible!important}
+/* Keep each page's real navigation visible; page-local headers are styled below. */
 html.dme-light-theme body .dme-unified-header{position:sticky!important;top:0!important;z-index:10000!important;visibility:visible!important;min-height:78px!important;background:rgba(255,252,247,.97)!important;border-bottom:1px solid rgba(75,43,27,.13)!important;box-shadow:0 8px 28px rgba(53,32,21,.055)!important;backdrop-filter:blur(18px)!important}
 html.dme-light-theme body .dme-unified-nav-inner{max-width:1240px!important;width:min(94%,1240px)!important;min-height:78px!important}
 html.dme-light-theme body .dme-unified-header :is(a,span){color:#39271F!important;-webkit-text-fill-color:#39271F!important}
