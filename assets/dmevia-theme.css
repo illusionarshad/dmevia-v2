@@ -193,3 +193,27 @@ html body :is(.brand,.logo) svg path{stroke:#8F3518!important}
 
 /* Production-safe override: retain existing production navigation rather than replacing it. */
 html.dme-light-theme body>header:not(.hero):not(.dh-nav),html.dme-light-theme body>nav,html.dme-light-theme body>.nav,html.dme-light-theme body:not(.dmevia-home) :is(header,header.site,nav,.nav){visibility:visible!important;}
+
+
+/* How It Works: explicitly preserve the secondary hero action and step markers
+   against legacy page styles and broad theme text overrides. */
+html.dme-light-theme body.dmevia-how-it-works .hero .actions a.btn.secondary,
+html.dme-light-theme body.dmevia-how-it-works .hero .actions a.btn.secondary:visited,
+html.dme-light-theme body.dmevia-how-it-works .hero .actions a.btn.secondary:hover,
+html.dme-light-theme body.dmevia-how-it-works .hero .actions a.btn.secondary:focus-visible{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:50px!important;padding:12px 22px!important;
+  background:#FFF9F1!important;background-image:none!important;
+  border:1px solid rgba(143,53,24,.28)!important;border-radius:13px!important;
+  color:#71351F!important;-webkit-text-fill-color:#71351F!important;
+  font:700 16px/1.25 "DM Sans",system-ui,sans-serif!important;
+  text-decoration:none!important;opacity:1!important;visibility:visible!important;
+}
+html.dme-light-theme body.dmevia-how-it-works .steps .step-number{
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;
+  background:#F8E9DE!important;border:1px solid rgba(185,80,25,.24)!important;
+  color:#A64219!important;-webkit-text-fill-color:#A64219!important;
+  font:800 17px/1 "DM Sans",system-ui,sans-serif!important;
+  opacity:1!important;visibility:visible!important;
+}
