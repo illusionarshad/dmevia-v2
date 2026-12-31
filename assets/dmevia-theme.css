@@ -217,3 +217,35 @@ html.dme-light-theme body.dmevia-how-it-works .steps .step-number{
   font:800 17px/1 "DM Sans",system-ui,sans-serif!important;
   opacity:1!important;visibility:visible!important;
 }
+
+
+/* Rule Radar page: restore contrast in the dark action banner and account status. */
+html.dme-light-theme body.dmevia-rule-radar .action-banner{
+  background:linear-gradient(120deg,#7D2C18 0%,#57201D 100%)!important;
+  border:1px solid rgba(255,220,185,.24)!important;
+}
+html.dme-light-theme body.dmevia-rule-radar .action-banner h2{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+html.dme-light-theme body.dmevia-rule-radar .action-banner h2 .gradient{
+  background:none!important;color:#FFC078!important;
+  -webkit-text-fill-color:#FFC078!important;
+}
+html.dme-light-theme body.dmevia-rule-radar .action-banner p{
+  color:#FBE9DC!important;-webkit-text-fill-color:#FBE9DC!important;
+}
+html.dme-light-theme body.dmevia-rule-radar #account-status{
+  background:#FFFCF7!important;border:1px solid rgba(70,43,29,.18)!important;
+  color:#39271F!important;-webkit-text-fill-color:#39271F!important;
+}
+html.dme-light-theme body.dmevia-rule-radar #account-status .account-status-state,
+html.dme-light-theme body.dmevia-rule-radar #account-status .account-status-state span{
+  color:#514139!important;-webkit-text-fill-color:#514139!important;
+}
+html.dme-light-theme body.dmevia-rule-radar #account-status .account-status a{
+  color:#963E1C!important;-webkit-text-fill-color:#963E1C!important;
+}
+html.dme-light-theme body.dmevia-rule-radar #account-status .account-status-actions button{
+  background:#A64219!important;color:#FFF9F1!important;
+  -webkit-text-fill-color:#FFF9F1!important;border:1px solid #A64219!important;
+}
