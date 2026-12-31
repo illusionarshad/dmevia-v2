@@ -70,7 +70,7 @@ html{scrollbar-gutter:stable}
    remaining space instead of allowing the action buttons to push off-screen. */
 @media(min-width:1501px){
   #dmevia-global-header .dgh-inner{
-    width:min(1680px,96%)!important;
+    width:min(1240px,94%)!important;
     gap:14px!important;
     justify-content:space-between!important;
   }
