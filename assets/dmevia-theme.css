@@ -249,3 +249,162 @@ html.dme-light-theme body.dmevia-rule-radar #account-status .account-status-acti
   background:#A64219!important;color:#FFF9F1!important;
   -webkit-text-fill-color:#FFF9F1!important;border:1px solid #A64219!important;
 }
+
+
+/* Supplier Directory — complete warm-theme alignment, scoped to this page. */
+html.dme-light-theme body.dmevia-supplier-directory{
+  background:#F7F1E9!important;color:#211A17!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .hero{
+  max-width:1180px!important;padding:58px 6% 42px!important;
+  background:transparent!important;color:#211A17!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .hero .eyebrow{
+  background:#F5E5D9!important;border:1px solid rgba(166,66,25,.22)!important;
+  color:#98421F!important;-webkit-text-fill-color:#98421F!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .hero h1{
+  color:#211A17!important;-webkit-text-fill-color:#211A17!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .hero h1 .gradient{
+  background:none!important;color:#A64219!important;
+  -webkit-text-fill-color:#A64219!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .hero p{
+  color:#65564D!important;-webkit-text-fill-color:#65564D!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .search-panel{
+  background:#FFFCF7!important;color:#211A17!important;
+  border:1px solid rgba(70,43,29,.14)!important;
+  border-radius:22px!important;box-shadow:0 18px 48px rgba(65,39,25,.10)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .search-heading h2,
+html.dme-light-theme body.dmevia-supplier-directory .section-top h2,
+html.dme-light-theme body.dmevia-supplier-directory .results-head h2{
+  color:#211A17!important;-webkit-text-fill-color:#211A17!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .search-heading span,
+html.dme-light-theme body.dmevia-supplier-directory .section-top p,
+html.dme-light-theme body.dmevia-supplier-directory .results-head p,
+html.dme-light-theme body.dmevia-supplier-directory .helper{
+  color:#716057!important;-webkit-text-fill-color:#716057!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .field label{
+  color:#704B3A!important;-webkit-text-fill-color:#704B3A!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .field input,
+html.dme-light-theme body.dmevia-supplier-directory .field select{
+  background:#FFFDF9!important;color:#30241E!important;
+  border:1px solid #DCCBBE!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .field input::placeholder{
+  color:#958276!important;-webkit-text-fill-color:#958276!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .field input:focus,
+html.dme-light-theme body.dmevia-supplier-directory .field select:focus{
+  border-color:#D66A28!important;box-shadow:0 0 0 3px rgba(214,106,40,.14)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .search-btn,
+html.dme-light-theme body.dmevia-supplier-directory .join-btn{
+  background:linear-gradient(110deg,#E86A2C,#A64219)!important;
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+  border:1px solid transparent!important;box-shadow:0 8px 20px rgba(166,66,25,.16)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .category{
+  background:#FFFCF7!important;color:#30241E!important;
+  border:1px solid #E5D8CD!important;box-shadow:0 8px 24px rgba(65,39,25,.045)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .category strong{
+  color:#30241E!important;-webkit-text-fill-color:#30241E!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .category small{
+  color:#78665B!important;-webkit-text-fill-color:#78665B!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .category .icon{
+  color:#B45124!important;background:#F8E9DE!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .category:hover,
+html.dme-light-theme body.dmevia-supplier-directory .category.active{
+  background:#F8E9DE!important;border-color:#D66A28!important;
+  box-shadow:0 10px 24px rgba(166,66,25,.10)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .results-section{
+  background:#F2E9DF!important;color:#211A17!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .result-count{
+  background:#F8E2D2!important;color:#8D3D1D!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .status{
+  background:#F8E9DE!important;color:#68432F!important;
+  border:1px solid rgba(166,66,25,.14)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .status.error{
+  background:#FCE9E5!important;color:#982F25!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .status.loading{
+  background:#F8E9DE!important;color:#68432F!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .supplier-card{
+  background:#FFFCF7!important;color:#30241E!important;
+  border:1px solid #E5D8CD!important;box-shadow:0 8px 24px rgba(65,39,25,.06)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .supplier-card h3,
+html.dme-light-theme body.dmevia-supplier-directory .empty strong{
+  color:#30241E!important;-webkit-text-fill-color:#30241E!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .supplier-card .location,
+html.dme-light-theme body.dmevia-supplier-directory .empty,
+html.dme-light-theme body.dmevia-supplier-directory .empty p{
+  color:#716057!important;-webkit-text-fill-color:#716057!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .badge{
+  background:#E5F1E9!important;color:#286448!important;-webkit-text-fill-color:#286448!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .badge.no{
+  background:#FBE9D9!important;color:#934819!important;-webkit-text-fill-color:#934819!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .badge.submitted{
+  background:#F0E8F5!important;color:#68427B!important;-webkit-text-fill-color:#68427B!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .equipment span{
+  background:#F3EAE1!important;color:#684F40!important;-webkit-text-fill-color:#684F40!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .call-btn,
+html.dme-light-theme body.dmevia-supplier-directory .map-btn{
+  background:#F7E6DA!important;color:#873D20!important;-webkit-text-fill-color:#873D20!important;
+  border:1px solid rgba(166,66,25,.16)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .info-strip{
+  background:#EDE1D5!important;color:#665347!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .info-strip strong{
+  color:#39271F!important;-webkit-text-fill-color:#39271F!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .info-strip a{
+  color:#963E1C!important;-webkit-text-fill-color:#963E1C!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .request-cta{
+  background:linear-gradient(120deg,#6F2C1D,#48201D)!important;
+  border:1px solid rgba(243,178,127,.25)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .request-cta h3,
+html.dme-light-theme body.dmevia-supplier-directory .request-cta p{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .request-btn{
+  background:#E86A2C!important;color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .join-section{
+  background:linear-gradient(120deg,#6F2C1D,#48201D)!important;
+  border-top:1px solid rgba(243,178,127,.22)!important;
+}
+html.dme-light-theme body.dmevia-supplier-directory .join-section h2,
+html.dme-light-theme body.dmevia-supplier-directory .join-section p{
+  color:#FFF9F1!important;-webkit-text-fill-color:#FFF9F1!important;
+}
+@media(max-width:700px){
+ html.dme-light-theme body.dmevia-supplier-directory .hero{padding:42px 6% 32px!important}
+ html.dme-light-theme body.dmevia-supplier-directory .search-panel{margin:0 5% 52px!important}
+ html.dme-light-theme body.dmevia-supplier-directory .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.dme-light-theme body.dmevia-supplier-directory .results-head{align-items:flex-start!important}
+}
