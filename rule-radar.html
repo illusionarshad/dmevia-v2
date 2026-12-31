@@ -911,6 +911,50 @@ footer {
   <script src="assets/dmevia-theme-init.js?v=1.0"></script>
 <link rel="stylesheet" href="assets/dmevia-global-header.css?v=1.4">
 <script src="assets/dmevia-global-header.js?v=1.3" defer></script>
+
+<style id="dmevia-compliance-tools-css">
+/* DMEvia practical compliance tools — scoped; existing checkout and account flows remain untouched. */
+.dmevia-tools{--tool-ink:#30251f;--tool-muted:#695b51;--tool-orange:#d96b32;--tool-line:rgba(86,59,40,.16);color:var(--tool-ink);background:#f7f3ed;padding:clamp(48px,7vw,86px) 0}
+.dmevia-tools .tool-intro{text-align:center;max-width:790px;margin:0 auto 34px}
+.dmevia-tools .tool-intro h2{color:var(--tool-ink);font-size:clamp(28px,4vw,42px);letter-spacing:-1.2px}
+.dmevia-tools .tool-intro p{color:var(--tool-muted);line-height:1.75;margin-top:12px}
+.dmevia-tools .tool-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0}
+.dmevia-tools .tool-tab{border:1px solid var(--tool-line);background:#fff;color:var(--tool-ink);border-radius:999px;padding:10px 17px;font:700 13px inherit;cursor:pointer}
+.dmevia-tools .tool-tab[aria-selected=true]{background:var(--tool-orange);border-color:var(--tool-orange);color:#fff}
+.dmevia-tools .tool-panel{background:#fff;border:1px solid var(--tool-line);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 12px 36px rgba(55,35,20,.06);margin:16px 0}
+.dmevia-tools .tool-panel h3{color:var(--tool-ink);font-size:22px;margin-bottom:8px}
+.dmevia-tools .tool-panel>p{color:var(--tool-muted);font-size:13px;line-height:1.7;margin:0 0 18px}
+.dmevia-tools .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dmevia-tools .tool-card{border:1px solid var(--tool-line);border-radius:13px;padding:17px;background:#fffdfa}
+.dmevia-tools .tool-card h4{color:var(--tool-ink);font-size:15px;margin-bottom:7px}
+.dmevia-tools .tool-card p,.dmevia-tools .tool-card li{color:var(--tool-muted);font-size:12px;line-height:1.65}
+.dmevia-tools .tool-card a,.dmevia-tools a.tool-source{color:#a84d20;text-decoration:underline;text-underline-offset:3px}
+.dmevia-tools .tool-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.dmevia-tools .tool-pill{font-size:10px;font-weight:800;padding:5px 8px;border-radius:99px;background:#f7eee7;color:#87431f}
+.dmevia-tools .tool-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.dmevia-tools .tool-action{border:0;border-radius:9px;background:#c95f2c;color:#fff;padding:11px 16px;font-weight:800;font-size:12px;cursor:pointer}
+.dmevia-tools .tool-action.secondary{background:#f4e9df;color:#653a25;border:1px solid #e7cbb7}
+.dmevia-tools .tool-note{background:#fff6ed;border-left:3px solid var(--tool-orange);padding:12px 14px;border-radius:8px;color:#68432e;font-size:12px;line-height:1.65;margin-top:16px}
+.dmevia-tools .tool-calendar-list{display:grid;gap:10px}
+.dmevia-tools .tool-event{display:grid;grid-template-columns:110px 1fr;gap:15px;padding:14px;border:1px solid var(--tool-line);border-radius:12px}
+.dmevia-tools .tool-date{font-weight:800;color:#a84d20;font-size:13px}
+.dmevia-tools .tool-event strong{display:block;color:var(--tool-ink);font-size:14px;margin-bottom:4px}
+.dmevia-tools .tool-event p{font-size:12px;color:var(--tool-muted);line-height:1.6}
+.dmevia-tools .kit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dmevia-tools .kit-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--tool-line);border-radius:12px;padding:14px}
+.dmevia-tools .kit-item strong{display:block;color:var(--tool-ink);font-size:13px}
+.dmevia-tools .kit-item small{color:var(--tool-muted);font-size:11px}
+.dmevia-tools .kit-item button{white-space:nowrap}
+.dmevia-tools .tracker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dmevia-tools .tracker-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--tool-line);border-radius:10px}
+.dmevia-tools .tracker-row input{margin-top:3px;accent-color:#c95f2c}
+.dmevia-tools .tracker-row span{font-size:12px;line-height:1.55;color:var(--tool-muted)}
+.dmevia-tools .tracker-row strong{display:block;color:var(--tool-ink);font-size:13px}
+.dmevia-tools .tracker-progress{height:8px;background:#f1e7de;border-radius:99px;overflow:hidden;margin:14px 0}
+.dmevia-tools .tracker-progress span{display:block;height:100%;width:0;background:#c95f2c;transition:width .2s}
+@media(max-width:700px){.dmevia-tools .tool-grid,.dmevia-tools .kit-list,.dmevia-tools .tracker-list{grid-template-columns:1fr}.dmevia-tools .tool-event{grid-template-columns:1fr;gap:4px}.dmevia-tools .kit-item{align-items:flex-start;flex-direction:column}}
+@media print{body *{visibility:hidden!important}.dmevia-print-sheet,.dmevia-print-sheet *{visibility:visible!important}.dmevia-print-sheet{position:absolute!important;inset:0!important;width:100%!important;background:#fff!important;color:#111!important;padding:24px!important}.dmevia-print-sheet h1,.dmevia-print-sheet h2,.dmevia-print-sheet h3,.dmevia-print-sheet p,.dmevia-print-sheet li{color:#111!important}.dmevia-print-sheet button,.dmevia-print-sheet a{display:none!important}}
+</style>
 </head>
 
 <body class="dmevia-rule-radar">
@@ -1176,6 +1220,70 @@ footer {
     </div>
 </section>
 
+
+<section class="dmevia-tools" id="dmevia-compliance-tools" aria-labelledby="dmevia-tools-title">
+ <div class="container">
+  <div class="tool-intro">
+   <div class="badge" style="margin-bottom:14px;color:#9d4d25;background:#f3e4d8;border-color:#e7cbb7"><span class="badge-dot" style="background:#c95f2c"></span> Practical supplier tools</div>
+   <h2 id="dmevia-tools-title">Turn Compliance Information Into <span style="color:#c95f2c">Daily Action.</span></h2>
+   <p>Use practical planning tools, printable staff checklists and audit-readiness controls. Each item links back to official guidance so your team can verify requirements before acting.</p>
+  </div>
+  <div class="tool-tabs" role="tablist" aria-label="Compliance tools">
+   <button class="tool-tab" type="button" role="tab" aria-selected="true" aria-controls="dmevia-calendar-panel" id="dmevia-tab-calendar">Effective-Date Calendar</button>
+   <button class="tool-tab" type="button" role="tab" aria-selected="false" aria-controls="dmevia-kits-panel" id="dmevia-tab-kits">Printable Action Kits</button>
+   <button class="tool-tab" type="button" role="tab" aria-selected="false" aria-controls="dmevia-tpe-panel" id="dmevia-tab-tpe">TPE Readiness Tracker</button>
+  </div>
+  <div class="tool-panel" id="dmevia-calendar-panel" role="tabpanel" aria-labelledby="dmevia-tab-calendar">
+   <h3>2027 DMEPOS & Medicare Effective Dates</h3>
+   <p>Key dates verified against CMS publications available on January 1, 2027. Calendar entries are reminders, not a substitute for checking the current source or payer instructions.</p>
+   <div class="tool-calendar-list">
+    <article class="tool-event"><div class="tool-date">JAN 1, 2027</div><div><strong>CY 2027 DMEPOS Fee Schedule update</strong><p>CMS CY 2027 DMEPOS fee schedule update takes effect. Implementation date: January 4, 2027.</p><a class="tool-source" href="https://www.cms.gov/files/document/mm-14697-dmepos-fee-schedule-cy-2027-update.pdf" target="_blank" rel="noopener">CMS MLN Matters MM14697</a></div></article>
+    <article class="tool-event"><div class="tool-date">JAN 1, 2027</div><div><strong>Quarterly HCPCS file release — Q1</strong><p>2027 quarterly HCPCS file effective date. CMS contractor implementation date: January 4, 2027.</p><a class="tool-source" href="https://www.cms.gov/files/document/r13938cp.pdf" target="_blank" rel="noopener">CMS Transmittal R13938CP / CR14586</a></div></article>
+    <article class="tool-event"><div class="tool-date">FEB 1, 2027</div><div><strong>Product Classification List brace classification changes</strong><p>CMS announced updated classifications for certain leg and arm braces, effective February 1, 2027. Review the affected PCL entries before coding or billing.</p><a class="tool-source" href="https://dmeposcompetitivebid.cms.gov/node/805" target="_blank" rel="noopener">CMS DMEPOS Competitive Bidding Program notice</a></div></article>
+    <article class="tool-event"><div class="tool-date">APR 1, 2027</div><div><strong>Quarterly HCPCS file release — Q2</strong><p>Quarterly HCPCS update effective date. CMS contractor implementation date: April 5, 2027.</p><a class="tool-source" href="https://www.cms.gov/files/document/r13938cp.pdf" target="_blank" rel="noopener">CMS Transmittal R13938CP / CR14586</a></div></article>
+    <article class="tool-event"><div class="tool-date">APR 1, 2027</div><div><strong>DMEPOS Competitive Bidding Program quarterly update</strong><p>CMS CR14699 lists April 1, 2027 as the effective date and April 5, 2027 as the implementation date for the quarterly CBP file update.</p><a class="tool-source" href="https://www.cms.gov/files/document/r14068cp.pdf" target="_blank" rel="noopener">CMS Transmittal R14068CP / CR14699</a></div></article>
+    <article class="tool-event"><div class="tool-date">JUL 1, 2027</div><div><strong>Quarterly HCPCS file release — Q3</strong><p>Quarterly HCPCS update effective date. CMS contractor implementation date: July 5, 2027.</p><a class="tool-source" href="https://www.cms.gov/files/document/r13938cp.pdf" target="_blank" rel="noopener">CMS Transmittal R13938CP / CR14586</a></div></article>
+    <article class="tool-event"><div class="tool-date">OCT 1, 2027</div><div><strong>Quarterly HCPCS file release — Q4</strong><p>Quarterly HCPCS update effective date. CMS contractor implementation date: October 4, 2027.</p><a class="tool-source" href="https://www.cms.gov/files/document/r13938cp.pdf" target="_blank" rel="noopener">CMS Transmittal R13938CP / CR14586</a></div></article>
+   </div>
+   <div class="tool-actions"><button class="tool-action" type="button" id="dmevia-download-ics">Download calendar (.ics)</button><a class="tool-action secondary" href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update" target="_blank" rel="noopener">CMS HCPCS Quarterly Updates</a></div>
+   <div class="tool-note"><strong>Data freshness:</strong> This initial calendar is a manually curated 2027 baseline, not an automatically monitored feed. DMEvia must review official sources and refresh entries when agencies publish revisions.</div>
+  </div>
+  <div class="tool-panel" id="dmevia-kits-panel" role="tabpanel" aria-labelledby="dmevia-tab-kits" hidden>
+   <h3>Printable Compliance Action Kits</h3>
+   <p>Practical, PHI-free staff worksheets. Select a kit to open a clean print-ready checklist; use your browser's Print command to save it as a PDF.</p>
+   <div class="kit-list">
+    <div class="kit-item"><div><strong>Standard DMEPOS Claim Documentation</strong><small>Order, medical record, coding, delivery and retention checks</small></div><button class="tool-action" data-kit="standard" type="button">Print kit</button></div>
+    <div class="kit-item"><div><strong>CPAP / PAP Intake Review</strong><small>Coverage-policy and documentation verification workflow</small></div><button class="tool-action" data-kit="pap" type="button">Print kit</button></div>
+    <div class="kit-item"><div><strong>Oxygen Equipment Intake Review</strong><small>Confirm applicable policy, testing and order evidence</small></div><button class="tool-action" data-kit="oxygen" type="button">Print kit</button></div>
+    <div class="kit-item"><div><strong>Wheelchair / Mobility Intake Review</strong><small>Coverage, medical record and item-specific checks</small></div><button class="tool-action" data-kit="mobility" type="button">Print kit</button></div>
+    <div class="kit-item"><div><strong>Missing Records Follow-up</strong><small>Reusable provider outreach and document tracking template</small></div><button class="tool-action" data-kit="records" type="button">Print kit</button></div>
+   </div>
+   <div class="tool-note">These are internal workflow aids, not official CMS forms and not a determination of coverage. Always add the current LCD, related Policy Article, payer rules and patient-specific requirements to your review. Do not enter patient names, dates of birth, Medicare IDs or other PHI into DMEvia.</div>
+  </div>
+  <div class="tool-panel" id="dmevia-tpe-panel" role="tabpanel" aria-labelledby="dmevia-tab-tpe" hidden>
+   <h3>TPE & Denial-Prevention Readiness Tracker</h3>
+   <p>Track your team's internal readiness controls. This is <strong>not</strong> a live list of active TPE targets, current denial rankings or a prediction of audit selection.</p>
+   <div class="tool-meta"><span class="tool-pill">Saved in this browser only</span><span class="tool-pill">No patient data required</span><span class="tool-pill">Checklist status is local</span></div>
+   <div id="dmevia-tpe-count" aria-live="polite" style="font-size:13px;font-weight:800;color:#87431f">0 of 10 controls reviewed</div>
+   <div class="tracker-progress"><span id="dmevia-tpe-progress"></span></div>
+   <div class="tracker-list" id="dmevia-tpe-list">
+    <label class="tracker-row"><input type="checkbox" data-control="order"><span><strong>Standard Written Order (SWO)</strong>Confirm required order elements, signature and timing against the applicable policy.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="medical-record"><span><strong>Medical record support</strong>Confirm contemporaneous records support the item, quantity and medical necessity.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="lcd"><span><strong>LCD and Policy Article</strong>Check the current item-specific LCD and related Policy Article for the correct jurisdiction.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="coding"><span><strong>HCPCS coding and item description</strong>Confirm the billed code accurately describes the item furnished.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="delivery"><span><strong>Proof of delivery</strong>Check delivery evidence and applicable timing requirements.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="authorization"><span><strong>Prior authorization</strong>Check whether the item and jurisdiction are subject to prior authorization on the date of service.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="face"><span><strong>Face-to-face / WOPD</strong>Check whether the code appears on the applicable required list and verify timing.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="continued"><span><strong>Continued medical need / use</strong>Review ongoing documentation when required by the applicable policy.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="retention"><span><strong>Record retention and retrieval</strong>Confirm records can be retrieved for the applicable retention period.</span></label>
+    <label class="tracker-row"><input type="checkbox" data-control="staff"><span><strong>Staff review and corrective action</strong>Document internal review, owner, due date and completion of any corrective action.</span></label>
+   </div>
+   <div class="tool-actions"><button class="tool-action secondary" id="dmevia-tpe-reset" type="button">Reset checklist</button><a class="tool-action" href="https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/medical-review-and-education/master-list-dmepos-items-potentially-subject-conditions-payment" target="_blank" rel="noopener">CMS DMEPOS Master & Required Lists</a></div>
+   <div class="tool-note">CMS explains that inclusion on the DMEPOS Master List alone does not mean action is required; check whether an item also appears on a Required List. See the <a class="tool-source" href="https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=55426" target="_blank" rel="noopener">DME MAC Standard Documentation Requirements article (A55426)</a> and the applicable item-specific LCD/Policy Article.</div>
+  </div>
+  <div class="tool-note"><strong>Important:</strong> DMEvia is an independent information service, not CMS or a DME MAC. These tools are general operational aids, not legal, coding, billing, coverage or compliance advice. Verify current requirements with the issuing agency or payer. No PHI should be entered.</div>
+ </div>
+</section>
 <section class="section" id="plans">
     <div class="container">
 
@@ -1590,5 +1698,53 @@ document.querySelectorAll(".checkout-button").forEach(function (button) {
 });
 </script>
   <script src="assets/dmevia-footer.js?v=2.1"></script>
+
+<script id="dmevia-compliance-tools-js">
+(function(){
+ const root=document.getElementById('dmevia-compliance-tools'); if(!root) return;
+ const tabs=[...root.querySelectorAll('.tool-tab')];
+ tabs.forEach(tab=>tab.addEventListener('click',()=>{
+  tabs.forEach(t=>{const active=t===tab;t.setAttribute('aria-selected',String(active));const panel=document.getElementById(t.getAttribute('aria-controls'));panel.hidden=!active;});
+ }));
+ const events=[
+  ['20270101','20270101','CY 2027 DMEPOS Fee Schedule update','CMS MM14697'],
+  ['20270101','20270101','2027 Q1 HCPCS file effective','CMS CR14586'],
+  ['20270201','20270201','PCL brace classification changes','CMS DMEPOS CBP notice'],
+  ['20270401','20270401','2027 Q2 HCPCS file effective','CMS CR14586'],
+  ['20270401','20270401','DMEPOS CBP quarterly update effective','CMS CR14699'],
+  ['20270701','20270701','2027 Q3 HCPCS file effective','CMS CR14586'],
+  ['20271001','20271001','2027 Q4 HCPCS file effective','CMS CR14586']
+ ];
+ const icsDate=s=>s+'T090000';
+ const esc=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DMEvia//Compliance Calendar//EN','CALSCALE:GREGORIAN',...events.flatMap(e=>['BEGIN:VEVENT','UID:dmevia-'+e[0]+'-'+e[2].replace(/[^a-z0-9]/gi,'')+'@dmevia.com','DTSTAMP:20270101T000000Z','DTSTART:'+icsDate(e[0]),'DTEND:'+icsDate(e[1]),'SUMMARY:'+esc(e[2]),'DESCRIPTION:'+esc(e[3]+' — verify the linked CMS source before acting.'),'END:VEVENT']),'END:VCALENDAR'].join('\r\n');
+ const dl=document.getElementById('dmevia-download-ics');
+ dl?.addEventListener('click',()=>{const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='dmevia-2027-compliance-calendar.ics';a.click();URL.revokeObjectURL(url);});
+ const kits={
+  standard:{title:'Standard DMEPOS Claim Documentation Review',intro:'Use this PHI-free worksheet before claim submission. Confirm requirements for the actual item, payer, jurisdiction and date of service.',items:['Confirm the order is present and meets the applicable Standard Written Order requirements.','Confirm the medical record supports the item, quantity and medical necessity.','Review the current LCD and related Policy Article for item-specific requirements.','Confirm the HCPCS code and item description match what was furnished.','Confirm proof of delivery and applicable delivery timing requirements.','Check prior authorization, face-to-face and WOPD requirements where applicable.','Confirm records are retained and can be retrieved under the applicable rules.','Record any gap, responsible staff member, due date and resolution.'],source:'https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=55426'},
+  pap:{title:'CPAP / PAP Intake Documentation Review',intro:'A workflow prompt only. The applicable LCD and Policy Article control; do not assume one checklist fits every payer or beneficiary.',items:['Identify payer, DME MAC jurisdiction and date of service.','Locate current PAP LCD and related Policy Article; note revision/effective date.','Confirm the order and treating practitioner requirements for the requested item.','Check that medical record evidence addresses the applicable coverage criteria.','Check whether sleep testing and documentation requirements are satisfied under the current policy.','Confirm any required face-to-face, prior authorization or continued-use documentation.','Verify the item code, accessories, replacement rules and proof of delivery.','Escalate missing or conflicting documentation before claim submission.'],source:'https://www.cms.gov/medicare-coverage-database/'},
+  oxygen:{title:'Oxygen Equipment Intake Documentation Review',intro:'A workflow prompt only. Confirm the current oxygen LCD and payer-specific rules for the actual item and date of service.',items:['Identify payer, DME MAC jurisdiction, requested equipment and date of service.','Locate current oxygen LCD and related Policy Article; record revision/effective date.','Confirm the treating practitioner order and required timing.','Check required testing, clinical documentation and qualifying criteria against the current policy.','Check equipment type, flow rate, duration and accessories against the order and records.','Confirm any required prior authorization or additional payer review.','Verify HCPCS coding, delivery evidence and applicable continued-need documentation.','Escalate missing or inconsistent information before claim submission.'],source:'https://www.cms.gov/medicare-coverage-database/'},
+  mobility:{title:'Wheelchair / Mobility Intake Documentation Review',intro:'A workflow prompt only. Coverage and documentation vary by mobility category, item and payer.',items:['Identify requested mobility item, payer, jurisdiction and date of service.','Locate current mobility LCD and related Policy Article.','Confirm order, face-to-face and WOPD requirements where applicable.','Check medical record support for functional limitations and the specific mobility need.','Confirm home assessment or other item-specific documentation where required.','Verify accessories, options, upgrades and code-level coverage criteria.','Check prior authorization status where applicable.','Confirm correct HCPCS coding, delivery evidence and record retention.'],source:'https://www.cms.gov/medicare-coverage-database/'},
+  records:{title:'Missing Medical Records — Provider Follow-up Worksheet',intro:'Use this template to track a records request without placing patient information in DMEvia. Complete and transmit through your organisation’s approved secure channel.',items:['Internal reference / case ID: __________________________________','Provider office / department: __________________________________','Requested document types: __________________________________','Policy or requirement being verified: __________________________','Date request sent: __________  Follow-up due: __________','Secure delivery method confirmed: ____________________________','Date received: __________  Reviewed by: __________','Outstanding items / next action: ______________________________'],source:'https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=55426'}
+ };
+ root.querySelectorAll('[data-kit]').forEach(btn=>btn.addEventListener('click',()=>{
+  const k=kits[btn.dataset.kit];if(!k)return;
+  const old=document.getElementById('dmevia-print-sheet');old?.remove();
+  const sheet=document.createElement('article');sheet.id='dmevia-print-sheet';sheet.className='dmevia-print-sheet';
+  const title=document.createElement('h1');title.textContent='DMEvia | '+k.title;
+  const intro=document.createElement('p');intro.textContent=k.intro;
+  const list=document.createElement('ol');k.items.forEach(item=>{const li=document.createElement('li');li.textContent=item;li.style.margin='12px 0';list.append(li);});
+  const source=document.createElement('p');source.textContent='Official reference to review: '+k.source;
+  const disclaimer=document.createElement('p');disclaimer.textContent='Internal workflow aid only. Not an official CMS form or a coverage determination. Verify current official requirements. Do not include PHI in this worksheet.';
+  const close=document.createElement('button');close.textContent='Close print view';close.onclick=()=>sheet.remove();
+  sheet.append(title,intro,list,source,disclaimer,close);document.body.append(sheet);window.print();setTimeout(()=>sheet.remove(),1000);
+ }));
+ const controls=[...root.querySelectorAll('[data-control]')],storageKey='dmevia-tpe-readiness-v1';
+ try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');controls.forEach(c=>c.checked=!!saved[c.dataset.control]);}catch(e){}
+ function update(){const n=controls.filter(c=>c.checked).length;document.getElementById('dmevia-tpe-count').textContent=n+' of '+controls.length+' controls reviewed';document.getElementById('dmevia-tpe-progress').style.width=(n/controls.length*100)+'%';try{const v={};controls.forEach(c=>v[c.dataset.control]=c.checked);localStorage.setItem(storageKey,JSON.stringify(v));}catch(e){}}
+ controls.forEach(c=>c.addEventListener('change',update));update();
+ document.getElementById('dmevia-tpe-reset')?.addEventListener('click',()=>{controls.forEach(c=>c.checked=false);update();});
+})();
+</script>
 </body>
 </html>
