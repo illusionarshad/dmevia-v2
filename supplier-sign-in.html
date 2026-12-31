@@ -217,7 +217,7 @@ form.addEventListener("submit",async event=>{
    if(data.session&&data.user){const account=await ensureSupplierAccount(data.user);showSignedIn(data.user,account);showMessage("Your free supplier account has been created and submitted for DMEvia review.","success")}
    else showMessage("Registration started. Please check your email and confirm your address. Then return here and sign in to complete supplier account creation. Your listing will remain pending until DMEvia reviews it.","success");
   }else if(mode==="login"){
-   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;await loadUser(data.user);
+   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;await loadUser(data.user);const next=new URLSearchParams(location.search).get("next");if(next&&next.startsWith("/")&&!next.startsWith("//"))location.href=next;
   }else if(mode==="forgot"){
    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/supplier-sign-in.html?mode=reset"});if(error)throw error;
    showMessage("If an account exists for this email, a password reset link will be sent. Please check your inbox.","success");
@@ -231,7 +231,7 @@ form.addEventListener("submit",async event=>{
 });
 $("signOutButton").addEventListener("click",async()=>{await supabaseClient.auth.signOut();setMode("login")});
 const params=new URLSearchParams(window.location.search);if(params.get("mode")==="reset")setMode("reset");else setMode("login");
-(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user){try{await loadUser(session.user)}catch(error){showMessage(error.message||"We could not load your supplier account.","error");$("authArea").classList.remove("hidden")}}})();
+(async()=>{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user){try{await loadUser(session.user);const next=new URLSearchParams(location.search).get("next");if(next&&next.startsWith("/")&&!next.startsWith("//"))location.href=next}catch(error){showMessage(error.message||"We could not load your supplier account.","error");$("authArea").classList.remove("hidden")}}})();
 </script>
   <script src="assets/dmevia-footer.js?v=2.1"></script>
 </body>
