@@ -917,3 +917,24 @@ html.dme-contact-page body .form-card .success :is(h2,p){color:#39271F!important
 @media(prefers-reduced-motion:reduce){
   .dme-video-hero>video.dme-hero-video{display:none!important}
 }
+
+
+/* Restored cinematic background videos — DMEvia v2 warm theme. */
+.dme-video-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.dme-video-hero>.dme-hero-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;z-index:0!important;pointer-events:none!important}
+.dme-video-hero>.dme-video-shade{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
+.dme-video-hero>*:not(.dme-hero-video):not(.dme-video-shade){position:relative!important;z-index:2!important}
+.dme-video-home>.dme-video-shade,.dme-video-directory>.dme-video-shade,.dme-video-learning>.dme-video-shade{background:linear-gradient(90deg,rgba(247,243,237,.91),rgba(247,243,237,.76) 58%,rgba(247,243,237,.58))!important}
+.dme-video-how>.dme-video-shade,.dme-video-compliance>.dme-video-shade{background:linear-gradient(90deg,rgba(37,23,17,.82),rgba(47,27,20,.68) 58%,rgba(47,27,20,.50))!important}
+.dme-video-home{min-height:480px!important}
+.dme-video-how{min-height:390px!important}
+.dme-video-compliance{min-height:390px!important}
+.dme-video-directory{min-height:440px!important}
+.dme-video-learning{min-height:330px!important}
+@media(max-width:760px){
+ .dme-video-hero>.dme-hero-video{object-position:center!important}
+ .dme-video-home>.dme-video-shade,.dme-video-directory>.dme-video-shade,.dme-video-learning>.dme-video-shade{background:rgba(247,243,237,.82)!important}
+ .dme-video-how>.dme-video-shade,.dme-video-compliance>.dme-video-shade{background:rgba(37,23,17,.76)!important}
+ .dme-video-home{min-height:420px!important}
+}
+@media(prefers-reduced-motion:reduce){.dme-video-hero>.dme-hero-video{display:none!important}}
