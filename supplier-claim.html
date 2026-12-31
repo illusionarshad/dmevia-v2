@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F4EF"><meta name="robots" content="noindex,nofollow"><title>Claim a Supplier Listing | DMEvia</title><meta name="description" content="Request control of an existing CMS supplier directory listing on DMEvia."><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="stylesheet" href="assets/dmevia-cinematic.css?v=9.1"><link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0"><link rel="stylesheet" href="assets/dmevia-theme.css?v=6.6"><script src="assets/dmevia-theme-init.js?v=1.0"></script><link rel="stylesheet" href="assets/dmevia-global-header.css?v=1.4"><script src="assets/dmevia-global-header.js?v=1.3" defer></script>
+<style>
+body{font-family:'DM Sans',system-ui,sans-serif}.claim-wrap{width:min(900px,calc(100% - 32px));margin:55px auto 85px}.claim-card{padding:clamp(22px,4vw,42px);border:1px solid #e5d4c5;border-radius:22px;background:rgba(255,250,245,.94);box-shadow:0 18px 60px rgba(80,48,25,.1);color:#3f3028}.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#a64b23}.claim-card h1{font:800 clamp(2rem,4vw,3rem)/1.1 Manrope,sans-serif;margin:12px 0;color:#3b2a21}.claim-card p{color:#66564c;line-height:1.65}.listing{padding:17px 19px;border:1px solid #e8cbb6;border-radius:14px;background:#fff4eb;margin:20px 0}.listing strong{display:block;color:#713718;font-size:1.05rem}.listing small{display:block;color:#705c50;margin-top:5px;line-height:1.6}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field.full{grid-column:1/-1}.field label{display:block;font-size:.8rem;font-weight:800;color:#5a4031;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #ddc9b9;border-radius:10px;background:#fff;color:#3b2a21;font:inherit}.field textarea{min-height:115px;resize:vertical}.hint{font-size:.75rem;color:#78675c;margin-top:6px;line-height:1.5}.claim-button{border:0;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#e86a2c,#a64219);color:white;font-weight:800;cursor:pointer}.claim-button:disabled{opacity:.55;cursor:wait}.message{padding:13px 15px;border-radius:10px;margin:16px 0;line-height:1.5;background:#f7eee6;color:#62412d}.message.error{background:#fff0ed;color:#9f2f25}.message.success{background:#eaf7ef;color:#24613d}.disclaimer{font-size:.78rem;border-left:3px solid #d77842;padding:9px 13px;margin:20px 0;color:#66564c;background:#fff8f2}@media(max-width:600px){.claim-wrap{margin:25px auto 55px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style></head><body>
+<main class="claim-wrap"><section class="claim-card">
+<div class="eyebrow">Supplier ownership request</div><h1>Claim an existing listing</h1>
+<p>Request management access to the CMS supplier listing selected from DMEvia's directory. DMEvia will review your authority before connecting it to your supplier account.</p>
+<div id="message" class="message" role="status" aria-live="polite">Checking your sign-in and listing…</div>
+<div id="listing" class="listing" hidden></div>
+<form id="claimForm" hidden>
+<div class="form-grid">
+<div class="field full"><label for="account">Supplier account *</label><select id="account" required></select><div class="hint">Only approved supplier accounts where you are an active member can submit a claim.</div></div>
+<div class="field"><label for="claimant">Your full name *</label><input id="claimant" maxlength="160" autocomplete="name" required></div>
+<div class="field"><label for="title">Your position / title *</label><input id="title" maxlength="120" placeholder="Owner, operations manager…" required></div>
+<div class="field"><label for="email">Business email *</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div>
+<div class="field"><label for="phone">Business phone *</label><input id="phone" type="tel" maxlength="40" required></div>
+<div class="field full"><label for="basis">Your authority to represent this business *</label><select id="basis" required><option value="">Select one</option><option value="owner">Owner</option><option value="officer">Officer / executive</option><option value="employee">Employee with listing-management authority</option><option value="authorized_agent">Authorized agent</option></select></div>
+<div class="field full"><label for="evidence">Explain how DMEvia can verify your authority *</label><textarea id="evidence" minlength="30" maxlength="3000" placeholder="Describe your role and the supporting evidence or business contact that can independently confirm your authority. Do not include patient information, passwords or sensitive identity documents." required></textarea><div class="hint">Do not upload or enter PHI, passwords, Social Security numbers or full identity-document numbers. A business email address alone does not establish authority.</div></div>
+</div>
+<div class="disclaimer">Approval confirms that DMEvia reviewed the claimant's authority to manage this directory listing. It is not CMS endorsement, Medicare enrollment confirmation, accreditation, or a general compliance certification.</div>
+<button class="claim-button" id="submit" type="submit">Submit claim for review</button>
+</form>
+</section></main>
+<script>
+const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);let cmsRecord=null,user=null;
+function message(text,type=""){const el=$("message");el.textContent=text;el.className="message "+type}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function init(){
+ const params=new URLSearchParams(location.search),providerId=params.get("provider_id"),zip=(params.get("zip")||"").replace(/\D/g,"").slice(0,5);
+ if(!/^\d{1,12}$/.test(providerId||"")||zip.length!==5)throw new Error("The directory listing reference is incomplete. Return to the Supplier Directory and choose Claim this listing again.");
+ const response=await fetch("data/"+zip.slice(0,2)+".json");if(!response.ok)throw new Error("The supplier directory record could not be loaded.");
+ const rows=await response.json();cmsRecord=rows.find(r=>String(r.provider_id)===providerId);
+ if(!cmsRecord)throw new Error("The selected provider was not found in the current directory data.");
+ const name=cmsRecord.businessname||cmsRecord.practicename||"DME supplier";
+ const address=[cmsRecord.practiceaddress1,cmsRecord.practiceaddress2,cmsRecord.practicecity,cmsRecord.practicestate,cmsRecord.practicezip9code].filter(Boolean).join(", ");
+ $("listing").hidden=false;$("listing").innerHTML="<strong>"+esc(name)+"</strong><small>CMS provider ID: "+esc(providerId)+"<br>"+esc(address)+"</small>";
+ const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+ if(!session?.user){location.href="supplier-sign-in.html?mode=login&next="+encodeURIComponent(location.pathname+location.search);return}
+ user=session.user;
+ const {data:members,error:memberError}=await client.from("supplier_account_members").select("account_id,member_role").eq("user_id",user.id).eq("membership_status","active");
+ if(memberError)throw memberError;
+ const ids=(members||[]).map(m=>m.account_id);if(!ids.length)throw new Error("No active supplier account membership was found. Register or contact DMEvia support.");
+ const {data:accounts,error:accountError}=await client.from("supplier_accounts").select("id,legal_business_name,account_status").in("id",ids);
+ if(accountError)throw accountError;
+ const approved=(accounts||[]).filter(a=>a.account_status==="approved");
+ if(!approved.length)throw new Error("Your supplier account must be approved before you can claim a directory listing.");
+ $("account").replaceChildren(...approved.map(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.legal_business_name;$("account").append(o);return o}));
+ $("email").value=user.email||"";$("claimForm").hidden=false;message("Review the selected listing and complete the authority details. Your claim will not publish a badge until DMEvia approves it.");
+}
+$("claimForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("submit");button.disabled=true;button.textContent="Submitting…";
+ try{
+  const {data,error}=await client.functions.invoke("submit-supplier-listing-claim",{body:{
+   account_id:$("account").value,cms_provider_id:String(cmsRecord.provider_id),cms_record:cmsRecord,
+   claimant_name:$("claimant").value.trim(),claimant_title:$("title").value.trim(),
+   business_email:$("email").value.trim(),business_phone:$("phone").value.trim(),
+   authority_basis:$("basis").value,evidence_summary:$("evidence").value.trim()
+  }});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||"The claim could not be submitted.");
+  message("Your claim has been submitted for DMEvia review. No verification badge is displayed until the claim is approved.","success");
+  $("claimForm").hidden=true;
+ }catch(err){message(err.message||"Could not submit your claim. Please try again.","error")}
+ finally{button.disabled=false;button.textContent="Submit claim for review"}
+});
+init().catch(e=>message(e.message||"Unable to load the claim form.","error"));
+</script><script src="assets/dmevia-footer.js?v=2.1"></script></body></html>
