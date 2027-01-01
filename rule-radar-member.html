@@ -137,14 +137,20 @@ async function initialiseMemberArea(){
  const{data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;
  const user=sessionData.session?.user;if(!user){window.location.replace("account.html?mode=login");return}
  document.getElementById("emailLabel").textContent=user.email||"Signed in";
+ const{data:trialRows,error:trialError}=await supabaseClient.rpc("start_dmevia_free_trial");if(trialError)throw trialError;const trial=Array.isArray(trialRows)?trialRows[0]:trialRows;
  const{data:subscriptions,error:subscriptionError}=await supabaseClient.from("subscriptions").select("plan_name,subscription_status,current_period_end,created_at").eq("user_id",user.id).eq("paddle_environment","live").in("subscription_status",["active","trialing","past_due"]).gt("current_period_end",new Date().toISOString()).order("created_at",{ascending:false});
  if(subscriptionError)throw subscriptionError;
- if(!subscriptions||!subscriptions.length){loading.classList.add("hidden");showError("An active Rule Radar subscription was not found for this account. You can review the plans on the Rule Radar page or contact DMEvia if you believe this is an error.");document.getElementById("planLabel").textContent="No active subscription";return}
- const sub=subscriptions[0];document.getElementById("planLabel").textContent=`${sub.plan_name||"Rule Radar"} · ${sub.subscription_status}`;
- document.getElementById("manageBillingBtn").classList.remove("hidden");
+ if(trial&&trial.is_active){
+  document.getElementById("planLabel").textContent="30-Day Free Trial · No card required";
+  const notice=document.createElement("div");notice.className="notice";notice.setAttribute("role","status");notice.textContent=`Your DMEvia free trial is active until ${safeDate(trial.ends_at)}. You have access to published Rule Radar and Learning Hub features during the trial. No payment details are stored and no automatic charge will occur.`;document.querySelector(".status-row").insertAdjacentElement("afterend",notice);
+ }else{
+  if(!subscriptions||!subscriptions.length){loading.classList.add("hidden");showError("Your 30-day free trial has ended and no paid subscription is active. Choose a plan on the Rule Radar page whenever you are ready to continue.");document.getElementById("planLabel").textContent="Trial ended · No paid plan";return}
+  const sub=subscriptions[0];document.getElementById("planLabel").textContent=`${sub.plan_name||"Rule Radar"} · ${sub.subscription_status}`;
+  document.getElementById("manageBillingBtn").classList.remove("hidden");
   if(sub.subscription_status==="past_due"){
    const notice=document.createElement("div");notice.className="notice";notice.setAttribute("role","status");notice.textContent="Your latest subscription payment is being recovered. Your access remains available while Paddle retries payment. Please use Manage billing to update your payment method and avoid interruption.";document.querySelector(".status-row").insertAdjacentElement("afterend",notice);
   }
+ }
  const{data,error:contentError}=await supabaseClient.from("rule_radar_content").select("id,slug,title,category,summary,body,is_published,published_at,source_name,source_url,source_published_at,effective_date,impact_level,jurisdiction,affected_products,recommended_action,update_type,minimum_plan").eq("is_published",true).order("published_at",{ascending:false,nullsFirst:false});
  if(contentError)throw contentError;articles=data||[];
  [...new Set(articles.map(x=>x.category).filter(Boolean))].sort().forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;categoryFilter.append(o)});
