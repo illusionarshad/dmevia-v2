@@ -237,3 +237,11 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Transactional tests temporarily validated only the two fee releases, verified exact A4216/TX/J/OS DMEPOS lookup and E0776/TX/NU/BA PEN lookup, confirmed the overall result remained `not_evaluated`, and rolled back. No CMS release status changed.
 - Edge Function v5 is ACTIVE with JWT verification enabled; deployed source matches GitHub main.
 - Fee schedule amounts remain pricing references only, never coverage or payment determinations.
+
+## MCD Article / NCD / LCD cross-reference reconciliation
+- Current LCD staging: 58 active DME MAC LCD documents; 1,917 HCPCS Level II associations across 1,781 distinct codes; 135 related-article references; 85 related-NCD references; 57 revision-history dates. The LCD/HCPCS association set has no duplicate document/code pairs.
+- Article metadata staging: 1,972 unique article IDs across 1,972 rows; every row has a status and at least one of effective/publication date. Article body text and CPT/ICD coding tables remain excluded.
+- The 135 LCD-to-article references all resolve to an article ID in the current metadata snapshot, but 108 do not match the exact referenced version. These are retained as versioned references, not rewritten to a newer version. A current-latest metadata snapshot is not a full historical article-version archive.
+- NCD staging: 357 document versions and 594 benefit-category rows. All 594 benefit rows link to an existing NCD document; there are no duplicate NCD/document/category rows. Three NCD documents have no benefit-category row in the source. Two documents with coverage-level code `4` remain `unrecognized_code_manual_review`; they are not mapped to a guessed interpretation.
+- Of 85 LCD-to-NCD references, 59 do not match an exact NCD version in the current-latest snapshot; all 59 NCD IDs exist in the snapshot at another version except 26 references whose CMS related-NCD ID is the literal `0` placeholder. These references are retained as references; no version substitution or placeholder resolution is invented.
+- All MCD LCD, Article and NCD releases remain `received`. No MCD coverage narrative, benefit interpretation, article coding crosswalk, or LCD association has been enabled for automated coverage conclusions.
