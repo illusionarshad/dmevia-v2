@@ -216,8 +216,8 @@ Deno.serve(async req => {
         field, value:String(value ?? "").slice(0,80),
       });
     };
-    const isDigits = (v:unknown) => /^\\d+$/.test(String(v ?? ""));
-    const isStamp = (v:unknown) => /^\\d{4}-\\d{2}-\\d{2} /.test(String(v ?? ""));
+    const isDigits = (v:unknown) => /^\d+$/.test(String(v ?? ""));
+    const isStamp = (v:unknown) => /^\d{4}-\d{2}-\d{2} /.test(String(v ?? ""));
     const isHash = (v:unknown) => /^[0-9a-f]{64}$/.test(String(v ?? ""));
     const validateRows = (file:string, rows:Record<string,unknown>[], fields:{name:string,ok:(v:unknown)=>boolean}[]) => {
       rows.forEach((r,i) => fields.forEach(f => {
@@ -227,7 +227,7 @@ Deno.serve(async req => {
     validateRows("article_type_lookup.csv",lookup,[
       {name:"article_type_id",ok:isDigits},
       {name:"description",ok:v=>String(v??"").trim().length>0},
-      {name:"last_updated",ok:v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v??""))},
+      {name:"last_updated",ok:v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v??""))},
       {name:"source_file_sha256",ok:isHash},
     ]);
     for (const group of associations) {
