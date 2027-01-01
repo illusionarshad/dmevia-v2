@@ -73,3 +73,15 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Migration: `supabase/migrations/20270101130000_fail_closed_top_level_prebill_unknown_pa_status.sql`
 - Commit: `7c89243a475f6e9c1b36b5eee1f98011b75e46af`
 - Positive-path tests temporarily changed statuses inside transactions and rolled back. All nine release statuses remain `received` in production.
+
+## PA phase precedence correction
+- Positive-path tests exposed a phase-reporting defect: the evaluator returned the first matching historical phase even when a later nationwide phase had already taken effect.
+- Corrected evaluator to retain the latest effective phase that applies to the state.
+- Transactional regression tests passed:
+  - L0648 / CA / 2022-04-13 -> P1.
+  - L0648 / TX / 2022-07-12 -> P2.
+  - L0648 / TX / 2022-10-10 -> P3.
+  - L0648 / WY / 2022-10-10 -> P3 nationwide.
+- All test release/requirement status changes were rolled back.
+- Migration: `supabase/migrations/20270101131500_select_latest_applicable_cms_pa_phase.sql`
+- Commit: `c652fc6b9df8cc86517b190af8e958771cc526a7`
