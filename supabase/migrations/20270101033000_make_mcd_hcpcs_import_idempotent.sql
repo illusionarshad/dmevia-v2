@@ -1,6 +1,6 @@
 -- Make CMS LCD HCPCS association imports genuinely idempotent.
 -- Source identity is LCD + HCPCS + CMS code version + CMS code group.
-drop index if exists private.dme_mcd_lcd_hcpcs_lcd_document_id_hcpcs_code_code_effective_key;
+alter table private.dme_mcd_lcd_hcpcs drop constraint if exists dme_mcd_lcd_hcpcs_lcd_document_id_hcpcs_code_code_effective_key;
 create unique index if not exists dme_mcd_lcd_hcpcs_source_identity_uidx
  on private.dme_mcd_lcd_hcpcs(lcd_document_id,hcpcs_code,hcpc_code_version,hcpc_code_group);
 
