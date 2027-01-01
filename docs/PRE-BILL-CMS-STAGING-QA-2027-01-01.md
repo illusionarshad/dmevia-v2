@@ -110,3 +110,20 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - CMS MCD downloads page confirms each export ZIP includes its official data dictionary; current snapshot includes latest NCD document versions only. See https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx and https://www.cms.gov/outreach-and-education/mln/educational-tools/mln901347-how-to-mcd/mcd/mcd/chapter_6_downloads/.
 - The available NCD data dictionary describes coverage-level values 1 = full coverage, 2 = restricted coverage, and 3 = no coverage. Code 4 is not defined in the published dictionary. Therefore the two code-4 records correctly remain `unrecognized_code_manual_review`; do not infer a meaning.
 - CMS states NCDs do not contain claims-processing instructions or procedure/diagnosis code lists; they must not be treated as a standalone pre-bill adjudication source.
+
+## Additional pre-bill logic and ingestion security review
+- PA phase evaluator was transaction-tested against the staged L3761 phase record with the PA release/row temporarily marked approved inside a transaction, then rolled back. Results:
+  - Texas on 2027-01-25: `not_required_as_of_date`, with P2 shown as the next phase.
+  - Texas on 2027-01-26: P2 selected.
+  - Florida on 2027-01-26: P2 selected (latest applicable phase, not stale P1).
+  - Oregon on 2027-04-26: P3 nationwide selected.
+  - Rental claim with DOS instead of initial delivery date: `not_evaluated`.
+  - Medicare Advantage: `not_evaluated`, CMS FFS PA logic not applied.
+- All temporary status changes were rolled back. The 82 PA rows remain `unknown`; the PA release remains `received`.
+- Confirmed DME MAC residence map contains 56 state/territory rows, all with contractor assignment; release remains `received`.
+- Found an ingestion-integrity weakness in the deployed Article/NCD metadata Edge Function: it checked only SHA-256 format, not the pinned CMS archive digest. Fixed and deployed version 7. It now rejects any Article or NCD upload unless the archive checksum exactly matches the registered official snapshot:
+  - Article: `5a920f20f372c3b0e4836109bd5fa08a53da003fd810be11e5d1624b7f8cbdd7`
+  - NCD: `ada634dbfde6ca5df094491613473e2f52f6e61bc57dede1b5b320f8ec31e6da`
+- The checksum guard runs before any database RPC or import. Admin JWT and `dmevia_admins.role='admin'` checks remain in place; `verify_jwt=true`. Edge Function v7 is active.
+- Committed the deployed v7 source to `supabase/functions/ingest-cms-mcd-policy-metadata/index.ts` so repository source matches the deployed implementation.
+- All CMS releases remain unapproved. No MCD content has been promoted to coverage logic.
