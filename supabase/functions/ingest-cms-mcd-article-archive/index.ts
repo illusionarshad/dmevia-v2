@@ -207,6 +207,60 @@ Deno.serve(async req => {
       associations.push({rpc:spec.rpc,rows});
     }
 
+    // Mirror every database RPC constraint before the first write. This prevents
+    // a commit from partially loading metadata before an association batch fails.
+    const validationErrors: {file:string,row:number,article:string,field:string,value:string}[] = [];
+    const addValidationError = (file:string,row:number,r:Record<string,unknown>,field:string,value:unknown) => {
+      if (validationErrors.length < 25) validationErrors.push({
+        file, row, article:String(r.article_id||"")+"|"+String(r.article_version||""),
+        field, value:String(value ?? "").slice(0,80),
+      });
+    };
+    const isDigits = (v:unknown) => /^\\d+$/.test(String(v ?? ""));
+    const isStamp = (v:unknown) => /^\\d{4}-\\d{2}-\\d{2} /.test(String(v ?? ""));
+    const isHash = (v:unknown) => /^[0-9a-f]{64}$/.test(String(v ?? ""));
+    const validateRows = (file:string, rows:Record<string,unknown>[], fields:{name:string,ok:(v:unknown)=>boolean}[]) => {
+      rows.forEach((r,i) => fields.forEach(f => {
+        if (!f.ok(r[f.name])) addValidationError(file,i+1,r,f.name,r[f.name]);
+      }));
+    };
+    validateRows("article_type_lookup.csv",lookup,[
+      {name:"article_type_id",ok:isDigits},
+      {name:"description",ok:v=>String(v??"").trim().length>0},
+      {name:"last_updated",ok:v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v??""))},
+      {name:"source_file_sha256",ok:isHash},
+    ]);
+    for (const group of associations) {
+      if (group.rpc === "dmevia_import_mcd_article_hcpcs_batch") {
+        validateRows("article_x_hcpc_code.csv",group.rows,[
+          {name:"article_id",ok:isDigits},{name:"article_version",ok:isDigits},
+          {name:"hcpc_code_id",ok:isDigits},{name:"hcpcs_code_version",ok:isDigits},
+          {name:"hcpcs_code_group",ok:isDigits},{name:"range",ok:v=>["B","E","M","N"].includes(String(v??""))},
+          {name:"last_updated",ok:isStamp},{name:"source_file_sha256",ok:isHash},
+        ]);
+      } else if (group.rpc === "dmevia_import_mcd_article_hcpcs_groups_batch") {
+        validateRows("article_x_hcpc_code_group.csv",group.rows,[
+          {name:"article_id",ok:isDigits},{name:"article_version",ok:isDigits},
+          {name:"hcpc_code_group",ok:isDigits},{name:"last_updated",ok:isStamp},{name:"source_file_sha256",ok:isHash},
+        ]);
+      } else if (group.rpc === "dmevia_import_mcd_article_contractors_batch") {
+        validateRows("article_x_contractor.csv",group.rows,[
+          {name:"article_id",ok:isDigits},{name:"article_version",ok:isDigits},
+          {name:"article_type",ok:isDigits},{name:"contractor_id",ok:isDigits},
+          {name:"contractor_type_id",ok:isDigits},{name:"contractor_version",ok:isDigits},
+          {name:"last_updated",ok:isStamp},{name:"source_file_sha256",ok:isHash},
+        ]);
+      } else if (group.rpc === "dmevia_import_mcd_article_primary_jurisdictions_batch") {
+        validateRows("article_x_primary_jurisdiction.csv",group.rows,[
+          {name:"article_id",ok:isDigits},{name:"article_version",ok:isDigits},
+          {name:"state_id",ok:isDigits},{name:"last_updated",ok:isStamp},{name:"source_file_sha256",ok:isHash},
+        ]);
+      }
+    }
+    if (validationErrors.length) {
+      return reply({error:"CMS Article archive contains rows that would be rejected by database import validation",validation_error_count:validationErrors.length,validation_errors:validationErrors},422);
+    }
+
     const report = {
       dry_run: !commit, dataset:"cms_mcd_current_article", release:RELEASE,
       archive_sha256:actualSha, archive_bytes:bytes.length, checksum_verified:true,
