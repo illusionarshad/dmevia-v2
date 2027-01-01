@@ -186,3 +186,6 @@ Official CMS references:
 - MCD Downloads and data dates: https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx
 - Coverage API documentation: https://api.coverage.cms.gov/docs/swagger/index.html
 - CMS MCD help and resources: https://www.cms.gov/medicare-coverage-database/help/help-and-resources.aspx
+
+- The lookup function also requires a claim-context date. It returns `not_evaluated` for dates before the 2026-12-29 snapshot and while the release is unapproved; it labels a future approved result as a snapshot mapping, not a historical applicability determination.
+- Smoke tests passed for current-date fail-closed behavior, pre-snapshot historical-date rejection, and invalid-state rejection.
