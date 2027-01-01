@@ -35,6 +35,11 @@ details{border-top:1px solid var(--line);padding-top:14px;margin-top:17px}summar
 @media(max-width:440px){main{width:calc(100% - 24px);padding-top:38px}.facts{grid-template-columns:1fr}.panel{padding:17px}.article{padding:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+
+<!-- DMEvia shared production theme -->
+<link rel="stylesheet" href="assets/dmevia-theme.css?v=6.4">
+<link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0">
+<script src="assets/dmevia-theme-init.js?v=1.0"></script>
 </head>
 <body>
 <header class="topbar">
@@ -150,5 +155,7 @@ document.getElementById("manageBillingBtn").addEventListener("click",async()=>{c
 document.getElementById("signOutBtn").addEventListener("click",async()=>{const{error}=await supabaseClient.auth.signOut();if(error){showError("We couldn't sign you out. Please try again.");return}window.location.replace("account.html?mode=login")});
 initialiseMemberArea().catch(error=>{console.error("Rule Radar member area error:",error);showError("We couldn't load the member area. Please refresh the page. If the problem continues, contact DMEvia.")});
 </script>
+
+<script src="assets/dmevia-footer.js?v=2.0"></script>
 </body>
 </html>
