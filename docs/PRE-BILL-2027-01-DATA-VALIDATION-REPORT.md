@@ -135,3 +135,29 @@ The following must be completed before any release is promoted:
 - CMS DMEPOS PA required list: https://www.cms.gov/research-statistics-data-and-systems/monitoring-programs/medicare-ffs-compliance-programs/dmepos/downloads/dmepos_pa_required-prior-authorization-list.pdf
 - CMS DMEPOS PA Operational Guide: https://www.cms.gov/research-statistics-data-and-systems/monitoring-programs/medicare-ffs-compliance-programs/dmepos/downloads/operational-guide-for-dmepos-pa-current.pdf
 - CMS F2F/WOPD list: https://www.cms.gov/files/document/required-face-face-encounter-written-order-prior-delivery-list.pdf
+
+
+## 7. CMS DME MAC beneficiary-state mapping staged
+
+The current CMS Local Coverage Determinations page (last modified 2026-12-29) lists DME MAC assignment by state/territory. CMS separately explains that DMEPOS claims are submitted to the DME MAC serving the beneficiary's permanent residence; this is not the supplier's location.
+
+A new private snapshot was staged as `CMS-DME-MAC-STATE-MAP-2026-12-29`:
+
+- 53 state/territory rows.
+- 53 unique two-letter state/territory codes.
+- Exact match to the 53 state/territory keys in the January 2027 DMEPOS fee schedule.
+- Zero fee-schedule states missing a mapping; zero extra map states.
+- Zero invalid jurisdiction values or missing source URLs.
+- Distribution: A = 12, B = 7, C = 17, D = 17.
+- Contractors are stored as CMS identifies them: Noridian for A/D and CGS for B/C.
+- Release status remains `received`; the snapshot is not approved for operational use.
+
+A private `lookup_dme_mac_jurisdiction` function was added. It requires `service_role`, checks the release is validated, and otherwise returns `not_evaluated`. Grants were verified: anon=false, authenticated=false, service_role=true. A smoke test confirmed the staged release currently returns `not_evaluated`, as intended.
+
+**Important separation:** The DME MAC A/B/C/D assignment is a beneficiary-residence routing concept. It is not the same field as the D/J/L jurisdiction values in the DMEPOS fee schedule. Do not map or substitute one for the other.
+
+Migration: `supabase/migrations/20270101020000_stage_cms_dme_mac_jurisdiction_map.sql`.
+
+CMS references:
+- Current state-to-MAC table: https://www.cms.gov/medicare/coverage/determination-process/local
+- CMS DMEPOS geographic assignment rule: https://www.cms.gov/medicare/coding-billing/medicare-administrative-contractors-macs/provider-assignment
