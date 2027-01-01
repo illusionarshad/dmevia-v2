@@ -315,3 +315,11 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Empty/missing statuses default to `not evaluated`; the overall status and disclaimer remain prominent. This does not alter backend rules, release statuses or subscription checks.
 - Change committed to main as `a3b3de3eb859e0673f53f5ce2f54fdd56ac10543`.
 - Deployment is not yet independently verified: GitHub Actions returned no push workflow run for this commit, and the live page could not be retrieved by the available public web checker. Do not claim the updated UI is live until checked from the hosting provider or browser.
+## Public website smoke tests — 2027-01-01
+- Live public URL returned HTTP 200 and loaded the DMEvia Pre-Bill Intelligence page with the current form, fee jurisdiction/category inputs, corrected limited-check disclaimer, and result summary container.
+- Mobile browser test at 390×844: after the responsive CSS correction, document body scroll width was 375px against a 390px viewport; all visible form controls were 307px wide and within the viewport. No horizontal overflow was reported.
+- Mobile CSS correction committed as `a5f73402e7769496008bc7efc77edfcdbebf4ffc` and confirmed present in the live mobile page.
+- Logged-out synthetic smoke test used non-PHI values A4216 / 2027-01-01 / TX / Original Medicare FFS / Purchase / J / OS. Submission was blocked before backend evaluation with the expected message 'Please sign in to your DMEvia account first.' No browser console/runtime errors were reported.
+- Platform selector interaction passed: selecting NikoHealth changed the workflow guide heading to 'NikoHealth workflow guide'.
+- Rental interaction passed: selecting Rental changed the PA applicability label to 'PA applicability date (initial delivery date)' and made the PA date field editable. Form was not submitted during this test.
+- The logged-out test does not verify paid-subscriber authorization or a successful live Edge Function request; backend and database evaluator tests remain the evidence for those paths. A live subscriber account is not available by owner decision.
