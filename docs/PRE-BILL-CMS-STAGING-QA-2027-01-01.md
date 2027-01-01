@@ -397,3 +397,6 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 ## PA/F2F and DME MAC map data-integrity audit — 2027-01-01
 - Requirement table contains 82 PA and 105 F2F/WOPD rows; every row has an effective date and source URL, and all are marked active. All 82 PA rows have non-empty reconciled phase arrays; zero malformed, empty or unreconciled phase arrays.
 - DME MAC mapping contains 56 unique state/territory entries, including AS, GU and MP; zero invalid two-letter state keys or invalid A-D jurisdiction values.
+## Platform source-link enhancement — 2027-01-01
+- Added official vendor source links to Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy/CareTend workflow guides. Links are created with DOM APIs, `textContent`, and `noopener noreferrer`; no vendor account access is involved.
+- GitHub main commit: `ab669c74b5e042b30d59e1a7699931cf7a0ca6ce`. All three inline scripts pass syntax compilation. Live propagation is pending.
