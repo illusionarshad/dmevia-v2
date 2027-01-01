@@ -400,3 +400,7 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 ## Platform source-link enhancement — 2027-01-01
 - Added official vendor source links to Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy/CareTend workflow guides. Links are created with DOM APIs, `textContent`, and `noopener noreferrer`; no vendor account access is involved.
 - GitHub main commit: `ab669c74b5e042b30d59e1a7699931cf7a0ca6ce`. All three inline scripts pass syntax compilation. Live propagation is pending.
+## Vendor-source links live deployment verification — 2027-01-01
+- Real-browser verification on `https://dmevia.com/pre-bill-intelligence.html` confirms the latest `ab669c74b5e042b30d59e1a7699931cf7a0ca6ce` change is live.
+- Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy selectors each switch correctly and render the expected official vendor link.
+- Platform-neutral guide correctly displays no vendor link. Vendor links open in a new tab with `rel=noopener noreferrer`. No browser errors. The earlier propagation warning is resolved.
