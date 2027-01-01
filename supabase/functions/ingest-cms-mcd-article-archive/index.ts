@@ -234,7 +234,7 @@ Deno.serve(async req => {
       if (group.rpc === "dmevia_import_mcd_article_hcpcs_batch") {
         validateRows("article_x_hcpc_code.csv",group.rows,[
           {name:"article_id",ok:isDigits},{name:"article_version",ok:isDigits},
-          {name:"hcpc_code_id",ok:isDigits},{name:"hcpcs_code_version",ok:isDigits},
+          {name:"hcpc_code_id",ok:v=>/^[A-Z0-9]{5}$/.test(String(v??""))},{name:"hcpcs_code_version",ok:isDigits},
           {name:"hcpcs_code_group",ok:isDigits},{name:"range",ok:v=>["B","E","M","N"].includes(String(v??""))},
           {name:"last_updated",ok:isStamp},{name:"source_file_sha256",ok:isHash},
         ]);
