@@ -292,8 +292,9 @@ Deno.serve(async (req: Request) => {
           return { ...issue, grounded: !quote || htmlGrounded || pdfGrounded };
         });
         const restricted = (model.restricted_content_flags as unknown[]).map(String);
+        const assessmentText = JSON.stringify(assessmentPayload);
         const restrictedMention = /\b(CPT|CDT|UB[\s-]?04)\b/i.test(String(lesson.content_markdown ?? "")) ||
-          questions.some(q => /\b(CPT|CDT|UB[\s-]?04)\b/i.test(String(q.question_text ?? "")));
+          /\b(CPT|CDT|UB[\s-]?04)\b/i.test(assessmentText);
         if (restrictedMention && !restricted.some(x => /CPT|CDT|UB.?04/i.test(x))) {
           restricted.push("CPT/CDT/UB-04 reference detected in lesson or assessment; commercial reuse rights must be confirmed before publication.");
         }
