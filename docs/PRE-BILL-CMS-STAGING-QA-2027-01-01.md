@@ -127,3 +127,10 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - The checksum guard runs before any database RPC or import. Admin JWT and `dmevia_admins.role='admin'` checks remain in place; `verify_jwt=true`. Edge Function v7 is active.
 - Committed the deployed v7 source to `supabase/functions/ingest-cms-mcd-policy-metadata/index.ts` so repository source matches the deployed implementation.
 - All CMS releases remain unapproved. No MCD content has been promoted to coverage logic.
+
+## Database advisor follow-up
+- Added indexes for `dme_hcpcs_requirements.release_id` and `dme_rule_releases.supersedes_release_id` after Supabase performance advisor identified those foreign keys as unindexed.
+- Applied migration `20270101112626_index_prebill_release_foreign_keys`; committed the matching migration file to GitHub. Re-ran the performance advisor: both pre-bill foreign-key findings cleared. The two new indexes currently show as unused because these staging relationships have low/no production query traffic; this is expected at this stage.
+- Security advisor reports RLS-enabled tables in the private schema with no policies. This is intentional for the pre-bill source tables: no client role receives table access; service-role-only RPCs are the controlled ingestion/evaluation path.
+- The remaining public SECURITY DEFINER warning is `public.learning_verify_certificate(uuid)`, which is the existing token-based public certificate verification endpoint. It returns only certificate verification fields for a supplied UUID token and is outside this pre-bill change. No privilege changes were made to avoid breaking certificate verification.
+- Leaked-password protection remains disabled in project Auth settings; this is a project-level setting and was not changed during this pre-bill task.
