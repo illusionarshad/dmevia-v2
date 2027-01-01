@@ -113,9 +113,12 @@ Official API references:
 
 **Licensing incident and current gate (updated 2027-01-02):** The CMS license-agreement endpoint was accessed during the authorization workflow. Its HTTP 200 response explicitly stated that visiting the endpoint constituted acceptance and returned a temporary token. The token was not used, copied into project files, or used to call any Article endpoint; no historical Article retrieval was performed. Because the endpoint stated that acceptance occurred, project records must not claim that no agreement was accepted. This record is factual, not a legal conclusion about enforceability, the identity of the contracting party, or the scope of obligations. Do not request another token, call licensed Article endpoints, retrieve historical versions, redistribute potentially licensed content, or enable Article-derived customer-facing/AI features until qualified counsel has reviewed the complete terms and the acceptance event, and the relevant rights holders/CMS have clarified the planned commercial use in writing or the required licences have been obtained. Preserve the existing data and audit trail pending that review. Continue only independent development and data work demonstrably outside the restricted content.
 
-## Current disposition
+## Current disposition — legal hold enforced (updated 2027-01-02)
 
-- Article release remains `received`; do not approve it.
-- Article tables remain private and isolated from the Pre-Bill orchestrator.
-- Do not add Article-derived automated decisions.
-- Next technical phase, after explicit license acceptance: retrieve only the 108 exact historical versions referenced by the LCD snapshot, validate each returned ID/version/contractor relationship, compare date and revision metadata, and store them in a separately versioned historical staging area. Do not overwrite the current Article snapshot.
+- Article release remains `received`; its separate `automation_approval_status` is `blocked`. Do not approve it.
+- Article/NCD tables remain private and isolated from the Pre-Bill orchestrator.
+- CMS MCD Article archive, Article/NCD metadata and mixed LCD/Article/NCD ingestion Edge Functions are disabled with HTTP 410 responses. The corresponding Article/NCD and related-Article/NCD/revision-history import RPCs no longer grant execute permission to `service_role`; only the database owner retains execute permission.
+- The Pre-Bill administrator UI disables MCD archive and Article/NCD upload, validation and import controls. Existing staged records were preserved and not deleted.
+- The remaining current LCD/HCPCS reference import path is separately gated; its release defaults to `automation_approval_status='blocked'` and cannot be used by Pre-Bill until explicit approval is recorded.
+- Do not retrieve historical Article versions, call licensed Article endpoints, or enable Article-derived customer-facing/AI features until qualified counsel reviews the complete terms and acceptance event, and CMS/relevant rights holders clarify DMEvia's commercial use in writing or the required licences are obtained.
+- Any future technical work must be separately authorized after that review. Preserve the current snapshots and audit trail; do not infer that public download availability grants commercial reuse rights.
