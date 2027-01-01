@@ -316,7 +316,7 @@ Deno.serve(async (req) => {
       if (records.length !== 8929) throw new Error("HCPCS record count mismatch: " + records.length);
       const uniqueHcpcsCodes = new Set(records.map((r) => r.hcpcs_code)).size;
       if (uniqueHcpcsCodes !== 8929) throw new Error("HCPCS uniqueness mismatch: expected 8929 unique procedure codes, found " + uniqueHcpcsCodes);
-      result.datasets.hcpcs = { archive_sha256: HCPCS_SHA, procedure_records: records.length, unique_codes: uniqueHcpcsCodes, sample: records.slice(0, 3).map((r) => ({ code: r.hcpcs_code, short_description: r.short_description })), loaded: 0 };
+      result.datasets.hcpcs = { archive_sha256: HCPCS_SHA, procedure_records: records.length, unique_codes: uniqueHcpcsCodes, sample: records.slice(0, 3).map((r) => ({ code: r.hcpcs_code, short_description: r.short_description })), automation_approval_status: commit ? "blocked" : "not_committed", loaded: 0 };
       if (commit) { await rpc("dmevia_block_dme_release_automation", { p_release_version: HCPCS_RELEASE }); result.datasets.hcpcs.loaded = await importBatches("dmevia_import_hcpcs_batch", HCPCS_RELEASE, records, 500); }
     }
     if (dataset === "both" || dataset === "fees" || dataset === "pen_fees") {
@@ -351,7 +351,7 @@ Deno.serve(async (req) => {
         dme_mac_jurisdictions: parsed.jurisdictions,
         dme_mac_contractor_types: parsed.contractor_types,
         sample: parsed.docs.slice(0, 3).map((x) => ({ lcd_id: x.lcd_id, version: x.lcd_version, title: x.title })),
-        loaded_documents: 0, loaded_associations: 0,
+        loaded_documents: 0, loaded_associations: 0, automation_approval_status: commit ? "blocked" : "not_committed",
       };
       if (commit) {
         await rpc("dmevia_block_dme_release_automation", { p_release_version: MCD_RELEASE });
