@@ -190,6 +190,39 @@ Deno.serve(async (req: Request) => {
     if (!adminRow) return reply({ error: "admin_access_required" }, 403, origin);
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400, origin); }
+    if (body.action === "publish_if_ready" && isUuid(body.course_id)) {
+      const courseId = body.course_id;
+      const { data: dashboard, error: dashboardError } = await admin.rpc("learning_admin_workflow_dashboard", { p_course_id: courseId });
+      if (dashboardError || !dashboard) return reply({ error: "publication_readiness_lookup_failed" }, 500, origin);
+      const semantic = (dashboard.semantic_runs || [])[0];
+      if (!semantic || semantic.prompt_version !== PROMPT_VERSION || semantic.run_status !== "completed" ||
+          semantic.human_confirmation_status !== "not_required" || semantic.all_lessons_approved !== "true" ||
+          Number(semantic.blocker_count) !== 0 || Number(semantic.warning_count) !== 0) {
+        return reply({ error: "current_passing_semantic_review_required" }, 409, origin);
+      }
+      const versions = (dashboard.lessons || []).map((l: Record<string, unknown>) => ({ lesson_id: l.id, version: l.version }))
+        .sort((a: Record<string, unknown>, b: Record<string, unknown>) => String(a.lesson_id).localeCompare(String(b.lesson_id)));
+      const reviewedVersions = (semantic.lesson_versions || []).map((x: Record<string, unknown>) => ({ lesson_id: x.lesson_id, version: x.version }))
+        .sort((a: Record<string, unknown>, b: Record<string, unknown>) => String(a.lesson_id).localeCompare(String(b.lesson_id)));
+      const sources = (dashboard.sources || []).map((s: Record<string, unknown>) => ({
+        id: s.id, lesson_id: s.lesson_id, source_version: s.source_version || null,
+        published_or_effective_date: s.published_or_effective_date || null, valid_through: s.valid_through || null,
+        last_checked_at: s.last_checked_at || null, is_current: s.is_current
+      })).sort((a: Record<string, unknown>, b: Record<string, unknown>) => (String(a.lesson_id) + String(a.id)).localeCompare(String(b.lesson_id) + String(b.id)));
+      const reviewedSources = (semantic.source_snapshot || []).map((s: Record<string, unknown>) => ({
+        id: s.id, lesson_id: s.lesson_id, source_version: s.source_version || null,
+        published_or_effective_date: s.published_or_effective_date || null, valid_through: s.valid_through || null,
+        last_checked_at: s.last_checked_at || null, is_current: s.is_current
+      })).sort((a: Record<string, unknown>, b: Record<string, unknown>) => (String(a.lesson_id) + String(a.id)).localeCompare(String(b.lesson_id) + String(b.id)));
+      if (JSON.stringify(versions) !== JSON.stringify(reviewedVersions) || JSON.stringify(sources) !== JSON.stringify(reviewedSources)) {
+        return reply({ error: "semantic_review_snapshot_stale" }, 409, origin);
+      }
+      const { data: publishResult, error: publishError } = await admin.rpc("learning_auto_publish_validated_course", {
+        p_course_id: courseId, p_semantic_run_id: semantic.id
+      });
+      if (publishError) return reply({ error: "automatic_publication_blocked", detail: publishError.message }, 409, origin);
+      return reply({ success: true, published: publishResult === true, course_id: courseId, semantic_run_id: semantic.id }, 200, origin);
+    }
     if (body.action !== "run_course" || !isUuid(body.course_id)) return reply({ error: "run_course_and_valid_course_id_required" }, 400, origin);
     const courseId = body.course_id;
     const { data: course, error: courseError } = await admin.from("learning_courses")
