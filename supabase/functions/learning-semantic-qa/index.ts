@@ -4,7 +4,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") || "";
 const MODEL = "gpt-6.2-astra";
-const PROMPT_VERSION = "DMEVIA-LEARNING-SEMANTIC-2027-01-02-v1";
+const PROMPT_VERSION = "DMEVIA-LEARNING-SEMANTIC-2027-01-02-v2";
 const ALLOWED_ORIGINS = new Set(["https://dmevia.com", "https://www.dmevia.com", "https://illusionarshad.github.io"]);
 const EXTRA_HOSTS = new Set(["cedi.wellpointfederal.com"]);
 const OUTPUT_SCHEMA = {
@@ -121,7 +121,7 @@ async function fetchSource(rawUrl: string): Promise<Record<string, unknown>> {
   const finalUrl = current.toString();
   if (contentType.includes("application/pdf") || /\.pdf(?:$|[?#])/i.test(finalUrl)) {
     await response.body?.cancel();
-    return { status: "attached_pdf", url: rawUrl, final_url: finalUrl, input_file: { type: "input_file", file_url: finalUrl, filename: (new URL(finalUrl).pathname.split("/").pop() || "official-source.pdf").slice(0, 100) } };
+    return { status: "attached_pdf", url: rawUrl, final_url: finalUrl, input_file: { type: "input_file", file_url: finalUrl } };
   }
   if (!contentType.includes("text/html") && !contentType.includes("text/plain")) {
     await response.body?.cancel();
