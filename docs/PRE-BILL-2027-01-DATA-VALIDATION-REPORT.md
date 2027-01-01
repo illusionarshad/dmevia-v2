@@ -395,3 +395,18 @@ Function privileges were checked: anon=false, authenticated=false, service_role=
 The MCD export used here contains current/latest LCD versions and HCPCS associations, not the full historical LCD version archive or complete coverage criteria. The association table does not provide HCPCS code-effective/end dates; `last_updated` is retained as source metadata only and is not treated as a code-validity interval. A matching LCD/HCPCS association is only a document reference, never a coverage determination. Policy criteria, related articles, NCD interactions, historical version continuity, and any applicable jurisdiction-specific implementation still require separate source validation.
 
 **Disposition:** Structural and association integrity checks passed. The release and state-map release both remain `received`; the evaluator remains fail-closed. No approval or production activation.
+
+
+## 15. Additional CMS MCD relationship inventory
+
+A second pass inspected the full nested CMS CSV archive (31 members) for supporting policy relationships associated with the 58 imported DME MAC LCD versions.
+
+Source rows linked to the 58 LCDs:
+- 135 related-article references, representing 78 distinct article IDs.
+- 85 related-NCD references, representing 30 distinct NCD IDs.
+- 57 LCD revision-history entries.
+- 95 HCPCS code-group metadata rows.
+
+These relationship tables are present in the official archive but were not part of the initial 58-document/1,917-code staging import. The current export does not include the full article document content. The HCPCS code-group paragraph field contains policy HTML and is intentionally not ingested as structured coverage logic.
+
+**Next ingestion boundary:** Preserve article/NCD identifiers and versions, plus revision-history dates, as document relationship metadata only. Do not treat article linkage, NCD linkage, revision summaries or code-group paragraphs as coverage decisions. Retrieve and validate full related document content from the appropriate official CMS document exports before any policy criteria are represented in the checker.
