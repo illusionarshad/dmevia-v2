@@ -245,3 +245,9 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - NCD staging: 357 document versions and 594 benefit-category rows. All 594 benefit rows link to an existing NCD document; there are no duplicate NCD/document/category rows. Three NCD documents have no benefit-category row in the source. Two documents with coverage-level code `4` remain `unrecognized_code_manual_review`; they are not mapped to a guessed interpretation.
 - Of 85 LCD-to-NCD references, 59 do not match an exact NCD version in the current-latest snapshot; all 59 NCD IDs exist in the snapshot at another version except 26 references whose CMS related-NCD ID is the literal `0` placeholder. These references are retained as references; no version substitution or placeholder resolution is invented.
 - All MCD LCD, Article and NCD releases remain `received`. No MCD coverage narrative, benefit interpretation, article coding crosswalk, or LCD association has been enabled for automated coverage conclusions.
+
+## LCD reference evaluator regression
+- Inspected the evaluator: it requires the MCD LCD release and DME MAC state-map release to be separately validated; derives only the DME MAC A-D policy jurisdiction from the approved state map; matches exact HCPCS association; checks LCD active status, jurisdiction scope, original/revision effective dates and end dates; and returns source URLs/version.
+- Transactional test temporarily marked the LCD and DME MAC state-map releases validated, checked A9900/WI against LCD 33312 version 40 effective 2025-10-01, then checked a pre-effective date and confirmed no reference. Both assertions passed; transaction rolled back.
+- The LCD lookup response explicitly says `coverage_determination='not_provided'`; no matching code association is not interpreted as noncoverage.
+- DMEPOS fee jurisdiction D/J/L remains separate and is never derived from the A-D DME MAC policy jurisdiction.
