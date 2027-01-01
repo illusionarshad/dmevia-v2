@@ -339,3 +339,9 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - The deployed public page does not contain the latest result-renderer code from commit 63d0cfd371ba07d54848d8bd2b03b4aeff5658e6 (the renderer signature is absent from the live page). Therefore the newest UI change is in GitHub main but not yet propagated to dmevia.com.
 - Repository metadata reports GitHub Pages enabled. The only workflow currently present under .github/workflows is rule-radar-monitor.yml; there is no site deployment workflow. A push-triggered Actions run for the renderer commit was not found.
 - No production configuration was changed to force a deployment because the active Pages publishing source/build configuration is not exposed through the available repository connection. Confirm the Pages publishing source and latest build status in repository Settings → Pages before making any hosting change.
+## Final live renderer verification — 2027-01-01
+- GitHub Pages settings screenshot confirms publishing from `main` branch, root (`/`), and reports the site deployed moments ago.
+- Fresh cache-busted browser fetch now matches the current main-branch renderer. The nested HCPCS checks and LCD revision fields are present on the live page; the earlier propagation warning is resolved.
+- Synthetic non-PHI form submission through the actual live form/renderer completed. Verified nested HCPCS status, code status, effective date, source version, LCD ID/version/jurisdiction/revision date, fee reference amount, explicit not-evaluated statuses, and official source links with `noopener noreferrer`.
+- Browser console/page errors: none. Mobile viewport 390px: no horizontal overflow.
+- No real customer data, PHI, account credentials or actual claim data were used. This validates frontend rendering only; it does not validate production Edge Function behaviour with an authenticated subscriber.
