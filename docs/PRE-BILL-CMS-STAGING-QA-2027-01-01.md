@@ -374,3 +374,7 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - L3916 P2 boundary: TX returns `not_required_as_of_date` on 2027-01-25 and `prior_authorization_required` on 2027-01-26.
 - L3916 P3 boundary: WA returns `not_required_as_of_date` on 2027-04-25 and `prior_authorization_required` on 2027-04-26.
 - `next_phase` correctly identifies the upcoming phase when the current state is not yet included. These tests confirm inclusive phase start dates and the configured staged state expansion. No data changed.
+## CMS NCD dictionary semantics check — 2027-01-01
+- Official CMS NCD Data Dictionary confirms `NCD_efctv_dt` is required and `NCD_impltn_dt`, `NCD_trmntn_dt`, `itm_srvc_desc`, `indctn_lmtn`, `xref_txt` and `othr_txt` are nullable. The 357 imported NCDs have no missing effective dates; 139 missing implementation dates are permitted by the source schema.
+- CMS defines coverage level codes 1=full coverage, 2=restricted coverage and 3=no coverage. The two source records with code 4 remain explicitly unrecognized/manual-review only; they must not be mapped to any of the three recognized meanings.
+- CMS further explains NCDs do not contain claims-processing instructions or code-level billing guidance. Do not infer claim edits or payment logic from NCD metadata.
