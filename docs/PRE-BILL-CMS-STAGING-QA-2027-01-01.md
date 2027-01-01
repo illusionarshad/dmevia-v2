@@ -173,3 +173,14 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - F2F/WOPD list: all 105 rows have phase/effective-period metadata; all remain requirement_status=`unknown`.
 - MCD source provenance: all 58 LCD, 1,972 Article and 357 NCD rows carry the exact archive checksum recorded in their release metadata; zero per-row checksum mismatches.
 - These checks establish structural integrity and provenance only. They do not establish policy interpretation or justify changing release status from `received`.
+
+## Authenticated Pre-Bill reference orchestration
+- Added `public.dmevia_prebill_reference_check` as a service-role-only orchestrator for the existing HCPCS, PA phase, F2F/WOPD membership and LCD reference evaluators.
+- Added private `dme_prebill_request_log` with RLS enabled and no client policies. The orchestrator enforces a per-user limit of 30 checks/minute and removes request-log rows older than two days.
+- Database function rejects non-service-role execution; explicit grants verified: anon=false, authenticated=false, service_role=true.
+- Required context is validated at both the Edge Function and database boundary. Purchase PA applicability must use DOS; rental PA applicability must use initial delivery date. Missing/null payer, claim, date or basis fields fail closed. Modifier input is capped at eight two-character alphanumeric values.
+- Deployed `evaluate-prebill-reference` Edge Function v2 (ACTIVE, `verify_jwt=true`). It validates the Supabase user token, verifies an active live Basic/Professional/Enterprise subscription, accepts only an allowlist of non-PHI fields, rejects unknown fields, and invokes the service-role-only database orchestrator.
+- Added a limited-beta form to `pre-bill-intelligence.html`. It collects HCPCS, DOS, beneficiary state, payer program, claim type, PA applicability date/basis, F2F/WOPD applicability date and optional modifiers. It does not accept patient names, DOB, MBI, claim number, address or clinical notes.
+- Transaction test against the orchestrator returned `not_evaluated` for HCPCS, PA, F2F/WOPD and LCD, as expected because every relevant release remains `received`. Request log was rolled back and remained empty. Invalid rental PA date-basis was rejected.
+- Verified deployed Edge Function v2 source matches the GitHub repository byte-for-byte.
+- No release was approved and no coverage or payment conclusion was activated.
