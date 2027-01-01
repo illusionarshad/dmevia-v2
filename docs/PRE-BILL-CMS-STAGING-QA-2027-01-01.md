@@ -279,3 +279,8 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Supabase health advisor returned no findings. Performance advisor findings are unrelated existing indexes/foreign keys and were not changed.
 - All fee JSON state maps have exactly 53 keys; no duplicate DMEPOS or PEN composite keys; all 187,514 DMEPOS and 2,650 PEN state-rate values are non-null. Zero amounts are preserved as valid source values, not converted to null.
 - No CMS release status or requirement status was changed by these tests.
+
+## HCPCS effective-date boundary regression — 2027-01-01
+- Transactional tests temporarily validated the January 2027 HCPCS release and confirmed future-add code J0671 is not treated as valid on 2027-03-31 but is valid (limited code-status pass) from 2027-04-01.
+- Confirmed discontinued code J7070 remains valid through its inclusive final date 2027-03-31 and is action-required from 2027-04-01.
+- Tests passed and the temporary release approval was rolled back. HCPCS release remains `received`.
