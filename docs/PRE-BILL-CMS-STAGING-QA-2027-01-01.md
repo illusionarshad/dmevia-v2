@@ -146,3 +146,10 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - The 108 LCD→Article references with missing exact versions all have a matching Article ID in the current-latest Article snapshot (0 missing Article IDs). This is a version mismatch, not a missing article identity. Example: Article 55426 is referenced at multiple historic versions while the current export contains version 132. Preserve the original version reference and expose any current-version link as a separate, explicitly labelled relationship.
 - The 59 LCD→NCD references with missing exact versions split into 33 references whose NCD ID exists at a different current version and 26 references to NCD ID 0, which is absent from the NCD export. Preserve all source keys; do not substitute a different version or silently drop NCD ID 0.
 - NCD benefit-category relationships have zero duplicate (NCD document, benefit-category) keys and zero orphan parent rows.
+
+## Post-deployment verification for metadata ingestion v8
+- Retrieved deployed Edge Function after deployment: version 8, status ACTIVE, `verify_jwt=true`.
+- Compared deployed `index.ts` byte-for-byte with the GitHub `main` source; contents are identical.
+- Retrieved `prebill-admin.html` from GitHub and confirmed the benefit-only NCD payload uses `documents: []`; the former duplicate-document placeholder is absent.
+- Rechecked evaluator permissions: all five private pre-bill evaluators/lookups are executable by `service_role` only; `anon` and `authenticated` cannot execute them.
+- No data import, release approval or production rule activation occurred during this verification.
