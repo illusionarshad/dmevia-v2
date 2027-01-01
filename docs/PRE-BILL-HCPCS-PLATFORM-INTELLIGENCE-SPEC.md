@@ -19,7 +19,7 @@ The rule engine—not an LLM guess—determines flags. It should evaluate:
 1. HCPCS existence, descriptor, status and effective/termination dates from the applicable CMS quarterly HCPCS release.
 2. DMEPOS fee-schedule presence and relevant payment-category/jurisdiction context (not a reimbursement quote unless all necessary inputs and current file support it).
 3. Required Prior Authorization list with phase-specific dates and state scope; evaluate the initial delivery date for rental-series applicability, and apply documented program exclusions and modifier exceptions only when claim context supports them.
-4. Required Face-to-Face Encounter and WOPD list, with item-specific effective periods, removal/reinstatement history, and statutory PMD treatment. Evaluate the encounter window against the written-order date and WOPD against the delivery date; do not infer completion from code presence alone.
+4. Required Face-to-Face Encounter and WOPD list, with item-specific effective periods, removal/reinstatement history, and statutory PMD treatment. Evaluate the encounter window against the written-order date and WOPD against the delivery date; do not infer completion from code presence alone. The PMD statutory requirement predates the 2022 published list; a pre-2022 PMD lookup must not be reported as 'not required' merely because the staged list period has not begun.
 5. Applicable LCD, policy article, Standard Documentation Requirements and DME MAC medical-director articles.
 6. Modifiers, units, frequency, rental/purchase and same/similar considerations only when authoritative, current source data supports a deterministic check.
 7. Payer-specific rules only when a current, identifiable payer policy is available; otherwise clearly mark as not evaluated.
