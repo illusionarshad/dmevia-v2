@@ -229,3 +229,14 @@ Official references:
 - The dictionary is a technical schema guide, not itself evidence that an LCD's criteria are met.
 
 This schema review confirms the safe narrow implementation: metadata and HCPCS Level II identifiers only; no CPT description fields, no article bodies, no clinical narrative, and no automated coverage verdict.
+
+
+### MCD staging import controls and jurisdiction dependency correction
+
+- Registered `CMS-MCD-LCD-2026-12-27` in the private release registry as `received`; the official snapshot metadata is 2026-12-27 data / 2026-12-31 release. No checksum is asserted before downloading the actual archive.
+- Corrected the LCD lookup function to use the existing private `dme_dme_mac_jurisdictions` table and require its own validated release. This removes an earlier unresolved helper-function dependency. The current 53-state mapping release is still `received`, so lookup remains fail-closed.
+- Added service-role-only batch RPCs for LCD document metadata (100 rows/batch) and HCPCS associations (500 rows/batch). HCPCS association RPC rejects numeric CPT identifiers and requires a CMS source URL.
+- Transactional synthetic document and HCPCS association insertion test succeeded and was rolled back. No synthetic records remain.
+- Function permissions remain service-role-only. The MCD release is still `received`; no source rows have been imported or approved.
+
+Next ingestion stage must download the official nested ZIP, pin its SHA-256, inspect the CSV ZIP and exact table headers, and reconcile contractor types/jurisdictions before any rows are committed. It must exclude CPT descriptions and all code identifiers outside the HCPCS Level II pattern.
