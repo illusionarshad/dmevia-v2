@@ -385,3 +385,7 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 ## Private reference-data access audit — 2027-01-01
 - Read-only privilege audit across Pre-Bill reference tables confirms RLS is enabled on all 27 relevant private tables. `anon` and `authenticated` have no direct SELECT privilege; `service_role` has SELECT. The same applies to Article/NCD staging, LCD associations/history, HCPCS, PA/F2F requirements, DMEPOS/PEN fee tables, DME MAC mapping, release/source registries and request-rate log.
 - Private evaluator/lookups and the public orchestrator remain service_role-only; browser requests must pass through the authenticated, subscription-gated Edge Function. No direct database access was granted.
+## Result-card detail expansion — 2027-01-01
+- Expanded the results renderer to show PA phase name/effective date/state scope, PA date basis, manual-review and prepayment-review flags, and the official CMS PA Operational Guide link.
+- Fee cards now show updated amount, original base-year fee, rural indicator, fee jurisdiction/category and modifiers. LCD cards expose the source-file checksum and `coverage_determination=not_provided` where returned.
+- GitHub main commit: `e62ffd1169687bd94d3c39fce0ceacc8fb1ed786`. All three inline scripts pass JavaScript syntax compilation. A cache-busted public raw-HTML check still showed the previous renderer, so deployment propagation for this final UI expansion is pending; do not mark it live until confirmed.
