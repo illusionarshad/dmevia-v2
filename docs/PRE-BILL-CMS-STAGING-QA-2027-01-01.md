@@ -207,3 +207,13 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Added a per-user PostgreSQL transaction advisory lock around the rate-limit count/insert so simultaneous requests cannot race through the 30/minute limit.
 - The v4 Edge Function source is committed in `supabase/functions/evaluate-prebill-reference/index.ts`. The matching database migration is `20270101120429_serialize_prebill_rate_limit_per_user.sql`.
 - Live paid-account end-to-end verification remains pending because the current subscription table contains only sandbox Basic records; no live paid subscription was available for a genuine entitlement test.
+
+## Post-hardening security and orchestration review
+- Rechecked all 17 private DME tables: RLS enabled; anon/authenticated have no SELECT grants; service_role has controlled SELECT access.
+- Rechecked private pre-bill evaluators/lookups: anon/authenticated EXECUTE denied; service_role EXECUTE allowed. Public orchestration RPC is also service_role-only.
+- Confirmed the CMS DME MAC state/territory map contains 56 unique entries and only valid DME MAC jurisdiction values A-D. (These are DME MAC policy jurisdictions, distinct from DMEPOS fee schedule jurisdiction codes D/J/L.)
+- Confirmed DMEPOS fee table has 3,538 unique combinations, all with exactly 53 state/territory rates.
+- Reviewed deployed pre-bill Edge Function source: JWT user validation, live Paddle subscription check for Basic/Professional/Enterprise, active/trialing status, current-period expiry, strict non-PHI input allowlist, request-size cap, date and modifier validation, server-side rate limit, and service-role-only RPC invocation.
+- Confirmed Edge Function v4 is ACTIVE with JWT verification enabled and deployed source byte-for-byte matches GitHub main.
+- Live authenticated paid-account request/response testing is not possible without an account session supplied by the project owner. No test claim or PHI should be used.
+- Live static-page propagation remains unverified; GitHub push workflow runs were not returned for the recent documentation/migration commits.
