@@ -12,8 +12,13 @@ const HCPCS_RELEASE = "CMS-HCPCS-2027-01";
 const FEE_RELEASE = "CMS-DMEPOS-FEE-2027-01";
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "content-type": "application/json", "cache-control": "no-store" } });
 }
 function sha256(bytes: Uint8Array) {
   return crypto.subtle.digest("SHA-256", bytes).then((hash) =>
@@ -141,6 +146,7 @@ async function importBatches(name: string, release: string, rows: any[], size: n
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
   try {
     const bearer = req.headers.get("authorization") || "";
