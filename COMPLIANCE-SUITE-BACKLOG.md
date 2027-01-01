@@ -128,3 +128,6 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - No Pre-Bill or Article compliance logic changed. Release remains `received`, Article staging remains private, and Article-derived decisions remain disabled.
 - Historical-version retrieval is technically supported by the CMS Coverage API's version-specific Article endpoint, but that endpoint requires a license-agreement token. Explicit account-owner review/acceptance of the AMA/ADA/AHA terms is required before calling it. Do not obtain or use the token on the user's behalf.
 - Next gated task: after explicit license acceptance, retrieve and validate the 108 historical Article versions in a separate historical staging area; do not overwrite the Current Article snapshot.
+
+- Post-analysis security recheck (2027-01-02): all six Article staging tables retain RLS; anon/authenticated have no direct SELECT; service_role retains SELECT. All six Article import batch RPCs remain service_role-only. The production `dmevia_prebill_reference_check` function definition has no Article or NCD staging references.
+- Analysis report committed as `docs/CMS-ARTICLE-APPLICABILITY-ANALYSIS.md` (commit `4556845309eaf49d096645a0a514e5671458a201`). Backlog analysis update committed as `f846e141c128d9eef402deff89662180c580aaee`.
