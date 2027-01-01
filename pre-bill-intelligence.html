@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F4EF">
+<meta name="description" content="Independent DME/HME billing workflow intelligence and pre-bill readiness guidance from DMEvia.">
+<title>Pre-Bill Intelligence | DMEvia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F4EF;--ink:#171717;--muted:#665f58;--orange:#E85D2A;--orange2:#F47721;--line:#e8dfd5;--card:#fffdfa;--green:#176b4b;--gold:#8b5b13}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#fff 0,transparent 55%),var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}a{color:inherit}.wrap{width:min(1160px,92%);margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 4%;background:rgba(247,244,239,.9);position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font:800 25px Manrope,sans-serif;letter-spacing:-1.2px;text-decoration:none}.brand b{color:var(--orange)}.nav{display:flex;gap:22px;font-size:13px;color:#554d46}.nav a{text-decoration:none}.nav a:hover{color:var(--orange)}
+.hero{text-align:center;padding:76px 0 50px}.eyebrow{color:var(--orange);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:11px}.hero h1{font:800 clamp(36px,5vw,58px)/1.08 Manrope,sans-serif;letter-spacing:-2px;margin:17px auto;max-width:850px}.hero p{max-width:760px;margin:0 auto;color:var(--muted);line-height:1.8;font-size:15px}
+.pill{display:inline-block;border:1px solid #f0c8b5;background:#fff5ef;color:#a6421d;border-radius:99px;padding:8px 13px;font-size:11px;font-weight:800;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 30px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 12px 35px rgba(45,32,20,.045)}.panel h2{font:750 22px Manrope,sans-serif;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+label{display:block;font-size:12px;font-weight:800;margin:17px 0 7px}select,input{width:100%;border:1px solid #dcd1c6;background:#fff;border-radius:10px;padding:13px 14px;font:inherit;color:var(--ink)}select:focus,input:focus{outline:3px solid #f7c4aa;outline-offset:1px}
+.platforms{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.platform{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;cursor:pointer;transition:.2s}.platform strong{display:block;font-size:14px}.platform span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.platform[aria-pressed=true]{border-color:var(--orange);box-shadow:0 0 0 2px #fce1d4;background:#fff8f4}
+.steps{display:grid;gap:10px;margin-top:18px}.step{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}.num{width:30px;height:30px;border-radius:9px;background:#fff0e8;color:var(--orange);font-weight:900;display:grid;place-items:center}.step strong{font-size:13px}.step p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.checklist{display:grid;gap:10px;margin-top:16px}.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.check input{width:17px;height:17px;margin:1px 0;accent-color:var(--orange);flex-shrink:0}.check span{font-size:12px;line-height:1.55}
+.notice{padding:15px 17px;background:#fff6e8;border-left:3px solid #e5a53c;border-radius:8px;color:#5d4a2c;font-size:12px;line-height:1.65;margin:18px 0}
+.sources{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}.source{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.source a{color:#a6421d;font-size:13px;font-weight:800;text-decoration:none}.source p{font-size:11px;color:var(--muted);line-height:1.55;margin:7px 0 0}
+button.primary{border:0;border-radius:10px;padding:12px 18px;background:var(--orange);color:#fff;font-weight:800;cursor:pointer}button.primary:hover{background:#c94d21}
+footer{text-align:center;padding:30px 15px 42px;color:#766d64;font-size:11px;line-height:1.7}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:52px 0 35px}.nav{gap:12px;font-size:11px}.platforms,.sources{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){header{padding:0 4%;height:66px}.brand{font-size:21px}.nav{gap:9px}.platforms,.sources{grid-template-columns:1fr}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">DME<b>via</b></a><nav class="nav" aria-label="Main navigation"><a href="rule-radar.html">Rule Radar</a><a href="learning-hub.html">Learning Hub</a><a href="dme-suppliers.html">Supplier Directory</a><a href="dashboard.html">Account</a></nav></header>
+<main class="wrap">
+<section class="hero"><span class="pill">INDEPENDENT BILLING WORKFLOW INTELLIGENCE</span><div class="eyebrow">Pre-Bill Intelligence</div><h1>Know what to verify.<br><span style="color:var(--orange)">Know where to look.</span></h1><p>DMEvia helps DME/HME teams organize pre-bill checks and understand how common billing-platform workflows relate to documentation, authorization, delivery and claim readiness.</p></section>
+<section class="grid">
+<div class="panel"><h2>Choose your billing platform</h2><p class="muted">Select the system your team uses. DMEvia will tailor the workflow checklist using publicly documented product capabilities—not assumed access to your software.</p>
+<div class="platforms" role="group" aria-label="Billing platform">
+<button class="platform" data-platform="brightree" aria-pressed="true"><strong>Brightree</strong><span>HME business management & RCM</span></button>
+<button class="platform" data-platform="niko" aria-pressed="false"><strong>NikoHealth</strong><span>Billing rules & claims workflows</span></button>
+<button class="platform" data-platform="dmeworks" aria-pressed="false"><strong>DMEWorks!</strong><span>Claims, remittance & denials</span></button>
+<button class="platform" data-platform="bonafide" aria-pressed="false"><strong>Bonafide / WellSky</strong><span>Intake, billing & documentation</span></button>
+<button class="platform" data-platform="generic" aria-pressed="false"><strong>Other / Not listed</strong><span>Platform-neutral workflow</span></button>
+</div>
+<div class="notice">Platform-specific guidance is independent workflow interpretation. Exact menu names, features and availability may vary by product edition, configuration and vendor updates.</div>
+</div>
+<div class="panel"><h2 id="workflowTitle">Brightree workflow guide</h2><p class="muted" id="workflowIntro">Use these review points alongside your organization's configured Brightree intake, order, documentation and revenue-cycle workflows.</p><div class="steps" id="workflowSteps"></div></div>
+</section>
+<section class="panel">
+<h2>Pre-bill readiness checklist</h2><p class="muted">A staff-controlled checklist for a single order. Do not enter patient names, dates of birth, MBI, claim numbers, clinical notes or other protected health information here.</p>
+<div class="checklist" id="checklist">
+<label class="check"><input type="checkbox"><span>Confirm payer, plan type, member eligibility and coverage effective for the date of service.</span></label>
+<label class="check"><input type="checkbox"><span>Confirm the HCPCS code, descriptor, modifiers, units and date-of-service code validity against current authoritative sources.</span></label>
+<label class="check"><input type="checkbox"><span>Check whether the item is subject to prior authorization and confirm required approval is valid for the item, units and dates.</span></label>
+<label class="check"><input type="checkbox"><span>Review the applicable LCD, policy article, payer policy and documentation criteria for the product and jurisdiction.</span></label>
+<label class="check"><input type="checkbox"><span>Confirm the order/prescription is complete and timing requirements (including WOPD where applicable) are met.</span></label>
+<label class="check"><input type="checkbox"><span>Confirm face-to-face encounter requirements and supporting documentation where applicable.</span></label>
+<label class="check"><input type="checkbox"><span>Verify proof of delivery, delivery date, item/serial details and required signatures where applicable.</span></label>
+<label class="check"><input type="checkbox"><span>Review frequency limits, same/similar considerations, rental history and payer-specific edits where applicable.</span></label>
+<label class="check"><input type="checkbox"><span>Resolve platform validation errors, missing-document alerts and authorization/expiration work queues before submission.</span></label>
+</div>
+<div class="notice"><strong>Important:</strong> This first release is a workflow aid, not an automated claim adjudicator or a code-level coverage determination. A checkmark records your team's review only. Rule-level automated results will be enabled after the official CMS and payer source-data pipeline is validated.</div>
+</section>
+<section class="panel" style="margin-top:20px"><h2>Authoritative reference library</h2><p class="muted">Start with the issuer's current source. Always confirm the applicable payer, jurisdiction and date of service.</p><div class="sources">
+<div class="source"><a href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update" target="_blank" rel="noopener">CMS — HCPCS Quarterly Updates ↗</a><p>Official quarterly HCPCS files and effective dates.</p></div>
+<div class="source"><a href="https://www.cms.gov/medicare/payment/fee-schedules/dmepos/dmepos-fee-schedule" target="_blank" rel="noopener">CMS — DMEPOS Fee Schedule ↗</a><p>Fee schedule files, payment categories, jurisdictions and code descriptions.</p></div>
+<div class="source"><a href="https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/medical-review-and-education/dmepos-order-requirements" target="_blank" rel="noopener">CMS — DMEPOS Order & F2F/WOPD ↗</a><p>Order requirements and consolidated lists for applicable requirements.</p></div>
+<div class="source"><a href="https://www.cms.gov/medicare-coverage-database/" target="_blank" rel="noopener">CMS — Medicare Coverage Database ↗</a><p>Search current LCDs, policy articles and related coverage documents.</p></div>
+</div></section>
+<section class="notice" style="margin-top:20px">DMEvia is an independent product. References to Brightree, NikoHealth, DMEWorks!, Bonafide, WellSky and other third-party products are for identification and workflow guidance only. DMEvia is not affiliated with, endorsed by, sponsored by, or certified by those providers. Product names and marks belong to their respective owners. No third-party account access or live integration is provided by this page.</section>
+</main>
+<footer>© 2027 DMEvia. Independent DME/HME workflow intelligence.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="disclaimer.html">Disclaimer</a></footer>
+<script>
+const guides={
+brightree:{title:"Brightree workflow guide",intro:"Brightree publicly describes workflows spanning intake, eligibility, orders, documentation, billing, claims, denials and collections. Use your configured work queues to verify:",steps:[["Intake & eligibility","Review referral completeness, payer acceptance, eligibility and benefit details for the date of service."],["Order & documentation","Confirm the sales order, prescription, supporting records and any required CMN/order workflow are complete."],["Authorization","Check payer authorization tasks, approved items/units and expiration dates before delivery or billing."],["Delivery & proof","Reconcile delivery status, proof of delivery, signatures and item details against the order."],["Claims & A/R","Review claim edits, rejection worklists, denials, resubmissions and payment posting."]]},
+niko:{title:"NikoHealth workflow guide",intro:"NikoHealth publicly documents billing/RCM, claims, authorizations, configurable billing rules, eligibility, documentation and remittance workflows. Review:",steps:[["Eligibility & intake","Confirm payer eligibility and benefit information before order fulfillment."],["Order requirements","Review product-specific order checklists and payer-specific documentation requirements."],["Authorization","Check authorization status, approved quantities and expiration alerts."],["Billing rules","Review configured payer rules, frequency guidelines, claim validation and exception flags."],["Claims & payment","Reconcile claim status, denials, remittances, underpayments and patient responsibility."]]},
+dmeworks:{title:"DMEWorks! workflow guide",intro:"DMEWorks! publicly describes electronic claims, supporting documentation, reimbursement posting, recurring claims, denials, audits and document imaging. Review:",steps:[["Patient & payer setup","Confirm intake and patient eligibility information are current for the service date."],["Prescription & records","Check prescription/order completeness and that required documents are indexed and retrievable."],["Claim preparation","Review code, modifiers, units and electronic claim edits before transmission."],["Remittance","Reconcile electronic remittance advice and automatically posted reimbursements."],["Denials & audits","Review denial queues, supporting records and audit response documentation."]]},
+bonafide:{title:"Bonafide / WellSky workflow guide",intro:"WellSky describes Bonafide workflows for patient intake, eligibility, payer authorization, documentation, billing/RCM, remittance and API-enabled integrations. Review:",steps:[["Patient intake","Check eligibility responses, payer acceptance and order setup."],["Documentation routing","Confirm required records are received, routed, accessible and linked to the correct order."],["Authorization","Verify payer authorization and applicable product-specific requirements."],["Billing & RCM","Review claim validation, submission, remittance, underpayment alerts and clearinghouse status."],["Delivery & inventory","Reconcile delivered equipment and supporting delivery records with the billed order."]]},
+generic:{title:"Platform-neutral workflow guide",intro:"Use these common control points in your own DME/HME billing system. Confirm exact navigation and field names with your platform administrator.",steps:[["Intake & eligibility","Verify payer, plan, eligibility and benefits for the date of service."],["Order & documentation","Confirm the prescription, clinical support and required forms are complete."],["Authorization","Verify prior authorization status, units, dates and item match."],["Delivery","Reconcile proof of delivery, date, item and signature requirements."],["Claims & follow-up","Review claim edits, submission status, remittance, denials and appeals."]]}
+};
+function render(key){const g=guides[key];document.getElementById("workflowTitle").textContent=g.title;document.getElementById("workflowIntro").textContent=g.intro;document.getElementById("workflowSteps").innerHTML=g.steps.map((s,i)=>'<div class="step"><div class="num">'+(i+1)+'</div><div><strong>'+s[0]+'</strong><p>'+s[1]+'</p></div></div>').join("");document.querySelectorAll(".platform").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.platform===key)));}
+document.querySelectorAll(".platform").forEach(b=>b.addEventListener("click",()=>render(b.dataset.platform)));render("brightree");
+</script>
+</body></html>
