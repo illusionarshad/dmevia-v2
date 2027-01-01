@@ -53,7 +53,7 @@ function parseHcpcs(text: string) {
     const type = line.slice(10, 11);
     if (type === "3") {
       const code = line.slice(0, 5).trim().toUpperCase();
-      if (!/^[A-Z][A-Z0-9]{4}$/.test(code)) continue;
+      if (!/^[A-Z][0-9]{4}$/.test(code)) continue;
       const added = parseDate(line.slice(268, 276));
       const effective = parseDate(line.slice(276, 284));
       const terminated = parseDate(line.slice(284, 292));
@@ -136,7 +136,7 @@ function parseFees(text: string) {
     if (p.length !== 17) throw new Error("Unexpected DMEPOS ASCII record layout");
     const [year, codeRaw, mod1Raw, mod2Raw, jurisdiction, category, status, region, stateRaw, baseRaw, ceilingRaw, floorRaw, updatedRaw, gap, pricing, rural, desc] = p;
     const code = codeRaw.trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9]{4}$/.test(code)) throw new Error("Invalid HCPCS code in DMEPOS fee file");
+    if (!/^[A-Z][0-9]{4}$/.test(code)) throw new Error("Invalid HCPCS Level II code in DMEPOS fee file");
     const state = stateRaw.trim();
     if (!state) throw new Error("Missing state/territory in DMEPOS fee record");
     const key = [code, mod1Raw.trim(), mod2Raw.trim(), jurisdiction.trim(), category.trim()].join("|");
@@ -210,7 +210,9 @@ Deno.serve(async (req) => {
       const archive = await downloadCms(HCPCS_URL, HCPCS_SHA, 25 * 1024 * 1024);
       const records = parseHcpcs(cmsText(archive, "HCPC2027_JAN_ANWEB.txt"));
       if (records.length !== 8929) throw new Error("HCPCS record count mismatch: " + records.length);
-      result.datasets.hcpcs = { archive_sha256: HCPCS_SHA, procedure_records: records.length, unique_codes: new Set(records.map((r) => r.hcpcs_code)).size, sample: records.slice(0, 3).map((r) => ({ code: r.hcpcs_code, short_description: r.short_description })), loaded: 0 };
+      const uniqueHcpcsCodes = new Set(records.map((r) => r.hcpcs_code)).size;
+      if (uniqueHcpcsCodes !== 8929) throw new Error("HCPCS uniqueness mismatch: expected 8929 unique procedure codes, found " + uniqueHcpcsCodes);
+      result.datasets.hcpcs = { archive_sha256: HCPCS_SHA, procedure_records: records.length, unique_codes: uniqueHcpcsCodes, sample: records.slice(0, 3).map((r) => ({ code: r.hcpcs_code, short_description: r.short_description })), loaded: 0 };
       if (commit) result.datasets.hcpcs.loaded = await importBatches("dmevia_import_hcpcs_batch", HCPCS_RELEASE, records, 500);
     }
     if (dataset === "both" || dataset === "fees" || dataset === "pen_fees") {
