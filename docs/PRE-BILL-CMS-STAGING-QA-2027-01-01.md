@@ -292,3 +292,11 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - E0776/TX/NU/BA: exact PEN fee reference found.
 - In all cases, top-level `overall_status` remained `not_evaluated`; fee results did not imply coverage or payment.
 - All temporary release/row approvals were rolled back. No live data status was changed.
+
+## Business-owner sign-off and controlled activation — 2027-01-01
+- DMEvia project owner provided business-owner sign-off in chat on 2027-01-01 and explicitly waived live-subscriber testing because there are no real subscribers yet. No live subscriber account or production paid-user E2E test is claimed.
+- Activated validated operational releases: HCPCS 2027-01, DMEPOS fee schedule 2027-01, PEN fee schedule 2027-01, CMS PA list 2026-07-29, CMS F2F/WOPD list 2026-10-28, CMS MCD LCD snapshot 2026-12-27, and CMS DME MAC state map 2026-12-29.
+- All 82 PA requirements and 105 F2F/WOPD requirements changed from unknown to active following owner sign-off and prior source/date regression testing.
+- Post-activation live DB lookup checks passed: K0856/TX PA returned prior_authorization_required; K0856 F2F/WOPD returned f2f_wopd_listed; A4216/TX/J/OS returned the exact DMEPOS fee reference; E0776/TX/NU/BA returned the exact PEN fee reference. E0601/TX returned the active PAP LCD reference with explicit coverage_determination=not_provided.
+- NCD and Article releases remain received and are not activated. NCD extract has 357 rows but the source narrative fields (item/service description, indications/limitations, other text) are empty; two rows have unrecognized coverage_level_code=4. These require a corrected/expanded source extract and interpretation review before they can support any automated coverage logic. No NCD coverage decision is exposed by this feature.
+- Owner sign-off is product/business authorization. It is not represented as independent legal, clinical, coding or Medicare compliance certification. The product continues to provide source references and pre-bill readiness support, not guaranteed coverage, claim acceptance or payment.
