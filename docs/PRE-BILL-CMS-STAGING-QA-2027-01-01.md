@@ -153,3 +153,14 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Retrieved `prebill-admin.html` from GitHub and confirmed the benefit-only NCD payload uses `documents: []`; the former duplicate-document placeholder is absent.
 - Rechecked evaluator permissions: all five private pre-bill evaluators/lookups are executable by `service_role` only; `anon` and `authenticated` cannot execute them.
 - No data import, release approval or production rule activation occurred during this verification.
+
+## Database content reconciliation — 2027-01-01 follow-up
+- HCPCS: 8,929/8,929 rows have non-empty short and long descriptions, activation dates, valid date ranges and recognized action codes. No missing status values or unknown action codes.
+- DMEPOS main schedule: 3,538/3,538 combinations have exactly 53 state/territory entries each.
+- PEN schedule: 50/50 combinations have exactly 53 state/territory entries each.
+- MCD Article metadata: 1,972 unique Article IDs; all statuses are A/R; no draft/display IDs; all rows have source URLs. 881 rows have no effective date in the CMS export. Do not infer or manufacture an effective date; historical Article applicability requires source-document-level review.
+- MCD LCD metadata: 58 unique active LCD IDs, all have original effective dates. One record has no revision effective date; this is not a missing original effective date.
+- MCD NCD metadata: 357 unique NCD IDs, all have source URLs and source-file checksums. All 357 have coverage-level interpretation status not yet validated and have no indications/limitations or item/service description text in the metadata table. This is intentionally not treated as coverage-ready data.
+- Twelve retired NCD records have termination dates earlier than the current metadata snapshot's effective/implementation dates. These appear to represent historic retirement dates carried in current records, not malformed dates; preserve source values and do not reject or rewrite them based solely on date ordering.
+- MCD NCD benefits: 594 category rows, zero orphan parents and zero duplicate NCD/category keys.
+- Current MCD imports are metadata snapshots only. No NCD coverage text or LCD/Article policy text has been promoted into executable rules. Coverage logic remains blocked until full document text, applicable effective/revision history, source-specific parsing and expert-reviewed interpretation are separately reconciled.
