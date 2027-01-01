@@ -52,3 +52,24 @@ The CMS jurisdiction map correction migration was committed in GitHub:
 `supabase/migrations/20270101012000_complete_cms_dme_mac_territory_map.sql`
 Commit: `2e97da4bc31168a47459268e22db0c2e7e314f20`
 The same correction was applied to Supabase and verified at 56 unique entries.
+
+## Additional evaluator QA and hardening
+- Transactional positive-path tests (all temporary release/requirement status changes rolled back):
+  - PA phased L0648 purchase in Texas: `prior_authorization_required`.
+  - PA L0648 rental with `initial_delivery_date`: `prior_authorization_required`.
+  - PA ST modifier candidate for L0648: `exception_candidate_review`, manual review and 50% prepayment review required.
+  - F2F/WOPD L1833 on 2025-01-01: `not_listed_as_of_date`, with next period 2026-10-28.
+  - F2F/WOPD L1833 on 2026-10-28: `f2f_wopd_listed`.
+  - DMEPOS A4216 / TX / Jurisdiction J / OS: exact fee reference found; no coverage implication.
+  - PEN B4034 / TX / no modifiers: exact PEN fee reference found; no coverage implication.
+- Negative-path tests:
+  - Medicare Advantage PA -> `not_evaluated`.
+  - Rental with date-of-service basis -> `not_evaluated`.
+  - PA requirement status `unknown` -> `not_evaluated`.
+  - F2F requirement status `unknown` -> `not_evaluated`.
+  - Missing DMEPOS jurisdiction -> `not_evaluated`.
+  - Wrong PEN modifier -> `not_evaluated`; no fallback.
+- Additional hardening applied to `private.evaluate_dme_prebill_code`: a PA row with `requirement_status <> 'active'` is now explicitly emitted as `not_evaluated`, rather than a generic warning. A transaction test confirmed the unknown row produces `not_evaluated`; an active row remains a warning pending full claim context.
+- Migration: `supabase/migrations/20270101130000_fail_closed_top_level_prebill_unknown_pa_status.sql`
+- Commit: `7c89243a475f6e9c1b36b5eee1f98011b75e46af`
+- Positive-path tests temporarily changed statuses inside transactions and rolled back. All nine release statuses remain `received` in production.
