@@ -161,3 +161,28 @@ Migration: `supabase/migrations/20270101020000_stage_cms_dme_mac_jurisdiction_ma
 CMS references:
 - Current state-to-MAC table: https://www.cms.gov/medicare/coverage/determination-process/local
 - CMS DMEPOS geographic assignment rule: https://www.cms.gov/medicare/coding-billing/medicare-administrative-contractors-macs/provider-assignment
+
+
+## 8. CMS Medicare Coverage Database (MCD) source discovery
+
+The CMS MCD download page currently reports the weekly snapshot **data as of 2026-12-27, released 2026-12-31**. The current LCD and current Article ZIP exports are now registered in the private source registry and release ledger as staged source records only:
+
+- `CMS-MCD-LCD-2026-12-27`
+- `CMS-MCD-ARTICLE-2026-12-27`
+
+No MCD archive has been downloaded, parsed, or imported yet. Both releases remain `received` with parser version `not_imported`.
+
+Implementation findings from CMS:
+- MCD local-coverage datasets refresh weekly on Thursdays.
+- Current exports include the latest document version; older/retired history needs the separate current-and-retired exports or MCD Archive/API.
+- DME MAC CPT/HCPCS references remain in LCDs; other code types (including ICD-10 and billing/revenue codes) are in Billing and Coding Articles.
+- LCD attachments are not included in the bulk download.
+- Some detailed Coverage API endpoints for LCDs/Articles require a license-agreement token. We must review and comply with the applicable terms before using those endpoints.
+- CMS says DME coverage lookup is state-sensitive; the correct workflow is HCPCS + beneficiary state + matching DME MAC document, then inspect the document's Coding Information and coverage criteria. A document/code association alone is not a coverage determination.
+
+Next implementation gate: inspect CMS data dictionaries and CSV structure, confirm license/terms, then design a versioned document-and-code relationship model that preserves document ID, revision, contractor/jurisdiction, effective dates, retirement dates, code/modifier relationships, and source provenance. Do not interpret free-text clinical criteria as deterministic rules without a separate validated rule extraction and clinical/policy review.
+
+Official CMS references:
+- MCD Downloads and data dates: https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx
+- Coverage API documentation: https://api.coverage.cms.gov/docs/swagger/index.html
+- CMS MCD help and resources: https://www.cms.gov/medicare-coverage-database/help/help-and-resources.aspx
