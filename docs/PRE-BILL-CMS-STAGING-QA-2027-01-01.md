@@ -228,3 +228,12 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - DMEPOS/PEN archive checksum: `8ee53451f4021fa131df09c504d71b97a5b3eff8b95735779adad8e5dd1a0a5c`.
 - Release metadata reports `row_data_loaded=true` for all three. All three remain `validation_status='received'`; this is a staging import, not production approval.
 - No automatic code coverage, fee entitlement, reimbursement or payment determination is enabled by this import.
+
+## DMEPOS and PEN fee lookup integration
+- Added exact CMS DMEPOS and PEN fee-reference calls to the service-role-only pre-bill orchestrator.
+- DMEPOS lookup requires explicit CMS fee jurisdiction D/J/L and category; the system does not infer these from state or from the separate DME MAC A-D policy jurisdiction.
+- PEN lookup uses exact HCPCS + modifier 1 + modifier 2 + state match. Up to two submitted modifiers are used in their entered order; no substitute/fallback modifier combination is selected.
+- UI now exposes optional explicit DMEPOS fee jurisdiction/category fields and explains the D/J/L versus DME MAC A-D distinction. If either required fee context is omitted, DMEPOS returns `not_evaluated`.
+- Transactional tests temporarily validated only the two fee releases, verified exact A4216/TX/J/OS DMEPOS lookup and E0776/TX/NU/BA PEN lookup, confirmed the overall result remained `not_evaluated`, and rolled back. No CMS release status changed.
+- Edge Function v5 is ACTIVE with JWT verification enabled; deployed source matches GitHub main.
+- Fee schedule amounts remain pricing references only, never coverage or payment determinations.
