@@ -32,7 +32,12 @@ function csvFrom(zip: Uint8Array, filename: string, fields: string[]) {
   const allowed = new Set(fields);
   return parseCsv(text, {
     bom: true, skip_empty_lines: true, relax_quotes: false, relax_column_count: false,
-    columns: (headers: string[]) => headers.map(h => allowed.has(h.trim().toLowerCase()) ? h.trim().toLowerCase() : null),
+    columns: (headers: string[]) => {
+      const normalized = headers.map(h => h.trim().toLowerCase());
+      const missing = fields.filter(field => !normalized.includes(field.toLowerCase()));
+      if (missing.length) throw new Error("CMS CSV " + filename + " is missing expected columns: " + missing.join(", "));
+      return normalized.map(h => allowed.has(h) ? h : null);
+    },
   }) as Record<string, string>[];
 }
 function dateOnly(v: string | undefined) {
@@ -90,6 +95,7 @@ Deno.serve(async req => {
 
     const input = await req.json().catch(() => ({}));
     const commit = input.commit === true;
+    const metadataOnly = input.metadata_only === true;
     const response = await fetch(SOURCE_URL, { headers: { "user-agent": "DMEvia-CMS-Article-Importer/1.0" } });
     if (!response.ok) throw new Error("CMS Article archive download failed: HTTP " + response.status);
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -108,9 +114,9 @@ Deno.serve(async req => {
     const nested = outer[nestedName];
 
     const articleSource = csvFrom(nested, "article.csv", [
-      "article_id","article_version","article_type","title","publication_date","effective_date",
-      "article_end_date","status","last_updated","key_article","article_revision_end_date",
-      "date_retired","icd10_document","cms_coverage_policy_reference","display_id",
+      "article_id","article_version","article_type","title","article_pub_date","article_eff_date",
+      "article_end_date","status","last_updated","key_article","article_rev_end_date",
+      "date_retired","icd10_doc","cms_cov_policy","display_id",
     ]);
     const articles: Record<string, unknown>[] = [];
     const articleKeys = new Set<string>();
@@ -140,11 +146,11 @@ Deno.serve(async req => {
       articleKeys.add(key); articleTypeIds.add(type);
       articles.push({
         article_id: id, article_version: version, article_type: type, title: r.title || "",
-        publication_date: dateOnly(r.publication_date), effective_date: dateOnly(r.effective_date),
+        publication_date: dateOnly(r.article_pub_date), effective_date: dateOnly(r.article_eff_date),
         end_date: dateOnly(r.article_end_date), status, last_updated_date: dateOnly(r.last_updated),
-        key_article: truth(r.key_article), article_revision_end_date: dateOnly(r.article_revision_end_date),
-        date_retired: dateOnly(r.date_retired), icd10_document: truth(r.icd10_document),
-        cms_coverage_policy_reference: r.cms_coverage_policy_reference || "",
+        key_article: truth(r.key_article), article_revision_end_date: dateOnly(r.article_rev_end_date),
+        date_retired: dateOnly(r.date_retired), icd10_document: truth(r.icd10_doc),
+        cms_coverage_policy_reference: r.cms_cov_policy || "",
         display_id: "", source_url: articleUrl(id,version), source_file_sha256: SHA,
       });
     }
@@ -262,7 +268,7 @@ Deno.serve(async req => {
     }
 
     const report = {
-      dry_run: !commit, dataset:"cms_mcd_current_article", release:RELEASE,
+      dry_run: !commit, metadata_only:metadataOnly, dataset:"cms_mcd_current_article", release:RELEASE,
       archive_sha256:actualSha, archive_bytes:bytes.length, checksum_verified:true,
       article_documents:articles.length, article_type_lookup_rows:lookup.length,
       article_type_ids_used:[...articleTypeIds].sort(), association_rows:counts,
@@ -278,6 +284,11 @@ Deno.serve(async req => {
       article_type_lookup:await batches("dmevia_import_mcd_article_type_lookup_batch",lookup),
       associations:{} as Record<string,number>,
     };
+    if (metadataOnly) {
+      return reply({...report,dry_run:false,imported:true,loaded,
+        association_import_skipped:true,
+        note:"Article metadata dates and fields were refreshed from the pinned CMS source. Existing association rows were not rewritten."});
+    }
     for (const group of associations) loaded.associations[group.rpc]=await batches(group.rpc,group.rows);
     return reply({...report,dry_run:false,imported:true,loaded});
   } catch (error) {
