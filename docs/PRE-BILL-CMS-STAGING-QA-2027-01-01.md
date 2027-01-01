@@ -193,3 +193,9 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - MCD LCD data: 58 active LCD documents, 1,917 HCPCS associations, zero invalid code shapes, missing source URLs, missing source hashes or missing DME MAC jurisdiction arrays. One active LCD (39591 v11) has no revision-effective date but has an original effective date of 2024-04-07; this is not automatically treated as an error.
 - MCD Article and NCD tables: 1,972 and 357 rows respectively; no missing source URLs or source-file hashes.
 - All nine releases remain received. The checks above are structural spot-checks, not approval evidence. Do not promote any release until independent semantic/source reconciliation and evaluator test suites are complete.
+
+## Partial HCPCS check status hardening
+- Code review found that `private.evaluate_dme_prebill_code` changed its overall status to `warning` whenever a validated HCPCS row existed, even when the separate PA check remained `not_evaluated`. That could make a partial code-set check look more complete than it was.
+- Updated the function so an HCPCS-only result keeps `overall_status='not_evaluated'`; the individual HCPCS check may still report `pass_limited` or `action_required`. PA sub-check remains explicitly `not_evaluated` unless separately validated.
+- Transactional regression test temporarily marked only the HCPCS release validated, verified E0601 returned `overall_status=not_evaluated`, `hcpcs_validity=pass_limited`, and `prior_authorization=not_evaluated`, then rolled back. Production release status remains `received`.
+- Migration: `supabase/migrations/20270101120403_prevent_partial_hcpcs_check_from_reporting_warning.sql`.
