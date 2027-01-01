@@ -1,0 +1,137 @@
+# DMEvia Pre-Bill CMS Data Validation Report
+
+**Date:** 2027-01-01  
+**Environment:** Supabase production project `bqdixzojehjsrjjasudd`  
+**Repository:** `illusionarshad/dmevia-v2`  
+**Scope:** January 2027 CMS HCPCS, DMEPOS fee schedule, PEN fee schedule, PA list and F2F/WOPD list.
+
+## Executive status
+
+The January 2027 HCPCS, DMEPOS and PEN datasets are imported and passed the database integrity checks recorded below. The PA and F2F/WOPD staged lists also passed structural and date-period checks.
+
+**No release has been promoted to `validated`.** All five releases remain `received`; production evaluators and fee lookups correctly return `not_evaluated` until an explicit validation/approval process is completed.
+
+## 1. Imported source datasets
+
+| Dataset | Imported combinations/records | Distinct HCPCS codes | State rows |
+|---|---:|---:|---:|
+| CMS HCPCS Level II, January 2027 | 8,929 procedure records | 8,929 | — |
+| CMS DMEPOS fee schedule, January 2027 | 3,538 fee combinations | 2,127 | 187,514 |
+| CMS PEN fee schedule, January 2027 | 50 fee combinations | 36 | 2,650 |
+
+### Source checksums
+
+- HCPCS ZIP SHA-256: `3431c598c98c8a0821c15e1eb558f4db5dc6adbb9a4382e7a5d1e389bf2106dd`
+- DMEPOS/PEN archive SHA-256: `8ee53451f4021fa131df09c504d71b97a5b3eff8b95735779adad8e5dd1a0a5c`
+
+CMS identifies the January 2027 Alpha-Numeric HCPCS ZIP as the official quarterly update. CMS identifies DME27-A as the January 2027 DMEPOS Fee Schedule. CMS Change Request 14697 states the CY 2027 fee schedule update is effective January 1, 2027, and explicitly includes the separate PEN fee schedule file.
+
+## 2. Database integrity results
+
+### HCPCS
+
+- 8,929 rows and 8,929 distinct codes.
+- All imported codes match the Level II pattern: one letter followed by four digits.
+- No missing short descriptions, action codes or code-status values.
+- No inverted effective date intervals.
+- 1,364 rows have termination dates; date-based status classification was checked separately from action-code meaning.
+- Five discontinued-action records have a last usable date of 2027-03-31 and remain date-valid on 2027-01-01. The termination date is treated as inclusive.
+- 37 additional discontinued-action records terminate on 2026-12-31.
+- Action code `T` is treated as miscellaneous change, not termination.
+- Four newly added codes have future effective dates of 2027-04-01.
+
+The importer was hardened to enforce the strict Level II code pattern and to reject a duplicate/missing HCPCS uniqueness count before import. Git commit: `a9ff61f308162875dd13aceb751ddc09c23466a4`. Supabase Edge Function `ingest-cms-prebill-reference` is active at version 5 with JWT verification enabled.
+
+### DMEPOS fee schedule
+
+- 3,538 fee combinations; 2,127 distinct HCPCS codes.
+- All fee schedule codes match a code in the imported January 2027 HCPCS release.
+- No duplicate composite fee combinations.
+- Every combination has 53 state/territory keys.
+- All combinations use the same complete state/territory key set.
+- No invalid state-key formats.
+- All 187,514 state-level updated fee amounts and base-year fee values are numeric and populated.
+- No negative ceiling/floor values or inverted floor/ceiling pairs.
+- Jurisdiction values are limited to D, J and L; category values are retained as supplied by CMS.
+- The top-level rural indicator is blank in the source rows; state-level rural indicators are preserved in the nested state rates. No unrecognized rural indicator values were found.
+
+### PEN fee schedule
+
+- 50 HCPCS/modifier combinations; 36 distinct HCPCS codes.
+- All PEN codes match the imported January 2027 HCPCS release.
+- No duplicate code/modifier combinations.
+- Every combination has 53 state/territory keys, with the same complete key set.
+- All 2,650 state-level updated fee amounts and original base-year fee values are numeric and populated.
+- Rural indicators are preserved per state; values are blank or R.
+- PEN remains a separate dataset. No DMEPOS jurisdiction or category has been fabricated for PEN rows.
+
+Fee schedule amounts are pricing references only. They do not establish coverage, medical necessity, authorization, claim acceptance or payment.
+
+## 3. PA and F2F/WOPD reference lists
+
+### Prior Authorization
+
+- 82 code records.
+- All 82 have reconciled phase metadata and source citations.
+- 19 codes have multiple phases.
+- All phase metadata uses the CMS operational guide source/version.
+- Phase state/date logic remains separate from the overall CMS list membership.
+- Rental-series applicability requires the initial delivery date; purchase applicability uses date of service.
+- Non-Original-Medicare-FFS programs are not evaluated by this CMS FFS PA evaluator.
+- The ST modifier exception is a manual-review candidate and does not automatically clear PA.
+
+### Face-to-Face / Written Order Prior to Delivery
+
+- 105 current code records.
+- 106 historical effective periods, preserving L1833's removal and reinstatement history.
+- 46 periods are marked statutory PMD.
+- No invalid or overlapping effective periods were found.
+- All 106 periods have source reference, source URL and source version.
+- Historical pre-2022 statutory PMD checks remain fail-closed pending a separate historical statutory rule.
+
+## 4. Fail-closed evaluator smoke tests
+
+With all releases still in `received` state, live database smoke tests were run for:
+
+- HCPCS code/date check.
+- PA phase check.
+- F2F/WOPD membership check.
+- DMEPOS fee lookup.
+- PEN fee lookup.
+
+All five returned `not_evaluated` with the reason that the corresponding CMS release is not yet validated. This is the expected safe behavior.
+
+Private evaluator and fee lookup functions were checked for grants:
+- `anon`: no execute.
+- `authenticated`: no execute.
+- `service_role`: execute permitted.
+
+## 5. Remaining validation gates
+
+The following must be completed before any release is promoted:
+
+1. Independently reconcile parsed HCPCS records and date fields against the CMS archive record layout and selected source records.
+2. Reconcile DMEPOS and PEN state-level fee values against the official source files, including representative code/modifier/state samples.
+3. Validate all CMS state-to-DME MAC jurisdiction relationships from an authoritative source; do not infer jurisdiction from state or supplier location.
+4. Add/validate LCD, policy article and Standard Documentation Requirements matching before any broad coverage-oriented result is produced.
+5. Build and test a single orchestration layer that supplies payer/program, claim type, state, modifier, rental/purchase, initial delivery, order and encounter dates explicitly. Missing required context must remain `not_evaluated`.
+6. Perform regression tests for all date boundaries and source-release transitions.
+7. Complete a separate review of the Supabase security warning for the existing public certificate-verification function; it is unrelated to the CMS imports and was not changed in this validation pass.
+
+## 6. Production safety
+
+- No CMS release was promoted to `validated`.
+- No automated claim adjudication, coverage determination or payment guarantee is enabled.
+- No patient PHI is requested or required by the initial product workflow.
+- No jurisdiction, payer policy or missing requirement is guessed.
+- All source and effective-date details must remain visible with every evaluated result.
+
+## Official source references
+
+- CMS HCPCS Quarterly Update: https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update
+- CMS DMEPOS Fee Schedule Files: https://www.cms.gov/medicare/payment/fee-schedules/dmepos/dmepos-fee-schedule
+- CMS DME27-A (January 2027): https://www.cms.gov/medicare/payment/fee-schedules/dmepos/dmepos-fee-schedule/dme27
+- CMS Change Request 14697 (CY 2027 DMEPOS and PEN update): https://www.cms.gov/files/document/mm-14697-dmepos-fee-schedule-cy-2027-update.pdf
+- CMS DMEPOS PA required list: https://www.cms.gov/research-statistics-data-and-systems/monitoring-programs/medicare-ffs-compliance-programs/dmepos/downloads/dmepos_pa_required-prior-authorization-list.pdf
+- CMS DMEPOS PA Operational Guide: https://www.cms.gov/research-statistics-data-and-systems/monitoring-programs/medicare-ffs-compliance-programs/dmepos/downloads/operational-guide-for-dmepos-pa-current.pdf
+- CMS F2F/WOPD list: https://www.cms.gov/files/document/required-face-face-encounter-written-order-prior-delivery-list.pdf
