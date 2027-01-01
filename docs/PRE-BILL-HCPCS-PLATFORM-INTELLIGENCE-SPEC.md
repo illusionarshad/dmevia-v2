@@ -7,8 +7,9 @@ An independent, source-grounded pre-bill review assistant for DME/HME suppliers.
 ## 1. Core review inputs
 - HCPCS code(s), modifiers (optional), quantity/frequency and rental vs purchase context.
 - Date of service (required for effective-date logic).
-- Payer: Original Medicare, Medicare Advantage, Medicaid (state required), or commercial (payer/plan required).
-- Supplier/service jurisdiction and applicable DME MAC where relevant.
+- Payer: Original Medicare FFS, Medicare Advantage, Medicaid (state required), or commercial (payer/plan required). Do not apply the CMS FFS PA list to Medicare Advantage, VA, IHS, or Part A/B demonstration claims; use a separately verified payer/program rule set or return not evaluated.
+- Supplier/service jurisdiction, beneficiary/item delivery state where applicable, and applicable DME MAC where relevant.
+- For rental-series PA applicability, capture the initial date of delivery; CMS operational guidance uses the initial delivery date to determine whether the PA program applies. Do not rely on date of service alone where it differs from delivery date.
 - Product/therapy category and optional diagnosis context.
 - Platform preference (optional): Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky, CPR+, other, or no platform.
 - Initial release must not request patient name, DOB, MBI, address, medical record, claim number, clinical notes or other PHI.
@@ -17,8 +18,8 @@ An independent, source-grounded pre-bill review assistant for DME/HME suppliers.
 The rule engine—not an LLM guess—determines flags. It should evaluate:
 1. HCPCS existence, descriptor, status and effective/termination dates from the applicable CMS quarterly HCPCS release.
 2. DMEPOS fee-schedule presence and relevant payment-category/jurisdiction context (not a reimbursement quote unless all necessary inputs and current file support it).
-3. Required Prior Authorization list and effective date/jurisdiction.
-4. Required Face-to-Face Encounter and WOPD list, plus statutory item-specific requirements.
+3. Required Prior Authorization list with phase-specific dates and state scope; evaluate the initial delivery date for rental-series applicability, and apply documented program exclusions and modifier exceptions only when claim context supports them.
+4. Required Face-to-Face Encounter and WOPD list, with item-specific effective periods, removal/reinstatement history, and statutory PMD treatment. Evaluate the encounter window against the written-order date and WOPD against the delivery date; do not infer completion from code presence alone.
 5. Applicable LCD, policy article, Standard Documentation Requirements and DME MAC medical-director articles.
 6. Modifiers, units, frequency, rental/purchase and same/similar considerations only when authoritative, current source data supports a deterministic check.
 7. Payer-specific rules only when a current, identifiable payer policy is available; otherwise clearly mark as not evaluated.
@@ -92,8 +93,9 @@ Offer safe outputs such as a generic checklist and de-identified field-mapping t
 ## 8. Acceptance criteria
 - No result can be called “pass” if required source data is missing or stale.
 - Every positive requirement and every warning links to its authority and effective date.
-- Date of service controls which HCPCS and policy version is evaluated.
+- Date of service controls HCPCS status and applicable code-set version. For PA phase logic on rental series, use the initial delivery date as directed by CMS; for F2F/WOPD, evaluate the encounter date relative to the written-order date and the WOPD deadline relative to delivery.
 - PA and F2F/WOPD are independently evaluated; one must not be inferred from the other.
+- PA evaluation must distinguish Original Medicare FFS from Medicare Advantage, VA, IHS and demonstration claims; phased programs must use normalized state/date arrays. Rental-series PA must use initial delivery date. F2F/WOPD checks must separately evaluate encounter timing, order timing and delivery timing.
 - Payer and jurisdiction context are explicit; Medicare policy is never silently applied to commercial/Medicaid plans.
 - Platform guidance contains no unverified menu paths or claims of integration.
 - No PHI fields or patient-level uploads in Phase 1.
