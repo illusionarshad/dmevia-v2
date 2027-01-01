@@ -114,6 +114,8 @@ Deno.serve(async req => {
     ]);
     const articles: Record<string, unknown>[] = [];
     const articleKeys = new Set<string>();
+    const allArticleSourceKeys = new Set<string>();
+    const draftArticleKeys = new Set<string>();
     const articleTypeIds = new Set<string>();
     for (const r of articleSource) {
       const id = (r.article_id || "").trim(), version = (r.article_version || "").trim();
@@ -123,7 +125,6 @@ Deno.serve(async req => {
       }
       if (r.display_id?.trim()) continue;
       if (!["A","R"].includes(status)) continue;
-      const key = id + "|" + version;
       if (articleKeys.has(key)) throw new Error("Duplicate Article ID/version: " + key);
       articleKeys.add(key); articleTypeIds.add(type);
       articles.push({
@@ -180,12 +181,18 @@ Deno.serve(async req => {
     const counts: Record<string,number> = {};
     for (const spec of associationSpecs) {
       const raw = csvFrom(nested,spec.file,spec.fields);
-      const rows = raw.map(spec.map);
-      for (const r of rows) {
-        const key=String(r.article_id)+"|"+String(r.article_version);
-        if (!articleKeys.has(key)) throw new Error(spec.file+" contains orphan Article reference "+key);
+      const eligible: Record<string,string>[] = [];
+      let draftRowsExcluded = 0;
+      for (const r of raw) {
+        const key=(r.article_id||"").trim()+"|"+(r.article_version||"").trim();
+        if (!allArticleSourceKeys.has(key)) throw new Error(spec.file+" contains orphan Article reference "+key);
+        if (draftArticleKeys.has(key)) { draftRowsExcluded++; continue; }
+        if (!articleKeys.has(key)) throw new Error(spec.file+" references non-importable Article "+key);
+        eligible.push(r);
       }
+      const rows = eligible.map(spec.map);
       counts[spec.file]=rows.length;
+      counts[spec.file+"_draft_rows_excluded"]=draftRowsExcluded;
       associations.push({rpc:spec.rpc,rows});
     }
 
