@@ -39,7 +39,7 @@ const cors = (origin: string | null) => ({
   "Content-Type": "application/json", "Cache-Control": "no-store, private", "Vary": "Origin",
   ...(origin && ALLOWED_ORIGINS.has(origin) ? {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-dmevia-automation-key",
     "Access-Control-Allow-Methods": "POST, OPTIONS"
   } : {})
 });
@@ -204,15 +204,25 @@ Deno.serve(async (req: Request) => {
   if (origin && !ALLOWED_ORIGINS.has(origin)) return reply({ error: "origin_not_allowed" }, 403, origin);
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return reply({ error: "server_configuration_error" }, 500, origin);
   const token = (req.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return reply({ error: "authentication_required" }, 401, origin);
+  const automationKey = req.headers.get("x-dmevia-automation-key");
+  if (!token && !automationKey) return reply({ error: "authentication_required" }, 401, origin);
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   try {
-    const { data: authData, error: authError } = await admin.auth.getUser(token);
-    if (authError || !authData?.user) return reply({ error: "invalid_or_expired_session" }, 401, origin);
-    const initiatedBy = authData.user.id;
-    const { data: adminRow, error: adminError } = await admin.from("dmevia_admins").select("user_id").eq("user_id", initiatedBy).maybeSingle();
-    if (adminError) return reply({ error: "admin_lookup_failed" }, 500, origin);
-    if (!adminRow) return reply({ error: "admin_access_required" }, 403, origin);
+    let initiatedBy: string;
+    if (token) {
+      const { data: authData, error: authError } = await admin.auth.getUser(token);
+      if (authError || !authData?.user) return reply({ error: "invalid_or_expired_session" }, 401, origin);
+      initiatedBy = authData.user.id;
+      const { data: adminRow, error: adminError } = await admin.from("dmevia_admins").select("user_id").eq("user_id", initiatedBy).maybeSingle();
+      if (adminError) return reply({ error: "admin_lookup_failed" }, 500, origin);
+      if (!adminRow) return reply({ error: "admin_access_required" }, 403, origin);
+    } else {
+      const { data: validAutomationKey, error: automationError } = await admin.rpc("learning_hub_validate_automation_secret", { p_candidate: automationKey });
+      if (automationError || validAutomationKey !== true) return reply({ error: "automation_authentication_failed" }, 401, origin);
+      const { data: adminRow, error: adminError } = await admin.from("dmevia_admins").select("user_id").limit(1).maybeSingle();
+      if (adminError || !adminRow) return reply({ error: "automation_admin_identity_unavailable" }, 500, origin);
+      initiatedBy = adminRow.user_id;
+    }
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch { return reply({ error: "invalid_json" }, 400, origin); }
     if (body.action === "publish_if_ready" && isUuid(body.course_id)) {
