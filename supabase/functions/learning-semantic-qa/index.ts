@@ -237,7 +237,9 @@ Deno.serve(async (req: Request) => {
         }));
         const model = await callModel(lesson as Record<string, unknown>, sourceRows, fetched, assessmentPayload);
         const retrieved = fetched.filter(s => s.status === "readable" || s.status === "attached_pdf").length;
-        const sourceComplete = sourceRows.length > 0 && retrieved === sourceRows.length && sourceRows.every(s => s.is_current === true);
+        const today = new Date().toISOString().slice(0, 10);
+        const sourceComplete = sourceRows.length > 0 && retrieved === sourceRows.length &&
+          sourceRows.every(s => s.is_current === true || (typeof s.valid_through === "string" && s.valid_through < today));
         const textByUrl = new Map(fetched.filter(s => s.status === "readable").map(s => [String(s.url), String(s.text)]));
         const pdfUrls = new Set(fetched.filter(s => s.status === "attached_pdf").map(s => String(s.url)));
         const claims = (model.claims as Record<string, unknown>[]).map(claim => {
@@ -341,7 +343,7 @@ Deno.serve(async (req: Request) => {
     if (completed) {
       for (const result of lessonResults) {
         const { error } = await admin.from("learning_lessons").update({ regulatory_review_status: result.review_status })
-          .eq("id", result.lesson_id).eq("course_id", courseId).eq("status", "draft");
+          .eq("id", result.lesson_id).eq("course_id", courseId).eq("status", "draft").eq("version", result.version).select("id");
         if (error) return reply({ error: "lesson_review_status_update_failed", run_id: runId }, 500, origin);
       }
     }
