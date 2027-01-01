@@ -343,6 +343,10 @@ Deno.serve(async (req) => {
         loaded_documents: 0, loaded_associations: 0,
       };
       if (commit) {
+        await rpc("dmevia_register_mcd_lcd_archive", {
+          p_release_version: MCD_RELEASE, p_checksum_sha256: digest,
+          p_document_count: parsed.docs.length, p_hcpcs_association_count: parsed.associations.length,
+        });
         result.datasets.mcd_lcd.loaded_documents = await importBatches("dmevia_import_mcd_lcd_documents_batch", MCD_RELEASE, parsed.docs, 100);
         result.datasets.mcd_lcd.loaded_associations = await importBatches("dmevia_import_mcd_lcd_hcpcs_batch", MCD_RELEASE, parsed.associations, 500);
       }
