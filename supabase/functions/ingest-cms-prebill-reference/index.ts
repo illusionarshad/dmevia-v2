@@ -329,7 +329,8 @@ Deno.serve(async (req) => {
       const outer = unzipSync(bytes, { filter: (file) => file.name.toLowerCase().endsWith("current_lcd_csv.zip") });
       const nestedKey = Object.keys(outer).find((k) => k.toLowerCase().endsWith("current_lcd_csv.zip"));
       if (!nestedKey) throw new Error("Nested CMS current_lcd_csv.zip not found");
-      const csvFiles = unzipSync(outer[nestedKey], { filter: (file) => /(?:^|\\/)(lcd\\.csv|lcd_x_hcpc_code\\.csv|lcd_x_contractor\\.csv|contractor\\.csv|contractor_type_lookup\\.csv|dmerc_region_lookup\\.csv)$/i.test(file.name) });
+      const neededCsv = ["lcd.csv","lcd_x_hcpc_code.csv","lcd_x_contractor.csv","contractor.csv","contractor_type_lookup.csv","dmerc_region_lookup.csv"];
+      const csvFiles = unzipSync(outer[nestedKey], { filter: (file) => neededCsv.some((name) => file.name.toLowerCase().endsWith(name)) });
       const parsed = parseMcd(csvFiles);
       result.datasets.mcd_lcd = {
         archive_sha256: digest, archive_bytes: bytes.length,
