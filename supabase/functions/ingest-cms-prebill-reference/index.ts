@@ -324,12 +324,12 @@ Deno.serve(async (req) => {
       if (dataset !== "pen_fees") {
         const parsed = parseFees(cmsText(archive, "DMEPOS27_JAN.txt"));
         if (parsed.rows.length !== 3538 || parsed.sourceRecords !== 187514) throw new Error("DMEPOS record count mismatch: groups=" + parsed.rows.length + ", state_rows=" + parsed.sourceRecords);
-        result.datasets.fees = { archive_sha256: FEE_SHA, fee_combinations: parsed.rows.length, state_records: parsed.sourceRecords, distinct_codes: new Set(parsed.rows.map((r) => r.hcpcs_code)).size, sample: parsed.rows.slice(0, 2).map((r) => ({ code: r.hcpcs_code, jurisdiction: r.jurisdiction_code, category: r.category_code, states: Object.keys(r.state_rates).length })), loaded: 0 };
+        result.datasets.fees = { archive_sha256: FEE_SHA, fee_combinations: parsed.rows.length, state_records: parsed.sourceRecords, distinct_codes: new Set(parsed.rows.map((r) => r.hcpcs_code)).size, sample: parsed.rows.slice(0, 2).map((r) => ({ code: r.hcpcs_code, jurisdiction: r.jurisdiction_code, category: r.category_code, states: Object.keys(r.state_rates).length })), automation_approval_status: commit ? "blocked" : "not_committed", loaded: 0 };
         if (commit) { await rpc("dmevia_block_dme_release_automation", { p_release_version: FEE_RELEASE }); result.datasets.fees.loaded = await importBatches("dmevia_import_fee_batch", FEE_RELEASE, parsed.rows, 100); }
       }
       const pen = parsePenFees(cmsText(archive, "DMEPEN27_JAN.txt"));
       if (pen.rows.length !== 50 || pen.sourceRecords !== 2650 || new Set(pen.rows.map((r) => r.hcpcs_code)).size !== 36) throw new Error("PEN record count mismatch: combinations=" + pen.rows.length + ", state_rows=" + pen.sourceRecords);
-      result.datasets.pen_fees = { archive_sha256: FEE_SHA, fee_combinations: pen.rows.length, state_records: pen.sourceRecords, distinct_codes: new Set(pen.rows.map((r) => r.hcpcs_code)).size, sample: pen.rows.slice(0, 2).map((r) => ({ code: r.hcpcs_code, modifier_1: r.modifier_1, modifier_2: r.modifier_2, states: Object.keys(r.state_rates).length })), loaded: 0 };
+      result.datasets.pen_fees = { archive_sha256: FEE_SHA, fee_combinations: pen.rows.length, state_records: pen.sourceRecords, distinct_codes: new Set(pen.rows.map((r) => r.hcpcs_code)).size, sample: pen.rows.slice(0, 2).map((r) => ({ code: r.hcpcs_code, modifier_1: r.modifier_1, modifier_2: r.modifier_2, states: Object.keys(r.state_rates).length })), automation_approval_status: commit ? "blocked" : "not_committed", loaded: 0 };
       if (commit) { await rpc("dmevia_block_dme_release_automation", { p_release_version: PEN_RELEASE }); result.datasets.pen_fees.loaded = await importBatches("dmevia_import_pen_fee_batch", PEN_RELEASE, pen.rows, 50); }
     }
     if (dataset === "mcd_lcd") {
@@ -351,7 +351,7 @@ Deno.serve(async (req) => {
         dme_mac_jurisdictions: parsed.jurisdictions,
         dme_mac_contractor_types: parsed.contractor_types,
         sample: parsed.docs.slice(0, 3).map((x) => ({ lcd_id: x.lcd_id, version: x.lcd_version, title: x.title })),
-        loaded_documents: 0, loaded_associations: 0, automation_approval_status: commit ? "blocked" : "not_committed",
+        loaded_documents: 0, loaded_associations: 0,
       };
       if (commit) {
         await rpc("dmevia_block_dme_release_automation", { p_release_version: MCD_RELEASE });
