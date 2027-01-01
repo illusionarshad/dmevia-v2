@@ -429,3 +429,36 @@ The HCPCS association unique key was also corrected to the actual CMS source ide
 - Browser parser inline JavaScript syntax checks passed.
 - The updated GitHub Pages deployment is in progress. Relationship metadata has not yet been imported; current related metadata tables remain empty pending the next administrator import.
 - LCD and state-map releases remain `received`; lookup remains fail-closed.
+
+
+## 17. Post-import CMS MCD database reconciliation — 2027-01-01
+
+The administrator's second import reported success. Direct database queries confirm the following persisted counts for release `CMS-MCD-LCD-2026-12-27`:
+
+| Dataset | Expected | Database |
+|---|---:|---:|
+| Active DME MAC LCD documents | 58 | 58 |
+| HCPCS Level II associations | 1,917 | 1,917 |
+| Unique associated HCPCS codes | 1,781 | 1,781 |
+| Related article references | 135 | 135 |
+| Unique article IDs | 78 | 78 |
+| Related NCD references | 85 | 85 |
+| Unique NCD IDs | 30 | 30 |
+| Revision-history dates | 57 | 57 |
+
+Integrity checks:
+- All 58 LCD IDs are unique; all are active, non-proposal documents.
+- All document SHA-256 values match archive checksum `cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587`.
+- Zero invalid HCPCS identifiers, duplicate source identity keys, duplicate article/NCD/revision keys, or orphan relationship rows.
+- Zero missing HCPCS source update dates.
+- Zero invalid CMS source URLs across the four imported data groups.
+- All 58 documents carry the four jurisdiction codes A/B/C/D.
+- HCPCS source version/group/range metadata is populated for every association.
+- Release metadata checksum matches the verified archive checksum.
+
+Security and activation:
+- LCD lookup function privileges: anon=false, authenticated=false, service_role=true.
+- The LCD release remains `received`, not validated or approved. The DME MAC state mapping release also remains `received`.
+- No production activation or coverage determination is enabled by this import.
+
+**Result: database count reconciliation passed.** Structural integrity passed for the staged snapshot. This does not independently validate the substantive coverage criteria or establish coverage for any HCPCS code.
