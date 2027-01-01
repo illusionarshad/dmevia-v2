@@ -86,7 +86,7 @@ function readCmsCsv(zipBytes,fileName,fields){
 }
 function cmsDate(v){
  const s=(v||"").trim().slice(0,10);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(s)||s.startsWith("1900-")||s.startsWith("0000-"))return null;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s.startsWith("1900-")||s.startsWith("0000-"))return null;
  return s;
 }
 function lcdUrl(id,ver){return "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid="+encodeURIComponent(id)+"&ver="+encodeURIComponent(ver);}
@@ -108,7 +108,7 @@ async function parseMcdUpload(file){
  const states=readCmsCsv(nested,"state_lookup.csv",["state_id","state_abbrev"]);
  const regionMap=new Map(regions.map(x=>[x.region_id,(x.description||x.mac_description||"").trim()]));
  const jurisdictionByState={AK:"D",AL:"C",AR:"C",AZ:"D",CA:"D",CO:"C",CT:"A",DC:"A",DE:"A",FL:"C",GA:"C",HI:"D",IA:"D",ID:"D",IL:"B",IN:"B",KS:"D",KY:"B",LA:"C",MA:"A",MD:"A",ME:"A",MI:"B",MN:"B",MO:"D",MS:"C",MT:"D",NC:"C",ND:"D",NE:"D",NH:"A",NJ:"A",NM:"C",NV:"D",NY:"A",OH:"B",OK:"C",OR:"D",PA:"A",PR:"C",RI:"A",SC:"C",SD:"D",TN:"C",TX:"C",UT:"D",VA:"C",VI:"C",VT:"A",WA:"D",WI:"B",WV:"C",WY:"D"};
- const regionOf=x=>(regionMap.get(x.dmerc_rgn)||"").match(/(?:Region|Jurisdiction)\\s*([A-D])/i)?.[1]?.toUpperCase()||null;
+ const regionOf=x=>(regionMap.get(x.dmerc_rgn)||"").match(/(?:Region|Jurisdiction)\s*([A-D])/i)?.[1]?.toUpperCase()||null;
  const contractorMap=new Map(contractors.filter(x=>x.contractor_type_id==="10"&&x.status==="A"&&x.status_flag==="Y"&&regionOf(x)).map(x=>[[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|"),x]));
  const stateMap=new Map(states.map(x=>[x.state_id,x.state_abbrev]));
  const activeStateMap=new Map();
