@@ -216,3 +216,16 @@ Official references:
 - CMS MCD Downloads and licensing terms: https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx
 - CMS LCD Data Dictionary: https://www.cms.gov/medicare-coverage-database/downloads/lcd%20data%20dictionary.pdf
 - CMS Article Data Dictionary: https://www.cms.gov/medicare-coverage-database/downloads/article%20data%20dictionary.pdf
+
+
+### LCD schema details verified against the CMS data dictionary
+
+- LCD primary key: `lcd_id + lcd_version`.
+- Final/retired status is represented by `status` (`A` approved, `R` retired); a non-null `display_id` identifies a Proposed LCD and is excluded from automated references.
+- Document and revision dates are separate: `orig_det_eff_date`, `ent_det_end_date`, `rev_eff_date`, `rev_end_date`, and `date_retired`.
+- `LCD_X_HCPC_CODE` joins by `lcd_id + lcd_version`; it contains a five-digit CPT/HCPCS identifier and separate description fields. The planned parser must select only identifiers matching `^[A-Z][0-9]{4}$` and must not persist `long_description`, `short_description`, or code-group paragraph text.
+- `LCD_X_CONTRACTOR` joins by LCD ID/version and contractor ID/type/version. If more than one contractor is linked, CMS requires using `CONTRACTOR_JURISDICTION` rather than assuming the primary-jurisdiction field.
+- Contractor identity/type and the DME MAC region must be reconciled from the contractor and contractor-type lookup tables. Never infer DME MAC identity from mailing address or supplier location.
+- The dictionary is a technical schema guide, not itself evidence that an LCD's criteria are met.
+
+This schema review confirms the safe narrow implementation: metadata and HCPCS Level II identifiers only; no CPT description fields, no article bodies, no clinical narrative, and no automated coverage verdict.
