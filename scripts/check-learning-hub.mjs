@@ -3,7 +3,7 @@ import vm from "node:vm";
 
 const file = "learning-hub.html";
 const html = fs.readFileSync(file, "utf8");
-const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
 if (!scripts.length) throw new Error("No inline scripts found in Learning Hub page.");
 for (let i = 0; i < scripts.length; i++) {
   const source = scripts[i][1];
