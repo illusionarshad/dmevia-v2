@@ -38,9 +38,15 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const docs = body.documents;
     const associations = body.associations;
+    const relatedArticles = body.related_articles;
+    const relatedNcds = body.related_ncds;
+    const revisionHistory = body.revision_history;
     if (body.archive_sha256 !== EXPECTED_SHA) return reply({ error: "CMS archive SHA-256 mismatch" }, 400);
-    if (!Array.isArray(docs) || docs.length !== 58 || !Array.isArray(associations) || associations.length !== 1917) {
-      return reply({ error: "Expected exactly 58 active DME MAC LCD documents and 1,917 HCPCS associations" }, 400);
+    if (!Array.isArray(docs) || docs.length !== 58 || !Array.isArray(associations) || associations.length !== 1917 ||
+        !Array.isArray(relatedArticles) || relatedArticles.length !== 135 ||
+        !Array.isArray(relatedNcds) || relatedNcds.length !== 85 ||
+        !Array.isArray(revisionHistory) || revisionHistory.length !== 57) {
+      return reply({ error: "CMS MCD source counts mismatch: expected 58 LCDs, 1,917 HCPCS associations, 135 article references, 85 NCD references and 57 revision dates" }, 400);
     }
     if (associations.some((x: any) => !/^[A-Z][0-9]{4}$/.test(x.hcpcs_code || ""))) {
       return reply({ error: "Only HCPCS Level II identifiers are accepted" }, 400);
@@ -71,10 +77,31 @@ Deno.serve(async (req) => {
         p_release_version: RELEASE, p_rows: associations.slice(i, i + 100),
       });
     }
+    let loadedArticles = 0;
+    for (let i = 0; i < relatedArticles.length; i += 100) {
+      loadedArticles += await rpc("dmevia_import_mcd_lcd_related_articles_batch", {
+        p_release_version: RELEASE, p_rows: relatedArticles.slice(i, i + 100),
+      });
+    }
+    let loadedNcds = 0;
+    for (let i = 0; i < relatedNcds.length; i += 100) {
+      loadedNcds += await rpc("dmevia_import_mcd_lcd_related_ncds_batch", {
+        p_release_version: RELEASE, p_rows: relatedNcds.slice(i, i + 100),
+      });
+    }
+    let loadedRevisionDates = 0;
+    for (let i = 0; i < revisionHistory.length; i += 100) {
+      loadedRevisionDates += await rpc("dmevia_import_mcd_lcd_revision_history_batch", {
+        p_release_version: RELEASE, p_rows: revisionHistory.slice(i, i + 100),
+      });
+    }
     return reply({
       imported: true, archive_sha256: EXPECTED_SHA,
       active_dme_mac_lcd_documents: docs.length, loaded_documents: loadedDocs,
       hcpcs_level_ii_associations: associations.length, loaded_associations: loadedAssociations,
+      related_article_references: relatedArticles.length, loaded_related_articles: loadedArticles,
+      related_ncd_references: relatedNcds.length, loaded_related_ncds: loadedNcds,
+      revision_history_dates: revisionHistory.length, loaded_revision_history_dates: loadedRevisionDates,
       release_status: "received",
     });
   } catch (e) {
