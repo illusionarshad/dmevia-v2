@@ -134,3 +134,10 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Security advisor reports RLS-enabled tables in the private schema with no policies. This is intentional for the pre-bill source tables: no client role receives table access; service-role-only RPCs are the controlled ingestion/evaluation path.
 - The remaining public SECURITY DEFINER warning is `public.learning_verify_certificate(uuid)`, which is the existing token-based public certificate verification endpoint. It returns only certificate verification fields for a supplied UUID token and is outside this pre-bill change. No privilege changes were made to avoid breaking certificate verification.
 - Leaked-password protection remains disabled in project Auth settings; this is a project-level setting and was not changed during this pre-bill task.
+
+## NCD metadata batch accounting correction
+- Review of `prebill-admin.html` found that each NCD benefit-category batch resent the first NCD document as a placeholder because the Edge Function required a non-empty document array. That caused unnecessary duplicate upserts and could inflate the reported document-write count.
+- Corrected the flow: NCD requests may now contain zero document rows when they contain benefit-category rows; the Edge Function skips the document RPC for an empty document batch. The admin page now sends `documents: []` for benefit-only batches.
+- Article requests still require 1-100 document rows. NCD requests require at least one document or benefit row. The exact pinned archive checksum and administrator checks remain enforced.
+- Deployed `ingest-cms-mcd-policy-metadata` version 8 (ACTIVE, JWT verification enabled) and committed matching source and admin-page changes to GitHub.
+- No CMS data was re-imported as part of this code correction; existing staging row counts are unchanged.
