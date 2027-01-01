@@ -240,3 +240,22 @@ This schema review confirms the safe narrow implementation: metadata and HCPCS L
 - Function permissions remain service-role-only. The MCD release is still `received`; no source rows have been imported or approved.
 
 Next ingestion stage must download the official nested ZIP, pin its SHA-256, inspect the CSV ZIP and exact table headers, and reconcile contractor types/jurisdictions before any rows are committed. It must exclude CPT descriptions and all code identifiers outside the HCPCS Level II pattern.
+
+
+## 10. CMS MCD archive and association schema refinements
+
+The live CMS MCD Downloads page was rechecked. It confirms:
+- Current LCD export: approximately 40 MB, data as of 2026-12-27, released 2026-12-31.
+- The archive contains an MDB, a separate CSV ZIP, Read Me and Data Dictionary.
+- CSV files are one per Access table and include raw embedded HTML.
+- Current LCD exports contain only the latest version of each document; older versions require the MCD Archive.
+- CMS updates the datasets weekly on Thursdays.
+
+The CMS LCD Data Dictionary was reviewed further. Two important implementation corrections were made:
+
+1. LCD-to-HCPCS association rows do **not** provide code-effective and code-end dates. They provide `hcpc_code_version`, `hcpc_code_group`, `last_updated`, and `range`. The private association table and import RPC now preserve these actual source fields. The evaluator no longer treats the association's last-updated date as a code validity interval.
+2. CMS explicitly instructs that when an LCD has multiple linked contractors, jurisdiction must be derived from `CONTRACTOR_JURISDICTION`; when it has one linked contractor, use `LCD_X_PRIMARY_JURISDICTION`. The DME contractor must be identified by contractor type and its DMERC region field, not contractor name or mailing address. This crosswalk is mandatory before a document can be treated as DME MAC-specific.
+
+Migration `20270101025000_align_mcd_hcpcs_association_schema.sql` was applied successfully. The LCD reference function was retested and still returns `not_evaluated` while the LCD release is unvalidated. Lookup permissions remain anon=false, authenticated=false, service_role=true.
+
+**Still pending:** The 40 MB CMS ZIP has not been downloaded in this runtime, its SHA-256 is not yet pinned, its nested CSV ZIP has not been parsed, and no LCD rows have been imported. No dataset is approved based on schema review alone.
