@@ -67,3 +67,5 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Live site verification: the public Pre-Bill page (HTTP 200) now displays the CPR+ legacy selector and WellSky transition link. The public Pre-Bill admin page (HTTP 200) now correctly says NCD import is metadata-only and does not import narrative text or coding crosswalks.
 - Dynamic guide script syntax check passed. Paid-subscriber tests remain deferred until first real subscriber.
 - Latest results UI expansion is now live and verified: PA phase/state/date-basis and exception-review flags, official PA guide link, fee amount/base-year/rural/category/jurisdiction/modifier context, and LCD source checksum/coverage disclaimer.
+
+- Official vendor source links are being added to each platform workflow guide (Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy/CareTend); code syntax passes, live propagation pending.
