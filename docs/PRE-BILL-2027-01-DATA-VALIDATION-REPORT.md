@@ -369,3 +369,29 @@ The administrator browser-side import completed. Direct Supabase database querie
 Every imported document is attached to the expected release. Every association joins to a staged LCD document. The release metadata records the archive checksum, source counts, CMS data-as-of date and that CPT descriptions were excluded.
 
 **Disposition:** Database staging import and count/integrity verification passed. The release remains `received`. No promotion, public checker activation or production approval was performed. Remaining policy-semantic validation (jurisdiction-specific applicability, LCD revision/effective periods, article relationships and rule interpretation) is still required before any evaluator can rely on these references.
+
+
+## 14. CMS MCD policy-reference semantic checks — staging only
+
+Additional database checks were run after staging import:
+
+- All 58 LCDs have an effective-date basis (original effective date or revision effective date).
+- No inverted determination periods or revision periods.
+- No revision end date without a revision start date.
+- All 58 records carry the four DME MAC jurisdictions A/B/C/D, consistent with the CMS contractor links represented in this source snapshot.
+- All 1,781 unique associated HCPCS codes are present in the staged January 2027 CMS HCPCS master.
+- All association rows retain non-null HCPCS version, code group, source last-updated date/range fields.
+- All 1,917 associations use source range flag `N`; no duplicate association groups.
+- No missing source URLs or source checksum mismatches.
+
+### Fail-closed evaluator verification
+
+The MCD lookup function was invoked under a simulated service-role context for HCPCS E1390, Texas, DOS 2027-01-01. It correctly returned `not_evaluated` because the MCD release remains `received`. The state-to-DME-MAC mapping release also remains `received`, not `validated`.
+
+Function privileges were checked: anon=false, authenticated=false, service_role=true.
+
+### Important semantic boundary
+
+The MCD export used here contains current/latest LCD versions and HCPCS associations, not the full historical LCD version archive or complete coverage criteria. The association table does not provide HCPCS code-effective/end dates; `last_updated` is retained as source metadata only and is not treated as a code-validity interval. A matching LCD/HCPCS association is only a document reference, never a coverage determination. Policy criteria, related articles, NCD interactions, historical version continuity, and any applicable jurisdiction-specific implementation still require separate source validation.
+
+**Disposition:** Structural and association integrity checks passed. The release and state-map release both remain `received`; the evaluator remains fail-closed. No approval or production activation.
