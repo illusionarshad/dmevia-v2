@@ -193,3 +193,22 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Corrected C3-L01's stale PMD LCD description: CMS LCD L33789 v49 became effective December 20, 2026 and is now in effect; v38 ended December 19, 2026. Updated the lesson and its source-register metadata. CMS primary source confirms the effective date and current status.
 - Added GitHub Actions checks for Learning Hub inline JavaScript syntax and Deno type-checks of semantic QA/admin-preview functions. A prior run passed both checks and GitHub Pages build; the latest commit's checks are in progress.
 - Remaining execution dependency: the semantic reviews themselves must be triggered with an authenticated DMEvia admin session from the Learning Hub admin panel. The current chat connection has no admin JWT, so no model run has been fabricated or recorded. C3/C4 remain safely unpublished until the full two-layer validation passes.
+## Pre-Bill source-approval audit — 2027-01-02
+
+- Found a release-state defect: several CMS releases had `validation_status='validated'` even though their own validation notes explicitly said they were staging-only, awaiting independent full validation, or not approved for automated evaluation. Pre-Bill helper functions were checking structural validation alone.
+- Added `automation_approval_status` as a separate fail-closed gate (`blocked` by default) with scope, approver, timestamp and notes fields. Updated HCPCS, PA, F2F/WOPD, MCD LCD, DMEPOS fee and PEN fee lookups to require explicit automation approval as well as structural validation. All existing releases remain blocked; no release was approved.
+- Updated import flows so a source re-import resets any prior automation approval. Verified the reset RPC in a rolled-back test transaction. A non-PHI SQL test of the Pre-Bill evaluator now returns `not_evaluated` with the explicit reason that source releases are not approved for automated evaluation.
+- This preserves the existing Pre-Bill boundary: no CMS Article/NCD staging data is used by the evaluator; no coverage, medical-necessity or payment decision is made.
+
+## CMS MCD Article/NCD legal-hold enforcement — 2027-01-02
+
+- Paused the CMS MCD Article archive, Article/NCD metadata and mixed LCD/Article/NCD archive Edge Functions with HTTP 410 responses. Existing staged data was not deleted and remains private.
+- Disabled the corresponding Pre-Bill admin UI upload/validation controls and removed direct Article/NCD ZIP download links. The page now states that imports are paused pending counsel and rights-holder review.
+- Revoked `service_role` execute permission on all Article/NCD metadata import RPCs and LCD-related Article/NCD/revision-history import RPCs. Verified only the database owner retains execute permission. Current LCD document/HCPCS metadata ingestion remains separately staged and blocked from automated use.
+
+## Learning Hub semantic QA execution blocker — 2027-01-02
+
+- Deterministic QA now passes for both C3 and C4 after unpublishing their associated assessments and questions as well as the courses and lessons. All content remains draft.
+- The new AI semantic QA function and scheduler executed successfully through authentication and persistence, but the OpenAI Responses API returned HTTP 429 `insufficient_quota` / `credit_balance_exhausted`. No lesson passed semantic review and neither course was republished.
+- Paused the semantic QA cron schedule to prevent repeated failed calls. The admin UI also backs off after a recent quota failure. The request-sync job remains active. Once API credits are available, the semantic scheduler can be re-enabled and C3/C4 can be reviewed automatically.
+- This is the only current execution dependency: add credits to the OpenAI API project used by DMEvia (or supply a funded API key). No key or token needs to be pasted into chat.
