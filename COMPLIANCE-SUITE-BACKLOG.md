@@ -168,3 +168,16 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Added the shared warm DMEvia theme and shared footer assets to rule-radar-member.html and rule-radar-admin.html, preserving their existing account, billing and review actions. Landing page already references the shared theme/header/footer assets.
 - No changes were made to subscription entitlements, Paddle events, Pre-Bill logic, CMS Article/NCD staging, or restricted content.
 - Remaining Rule Radar work: browser-verify the new member/admin presentation at desktop and mobile widths; add an automated CI run for the monitor regression tests; inspect the full pricing/checkout configuration against the live Paddle plan mapping; review source freshness for every published item before expanding categories.
+## Paddle webhook request-boundary hardening — 2027-01-02
+
+- Read-only review of the live Paddle webhook found that the public endpoint read the entire unauthenticated request body with req.text() before signature verification, without a size bound.
+- Added a streaming 1,000,000-byte cap that rejects oversized bodies with HTTP 413 and cancels the stream immediately; normal raw-body signature verification, 5-second timestamp tolerance, environment-specific secrets, idempotent event processing and subscription ownership checks remain unchanged.
+- Added the deployed function source to supabase/functions/paddle-webhook/index.ts so the production implementation is version-controlled.
+- Deployed paddle-webhook v26 with verify_jwt=false (Paddle signature verification remains the endpoint's authentication mechanism). Deployment SHA: 97af3cbe582014676acf0d63e2f08c0001ffa4e8975be09615d968bb6c249fcd. Repository commit: d71c1aefb2ecda7d641a460437cfa9e4a6c8bb82.
+- Deployment was confirmed active and the deployed source contains the streaming limit and 413 response. A live signed Paddle delivery test was not run, to avoid creating or replaying a billing event.
+
+## Rule Radar regression CI — 2027-01-02
+
+- Added a GitHub Actions workflow to compile the Rule Radar monitor and run its URL-boundary regression tests on relevant pushes and pull requests.
+- First run completed successfully: Python 3.12 setup, dependency install, monitor compilation and all regression tests passed.
+- Workflow run: https://github.com/illusionarshad/dmevia-v2/actions/runs/53199973833.
