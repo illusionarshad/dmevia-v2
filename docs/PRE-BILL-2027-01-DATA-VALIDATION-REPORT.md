@@ -410,3 +410,22 @@ Source rows linked to the 58 LCDs:
 These relationship tables are present in the official archive but were not part of the initial 58-document/1,917-code staging import. The current export does not include the full article document content. The HCPCS code-group paragraph field contains policy HTML and is intentionally not ingested as structured coverage logic.
 
 **Next ingestion boundary:** Preserve article/NCD identifiers and versions, plus revision-history dates, as document relationship metadata only. Do not treat article linkage, NCD linkage, revision summaries or code-group paragraphs as coverage decisions. Retrieve and validate full related document content from the appropriate official CMS document exports before any policy criteria are represented in the checker.
+
+
+## 16. CMS LCD relationship metadata staging extension
+
+The import pipeline now stages relationship identifiers and revision dates separately from policy content:
+
+- `private.dme_mcd_lcd_related_articles`: 135 references (78 distinct article IDs), retaining article ID/version, related order, contractor ID and source update date.
+- `private.dme_mcd_lcd_related_ncds`: 85 references (30 distinct NCD IDs), retaining NCD ID/version and source update date.
+- `private.dme_mcd_lcd_revision_history`: 57 revision dates and sequence numbers. CMS revision narrative HTML is deliberately excluded.
+
+The new tables have RLS enabled, no anon/authenticated privileges, and service-role-only import RPCs. All three RPCs were exercised with synthetic rows inside a transaction and rolled back; no synthetic data remains.
+
+The HCPCS association unique key was also corrected to the actual CMS source identity (LCD + HCPCS + HCPCS code version + code group), making repeat imports idempotent despite null code-effective-date fields. The migration applied successfully.
+
+- Supabase MCD upload Edge Function version 3 is active with JWT verification.
+- Browser parser now checks exact counts: 58 LCDs, 1,917 HCPCS associations, 135 article refs, 85 NCD refs and 57 revision dates.
+- Browser parser inline JavaScript syntax checks passed.
+- The updated GitHub Pages deployment is in progress. Relationship metadata has not yet been imported; current related metadata tables remain empty pending the next administrator import.
+- LCD and state-map releases remain `received`; lookup remains fail-closed.
