@@ -86,12 +86,37 @@ def is_relevant(title: str, abstract: str) -> bool:
     return bool(DME_TERMS.search(text) and ACTION_TERMS.search(text))
 
 
+TRUSTED_SOURCE_HOSTS = {
+    "www.federalregister.gov",
+    "federalregister.gov",
+    "www.fda.gov",
+    "fda.gov",
+}
+
+
+def trusted_source_url(url: str) -> bool:
+    try:
+        parsed = urlparse(url)
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname is not None
+            and parsed.hostname.lower() in TRUSTED_SOURCE_HOSTS
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
 def fetch_text(url: str) -> str:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.hostname:
-        raise ValueError("Source URL must use HTTPS.")
-    response = SESSION.get(url, timeout=30)
-    response.raise_for_status()
+    if not trusted_source_url(url):
+        raise ValueError("Source URL host is not in the official-source allowlist.")
+    # Never follow redirects from source metadata: a redirect could send the
+    # service-role automation to an untrusted host or internal network target.
+    response = SESSION.get(url, timeout=30, allow_redirects=False)
+    if not 200 <= response.status_code < 300:
+        raise ValueError(f"Official source returned HTTP {response.status_code}; redirects are not followed.")
     return clean(response.text)
 
 
@@ -177,7 +202,7 @@ def federal_register_candidates(since: str, source_errors: list[str]):
                 title = clean(doc.get("title"))
                 abstract = clean(doc.get("abstract"))
                 url = doc.get("html_url") or ""
-                if not url.startswith("https://www.federalregister.gov/") or not is_relevant(title, abstract):
+                if not trusted_source_url(url) or urlparse(url).hostname.lower() not in {"www.federalregister.gov", "federalregister.gov"} or not is_relevant(title, abstract):
                     continue
                 yield (
                     "Federal Register — " + agency.replace("-", " ").title(),
@@ -201,7 +226,7 @@ def fda_rss_candidates(source_errors: list[str]):
                 url = clean(item.findtext("link"))
                 description = clean(item.findtext("description"))
                 published = date_only(item.findtext("pubDate"))
-                if not url.startswith("https://www.fda.gov/") or not is_relevant(title, description):
+                if not trusted_source_url(url) or urlparse(url).hostname.lower() not in {"www.fda.gov", "fda.gov"} or not is_relevant(title, description):
                     continue
                 yield (
                     feed_name, url, title, description, published, None,
