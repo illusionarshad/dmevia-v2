@@ -104,16 +104,21 @@ async function parseMcdUpload(file){
  const contractJur=readCmsCsv(nested,"contractor_jurisdiction.csv",["contractor_id","contractor_type_id","contractor_version","state_id","active_date","term_date"]);
  const states=readCmsCsv(nested,"state_lookup.csv",["state_id","state_abbrev"]);
  const regionMap=new Map(regions.map(x=>[x.region_id,(x.mac_description||x.description||"").trim()]));
- const contractorMap=new Map(contractors.filter(x=>x.contractor_type_id==="10"&&x.status==="A"&&x.status_flag==="Y"&&["A","B","C","D"].some(j=>(regionMap.get(x.dmerc_rgn)||"").includes("Region "+j))).map(x=>[[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|"),x]));
+ const jurisdictionByState={AK:"D",AL:"C",AR:"C",AZ:"D",CA:"D",CO:"C",CT:"A",DC:"A",DE:"A",FL:"C",GA:"C",HI:"D",IA:"D",ID:"D",IL:"B",IN:"B",KS:"D",KY:"B",LA:"C",MA:"A",MD:"A",ME:"A",MI:"B",MN:"B",MO:"D",MS:"C",MT:"D",NC:"C",ND:"D",NE:"D",NH:"A",NJ:"A",NM:"C",NV:"D",NY:"A",OH:"B",OK:"C",OR:"D",PA:"A",PR:"C",RI:"A",SC:"C",SD:"D",TN:"C",TX:"C",UT:"D",VA:"C",VI:"C",VT:"A",WA:"D",WI:"B",WV:"C",WY:"D"};
+ const regionOf=x=>(regionMap.get(x.dmerc_rgn)||"").match(/(?:Region|Jurisdiction)\\s*([A-D])/i)?.[1]?.toUpperCase()||null;
+ const contractorMap=new Map(contractors.filter(x=>x.contractor_type_id==="10"&&x.status==="A"&&x.status_flag==="Y"&&regionOf(x)).map(x=>[[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|"),x]));
  const stateMap=new Map(states.map(x=>[x.state_id,x.state_abbrev]));
  const activeStateMap=new Map();
  for(const x of contractJur){
-  const k=[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|");
-  if(!contractorMap.has(k))continue;
+  const k=[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|"),contractor=contractorMap.get(k);
+  if(!contractor)continue;
   const ad=cmsDate(x.active_date),td=cmsDate(x.term_date);
   if(ad&&ad>"2026-12-27")continue;if(td&&td<"2026-12-27")continue;
+  const ab=stateMap.get(x.state_id);if(!ab)continue;
+  const expected=jurisdictionByState[ab],actual=regionOf(contractor);
+  if(expected&&expected!==actual)throw new Error("CMS contractor jurisdiction crosswalk conflict for "+ab+": "+actual+" vs "+expected);
   if(!activeStateMap.has(k))activeStateMap.set(k,new Set());
-  const ab=stateMap.get(x.state_id);if(ab)activeStateMap.get(k).add(ab);
+  activeStateMap.get(k).add(ab);
  }
  const byLcd=new Map();
  for(const x of links){
@@ -126,7 +131,7 @@ async function parseMcdUpload(file){
   const key=[row.lcd_id,row.lcd_version].join("|"),set=byLcd.get(key);
   if(row.status!=="A"||(row.display_id||"").trim()||!set?.size)continue;
   const linked=[...set].map(k=>contractorMap.get(k));
-  const js=[...new Set(linked.map(x=>(regionMap.get(x.dmerc_rgn)||"").match(/Region ([A-D])/i)?.[1]?.toUpperCase()).filter(Boolean))].sort();
+  const js=[...new Set(linked.map(x=>regionOf(x)).filter(Boolean))].sort();
   if(!js.length)throw new Error("Could not establish DME MAC jurisdiction for LCD "+key);
   for(const k of set)if(!activeStateMap.has(k)||activeStateMap.get(k).size===0)throw new Error("Missing effective CMS contractor jurisdiction states for "+key);
   docs.push({lcd_id:row.lcd_id,lcd_version:Number(row.lcd_version),title:row.title,display_id:null,status:"A",
