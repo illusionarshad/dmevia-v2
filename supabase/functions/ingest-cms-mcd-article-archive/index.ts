@@ -115,6 +115,7 @@ Deno.serve(async req => {
     const articles: Record<string, unknown>[] = [];
     const articleKeys = new Set<string>();
     const allArticleSourceKeys = new Set<string>();
+    const excludedArticleKeys = new Set<string>();
     const draftArticleKeys = new Set<string>();
     const articleTypeIds = new Set<string>();
     for (const r of articleSource) {
@@ -123,9 +124,19 @@ Deno.serve(async req => {
       if (!/^\d+$/.test(id) || !/^\d+$/.test(version) || !/^\d+$/.test(type)) {
         throw new Error("Invalid Article identifier/version/type in CMS base table");
       }
-      if (r.display_id?.trim()) continue;
-      if (!["A","R"].includes(status)) continue;
-      if (articleKeys.has(key)) throw new Error("Duplicate Article ID/version: " + key);
+      const key = id + "|" + version;
+      if (allArticleSourceKeys.has(key)) throw new Error("Duplicate Article ID/version in CMS source: " + key);
+      allArticleSourceKeys.add(key);
+      if (r.display_id?.trim()) {
+        excludedArticleKeys.add(key);
+        draftArticleKeys.add(key);
+        continue;
+      }
+      if (!["A","R"].includes(status)) {
+        excludedArticleKeys.add(key);
+        continue;
+      }
+      if (articleKeys.has(key)) throw new Error("Duplicate importable Article ID/version: " + key);
       articleKeys.add(key); articleTypeIds.add(type);
       articles.push({
         article_id: id, article_version: version, article_type: type, title: r.title || "",
@@ -186,7 +197,7 @@ Deno.serve(async req => {
       for (const r of raw) {
         const key=(r.article_id||"").trim()+"|"+(r.article_version||"").trim();
         if (!allArticleSourceKeys.has(key)) throw new Error(spec.file+" contains orphan Article reference "+key);
-        if (draftArticleKeys.has(key)) { draftRowsExcluded++; continue; }
+        if (excludedArticleKeys.has(key)) { draftRowsExcluded++; continue; }
         if (!articleKeys.has(key)) throw new Error(spec.file+" references non-importable Article "+key);
         eligible.push(r);
       }
