@@ -27,6 +27,10 @@ footer{text-align:center;padding:30px 15px 42px;color:#766d64;font-size:11px;lin
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:52px 0 35px}.nav{gap:12px;font-size:11px}.platforms,.sources{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){header{padding:0 4%;height:66px}.brand{font-size:21px}.nav{gap:9px}.platforms,.sources{grid-template-columns:1fr}.panel{padding:18px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ref-field label{margin:0 0 7px}.ref-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.ref-result{display:none;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,monospace;max-height:520px;overflow:auto}.ref-help{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}@media(max-width:600px){.ref-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><a class="brand" href="index.html">DME<b>via</b></a><nav class="nav" aria-label="Main navigation"><a href="rule-radar.html">Rule Radar</a><a href="learning-hub.html">Learning Hub</a><a href="dme-suppliers.html">Supplier Directory</a><a href="dashboard.html">Account</a></nav></header>
@@ -44,6 +48,25 @@ footer{text-align:center;padding:30px 15px 42px;color:#766d64;font-size:11px;lin
 <div class="notice">Platform-specific guidance is independent workflow interpretation. Exact menu names, features and availability may vary by product edition, configuration and vendor updates.</div>
 </div>
 <div class="panel"><h2 id="workflowTitle">Brightree workflow guide</h2><p class="muted" id="workflowIntro">Use these review points alongside your organization's configured Brightree intake, order, documentation and revenue-cycle workflows.</p><div class="steps" id="workflowSteps"></div></div>
+</section>
+<section class="panel" style="margin:0 0 20px">
+<h2>Pre-bill reference check (limited beta)</h2>
+<p class="muted">Enter coding and claim-context fields only. This checker currently returns source-aware results only where the underlying CMS release has been separately validated and approved. Staged, unapproved datasets return “Not evaluated.”</p>
+<div class="notice"><strong>No PHI:</strong> Never enter patient names, DOB, MBI, address, claim number, medical record number, clinical notes or other patient-identifying information. This form accepts no patient or claim identifiers.</div>
+<form id="prebillReferenceForm">
+<div class="ref-grid">
+<div class="ref-field"><label for="pbCode">HCPCS Level II code</label><input id="pbCode" name="hcpcs_code" maxlength="5" pattern="[A-Za-z][0-9]{4}" placeholder="e.g. E0601" required></div>
+<div class="ref-field"><label for="pbDos">Date of service</label><input id="pbDos" name="date_of_service" type="date" required></div>
+<div class="ref-field"><label for="pbState">Beneficiary state</label><select id="pbState" name="state_code" required><option value="">Select state</option><option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option><option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option><option value="DC">DC</option><option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option><option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option><option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option><option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option><option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option><option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option><option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option><option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option><option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option><option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option><option value="WI">WI</option><option value="WY">WY</option><option value="AS">AS</option><option value="GU">GU</option><option value="MP">MP</option><option value="PR">PR</option><option value="VI">VI</option></select></div>
+<div class="ref-field"><label for="pbProgram">Payer program</label><select id="pbProgram" name="program_type" required><option value="original_medicare_ffs">Original Medicare FFS</option><option value="medicare_advantage">Medicare Advantage</option><option value="medicaid">Medicaid</option><option value="commercial">Commercial</option><option value="other">Other</option></select></div>
+<div class="ref-field"><label for="pbClaimType">Claim type</label><select id="pbClaimType" name="claim_type"><option value="purchase">Purchase</option><option value="rental">Rental</option></select></div>
+<div class="ref-field"><label for="pbPaDate" id="pbPaLabel">PA applicability date (date of service)</label><input id="pbPaDate" name="pa_applicability_date" type="date" required><input id="pbPaBasis" name="pa_date_basis" type="hidden" value="date_of_service"></div>
+<div class="ref-field"><label for="pbF2fDate">F2F/WOPD list applicability date</label><input id="pbF2fDate" name="f2f_applicability_date" type="date" required><div class="ref-help">This checks list membership only—not whether the encounter or order documentation is complete.</div></div>
+<div class="ref-field"><label for="pbModifiers">Modifiers (optional)</label><input id="pbModifiers" name="modifiers" maxlength="24" placeholder="e.g. NU, RR"><div class="ref-help">Enter up to eight two-character modifiers, separated by commas.</div></div>
+</div>
+<div class="ref-actions"><button class="primary" type="submit" id="pbRun">Run limited reference check</button><span class="muted" id="pbStatus" role="status">Sign in with an active live Basic, Professional or Enterprise subscription.</span></div>
+</form>
+<pre class="ref-result" id="pbResult" aria-live="polite"></pre>
 </section>
 <section class="panel">
 <h2>Pre-bill readiness checklist</h2><p class="muted">A staff-controlled checklist for a single order. Do not enter patient names, dates of birth, MBI, claim numbers, clinical notes or other protected health information here.</p>
@@ -79,5 +102,29 @@ generic:{title:"Platform-neutral workflow guide",intro:"Use these common control
 };
 function render(key){const g=guides[key];document.getElementById("workflowTitle").textContent=g.title;document.getElementById("workflowIntro").textContent=g.intro;document.getElementById("workflowSteps").innerHTML=g.steps.map((s,i)=>'<div class="step"><div class="num">'+(i+1)+'</div><div><strong>'+s[0]+'</strong><p>'+s[1]+'</p></div></div>').join("");document.querySelectorAll(".platform").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.platform===key)));}
 document.querySelectorAll(".platform").forEach(b=>b.addEventListener("click",()=>render(b.dataset.platform)));render("brightree");
+</script>
+<script>
+(function(){
+ const form=document.getElementById("prebillReferenceForm");
+ const claim=document.getElementById("pbClaimType"),paDate=document.getElementById("pbPaDate"),paBasis=document.getElementById("pbPaBasis"),paLabel=document.getElementById("pbPaLabel");
+ const dos=document.getElementById("pbDos"),status=document.getElementById("pbStatus"),result=document.getElementById("pbResult"),run=document.getElementById("pbRun");
+ const client=window.supabase.createClient("https://bqdixzojehjsrjjasudd.supabase.co","sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM");
+ function syncPa(){if(claim.value==="purchase"){paBasis.value="date_of_service";paLabel.textContent="PA applicability date (date of service)";if(dos.value)paDate.value=dos.value;paDate.readOnly=true;}else{paBasis.value="initial_delivery_date";paLabel.textContent="PA applicability date (initial delivery date)";paDate.readOnly=false;}}
+ claim.addEventListener("change",syncPa);dos.addEventListener("change",()=>{if(claim.value==="purchase")paDate.value=dos.value;});syncPa();
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();result.style.display="none";status.textContent="Checking your session and subscription…";run.disabled=true;run.textContent="Checking…";
+  try{
+   const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError||!session){throw new Error("Please sign in to your DMEvia account first.");}
+   const modifiers=document.getElementById("pbModifiers").value.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+   const payload={hcpcs_code:document.getElementById("pbCode").value.trim().toUpperCase(),date_of_service:dos.value,state_code:document.getElementById("pbState").value,program_type:document.getElementById("pbProgram").value,claim_type:claim.value,pa_applicability_date:paDate.value,pa_date_basis:paBasis.value,f2f_applicability_date:document.getElementById("pbF2fDate").value,modifiers};
+   status.textContent="Running source checks…";
+   const {data,error}=await client.functions.invoke("evaluate-prebill-reference",{body:payload});
+   if(error)throw new Error(data?.error||error.message||"Reference check failed.");
+   if(data?.error)throw new Error(data.error);
+   result.textContent=JSON.stringify(data.result,null,2);result.style.display="block";status.textContent="Check complete. Review every source and status; Not evaluated is not a pass.";
+  }catch(err){status.textContent=err.message||"Unable to run reference check.";result.textContent=status.textContent;result.style.display="block";}
+  finally{run.disabled=false;run.textContent="Run limited reference check";}
+ });
+})();
 </script>
 </body></html>
