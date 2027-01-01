@@ -15,7 +15,7 @@ Deno.serve(async req=>{
   const {data:authData,error:authError}=await admin.auth.getUser(token);
   if(authError||!authData.user)return reply({error:"Your session is invalid or expired. Sign in again."},401,origin);
   const user=authData.user;
-  const {data:subs,error:subError}=await admin.from("subscriptions").select("plan_name,subscription_status,current_period_end,paddle_environment").eq("user_id",user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"]).in("subscription_status",["active","trialing","past_due"]).gt("current_period_end",new Date().toISOString()).order("current_period_end",{ascending:false}).limit(1);
+  const {data:subs,error:subError}=await admin.from("subscriptions").select("plan_name,subscription_status,current_period_end,paddle_environment").eq("user_id",user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"]).in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString()).order("current_period_end",{ascending:false}).limit(1);
   if(subError)return reply({error:"Subscription entitlement could not be verified."},503,origin);
   if(!subs||subs.length===0)return reply({error:"An active DMEvia Basic, Professional or Enterprise live subscription is required."},403,origin);
   const body=await req.json();
