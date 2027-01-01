@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>DME Regulatory Intelligence & Medicare Updates | DMEvia</title>
+<title>DMEvia Compliance Suite | Rule Radar & Learning Hub</title>
 
-<meta name="description" content="DMEvia Rule Radar is a live paid regulatory intelligence service for DME suppliers, with subscription-based access to Medicare, CMS, Medicaid, coding and payer policy updates.">
+<meta name="description" content="DMEvia Compliance Suite helps DMEPOS teams track source-linked Medicare policy changes, review effective dates, use practical workflow tools and train staff with Learning Hub.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DMEvia">
-<meta property="og:title" content="DME Regulatory Intelligence & Medicare Updates | DMEvia">
-<meta property="og:description" content="DMEvia Rule Radar is a live paid regulatory intelligence service for DME suppliers, with subscription-based access to Medicare, CMS, Medicaid, coding and payer policy updates.">
+<meta property="og:title" content="DMEvia Compliance Suite | Rule Radar & Learning Hub">
+<meta property="og:description" content="Source-linked DMEPOS regulatory updates, effective-date planning, practical workflow tools and staff learning in one connected suite.">
 <meta property="og:url" content="https://dmevia.com/rule-radar.html">
 <meta property="og:image" content="https://illusionarshad.github.io/dmevia-v2/social-preview.png">
 <meta property="og:image:alt" content="DMEvia — Find the Right DME Supplier Near You. Connect. Compare. Choose.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="">
-<meta name="twitter:description" content="DMEvia Rule Radar helps DME suppliers monitor healthcare regulations, Medicare policy changes, coding updates and compliance developments.">
+<meta name="twitter:title" content="DMEvia Compliance Suite | Rule Radar & Learning Hub">
+<meta name="twitter:description" content="Source-linked DMEPOS updates, effective-date planning, workflow tools and staff learning for DME suppliers.">
 <meta name="twitter:image" content="https://illusionarshad.github.io/dmevia-v2/social-preview.png">
 <meta name="theme-color" content="#F7F4EF">
 
@@ -955,6 +955,58 @@ footer {
 @media(max-width:700px){.dmevia-tools .tool-grid,.dmevia-tools .kit-list,.dmevia-tools .tracker-list{grid-template-columns:1fr}.dmevia-tools .tool-event{grid-template-columns:1fr;gap:4px}.dmevia-tools .kit-item{align-items:flex-start;flex-direction:column}}
 @media print{body *{visibility:hidden!important}.dmevia-print-sheet,.dmevia-print-sheet *{visibility:visible!important}.dmevia-print-sheet{position:absolute!important;inset:0!important;width:100%!important;background:#fff!important;color:#111!important;padding:24px!important}.dmevia-print-sheet h1,.dmevia-print-sheet h2,.dmevia-print-sheet h3,.dmevia-print-sheet p,.dmevia-print-sheet li{color:#111!important}.dmevia-print-sheet button,.dmevia-print-sheet a{display:none!important}}
 </style>
+<style id="dmevia-rule-radar-sales-refresh">
+body.dmevia-rule-radar .rr-source-strip{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:20px;border:1px solid rgba(120,75,45,.16);border-radius:16px;background:#fffaf4;color:#5b493d;font-size:12px}
+body.dmevia-rule-radar .rr-source-strip>span{font-weight:800;color:#8f3d1e;margin-right:8px}
+body.dmevia-rule-radar .rr-source-strip a{padding:7px 10px;border-radius:999px;background:#f4e7dc;color:#783b20;font-weight:700}
+body.dmevia-rule-radar .rr-alert-preview{background:#f8f3ed}
+body.dmevia-rule-radar .rr-snapshot{display:inline-block;margin-top:14px;padding:8px 13px;border-radius:999px;background:#f3e6da;color:#77442b;font-size:11px;font-weight:700}
+body.dmevia-rule-radar .rr-alert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+body.dmevia-rule-radar .rr-alert-card{background:#fffdfa;border:1px solid rgba(89,55,35,.16);border-radius:18px;padding:clamp(20px,3vw,30px);box-shadow:0 12px 34px rgba(63,38,22,.06);color:#30251f}
+body.dmevia-rule-radar .rr-alert-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:17px;font-size:10px;font-weight:800}
+body.dmevia-rule-radar .rr-alert-category{background:#f5e7dc;color:#8e421f;padding:6px 9px;border-radius:999px}
+body.dmevia-rule-radar .rr-impact{color:#9a3f2c;padding:6px 0}
+body.dmevia-rule-radar .rr-alert-card h3{font-size:clamp(19px,2vw,24px);line-height:1.3;color:#2b211c;margin-bottom:12px}
+body.dmevia-rule-radar .rr-alert-summary{color:#67574c;font-size:13px;line-height:1.7;margin-bottom:18px}
+body.dmevia-rule-radar .rr-alert-facts{display:grid;gap:10px;margin:0 0 18px}
+body.dmevia-rule-radar .rr-alert-facts>div{padding:11px 12px;border:1px solid #eee0d4;border-radius:10px;background:#fffaf5}
+body.dmevia-rule-radar .rr-alert-facts dt{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#9a4b26;margin-bottom:4px}
+body.dmevia-rule-radar .rr-alert-facts dd{margin:0;color:#514239;font-size:12px;line-height:1.6}
+body.dmevia-rule-radar .rr-team-action{padding:14px;border-left:3px solid #d66a28;background:#fbf0e6;border-radius:8px;color:#523b2d;font-size:12px;line-height:1.6}
+body.dmevia-rule-radar .rr-team-action strong{display:block;margin-bottom:6px;color:#8c3c1e}
+body.dmevia-rule-radar .rr-team-action ul{padding-left:18px}
+body.dmevia-rule-radar .rr-team-action li{margin:5px 0}
+body.dmevia-rule-radar .rr-alert-source{margin-top:16px;color:#79675a;font-size:11px;line-height:1.6}
+body.dmevia-rule-radar .rr-alert-source a{color:#9b451f;text-decoration:underline;font-weight:700}
+body.dmevia-rule-radar .rr-preview-lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+body.dmevia-rule-radar .rr-locked-card,body.dmevia-rule-radar .rr-free-tools-card{position:relative;min-height:210px;padding:25px;border:1px solid rgba(89,55,35,.16);border-radius:16px;background:#fffdfa;overflow:hidden}
+body.dmevia-rule-radar .rr-locked-lines{display:grid;gap:15px;position:absolute;inset:34px 25px;filter:blur(5px);opacity:.65}
+body.dmevia-rule-radar .rr-locked-lines i{height:17px;border-radius:6px;background:linear-gradient(90deg,#e6d4c5,#f3e8dd);width:92%}
+body.dmevia-rule-radar .rr-locked-lines i:nth-child(2){width:72%}
+body.dmevia-rule-radar .rr-locked-lines i:nth-child(3){width:83%}
+body.dmevia-rule-radar .rr-locked-overlay{position:relative;z-index:1;max-width:390px;padding:12px;border-radius:12px;background:rgba(255,250,245,.91);color:#49372b}
+body.dmevia-rule-radar .rr-locked-overlay>span{display:inline-block;margin-right:8px;color:#a64a22}
+body.dmevia-rule-radar .rr-locked-overlay strong{color:#71351e}
+body.dmevia-rule-radar .rr-locked-overlay p,body.dmevia-rule-radar .rr-free-tools-card p{font-size:12px;line-height:1.65;color:#6d5b4e;margin:8px 0 12px}
+body.dmevia-rule-radar .rr-locked-overlay a{font-size:12px;color:#9b451f;font-weight:800}
+body.dmevia-rule-radar .rr-free-label{display:inline-block;padding:6px 9px;border-radius:99px;background:#f5e7dc;color:#8e421f;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+body.dmevia-rule-radar .rr-free-tools-card h3,body.dmevia-rule-radar .rr-directory-callout h3{font-size:19px;color:#30251f;margin:12px 0 6px}
+body.dmevia-rule-radar .rr-free-tools-card .button{padding:11px 16px;font-size:12px}
+body.dmevia-rule-radar .rr-roi-note{max-width:800px;margin:12px auto 0;color:#66564b;font-size:12px;line-height:1.65}
+body.dmevia-rule-radar .rr-plan-note{max-width:850px;margin:18px auto 0;color:#6a574a;font-size:12px;line-height:1.7;text-align:center}
+body.dmevia-rule-radar .rr-faq{background:#f8f3ed}
+body.dmevia-rule-radar .rr-faq-list{max-width:900px;margin:0 auto;display:grid;gap:10px}
+body.dmevia-rule-radar .rr-faq-list details{padding:17px 20px;border:1px solid rgba(89,55,35,.15);border-radius:12px;background:#fffdfa;color:#4e3b30}
+body.dmevia-rule-radar .rr-faq-list summary{cursor:pointer;font-weight:800;color:#39271f;font-size:14px}
+body.dmevia-rule-radar .rr-faq-list p{margin:12px 0 0;color:#69584c;font-size:13px;line-height:1.7}
+body.dmevia-rule-radar .rr-faq-list a{color:#9b451f;text-decoration:underline;font-weight:700}
+body.dmevia-rule-radar .rr-directory-callout{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:22px auto 0;padding:22px 25px;border-radius:15px;background:#fffdfa;border:1px solid rgba(89,55,35,.15)}
+body.dmevia-rule-radar .rr-directory-callout h3{margin:0 0 5px}
+body.dmevia-rule-radar .rr-directory-callout p{margin:0;color:#6d5b4e;font-size:12px;line-height:1.6}
+@media(max-width:800px){body.dmevia-rule-radar .rr-alert-grid,body.dmevia-rule-radar .rr-preview-lower{grid-template-columns:1fr}}
+@media(max-width:650px){body.dmevia-rule-radar .rr-source-strip{justify-content:flex-start}body.dmevia-rule-radar .rr-directory-callout .button{width:100%}}
+</style>
+
 </head>
 
 <body class="dmevia-rule-radar">
@@ -990,24 +1042,24 @@ footer {
         </div>
 
         <h1>
-            Stay Ahead of<br>
-            <span class="gradient">Every Important Rule.</span>
+            Catch Policy Changes Before<br>
+            <span class="gradient">They Disrupt Your Workflow.</span>
         </h1>
 
         <p class="hero-description">
-            Healthcare regulations change. Policies evolve. Compliance
-            requirements matter. Rule Radar brings important healthcare
-            regulatory developments together, helping DME businesses
-            understand what changed, why it matters and what to consider next.
+            See source-linked Medicare and DMEPOS updates, key effective dates and practical next steps in one place. Help intake and billing teams spot policy changes earlier, reduce time spent searching across portals, and reinforce staff knowledge through the DMEvia Learning Hub.
         </p>
 
         <div class="hero-buttons">
-            <a href="#intelligence" class="button button-primary">
-                Explore Intelligence →
+            <a href="#sample-alerts" class="button button-primary">
+                View Published Alert Samples →
             </a>
 
             <a href="#plans" class="button button-secondary">
-                View Membership Plans
+                Compare Compliance Suite Plans
+            </a>
+            <a href="#dmevia-compliance-tools" class="button button-secondary">
+                Try Free Workflow Tools
             </a>
         </div>
 
@@ -1039,7 +1091,7 @@ footer {
             <div class="category-card reveal">
                 <div class="category-icon">🏛️</div>
                 <h3>CMS & Medicare</h3>
-                <p>Federal healthcare announcements, Medicare policies and programme developments.</p>
+                <p>Federal healthcare announcements, Medicare policies and program developments.</p>
             </div>
 
             <div class="category-card reveal">
@@ -1057,7 +1109,7 @@ footer {
             <div class="category-card reveal">
                 <div class="category-icon">🏥</div>
                 <h3>Medicaid</h3>
-                <p>State Medicaid programme developments and DME-related policy information.</p>
+                <p>State Medicaid program developments and DME-related policy information.</p>
             </div>
 
             <div class="category-card reveal">
@@ -1090,64 +1142,88 @@ footer {
 
 <section class="section intelligence" id="intelligence">
     <div class="container">
-
         <div class="section-heading reveal">
-            <h2>Regulatory Intelligence, <span class="gradient">Made Clear.</span></h2>
-            <p>Go beyond headlines. Understand the operational significance of important developments.</p>
+            <h2>Regulatory Updates, <span class="gradient">Connected to Action.</span></h2>
+            <p>Rule Radar brings selected DMEPOS policy developments, source links and effective dates into a searchable member feed. The free preview below shows real items currently published in the feed.</p>
         </div>
+        <div class="rr-source-strip" aria-label="Official reference sources">
+            <span>Official reference sources</span>
+            <a href="https://www.cms.gov/medicare/coding-billing/medicare-administrative-contractors-macs/who-are-macs" target="_blank" rel="noopener noreferrer">CMS</a>
+            <a href="https://med.noridianmedicare.com/web/jadme" target="_blank" rel="noopener noreferrer">Noridian · JA</a>
+            <a href="https://med.noridianmedicare.com/web/jddme" target="_blank" rel="noopener noreferrer">Noridian · JD</a>
+            <a href="https://www.cgsmedicare.com/jb/" target="_blank" rel="noopener noreferrer">CGS · JB</a>
+            <a href="https://www.cgsmedicare.com/jc/" target="_blank" rel="noopener noreferrer">CGS · JC</a>
+            <a href="https://www.dmepdac.com/" target="_blank" rel="noopener noreferrer">PDAC</a>
+            <a href="https://www.federalregister.gov/" target="_blank" rel="noopener noreferrer">Federal Register</a>
+            <a href="https://oig.hhs.gov/" target="_blank" rel="noopener noreferrer">HHS OIG</a>
+        </div>
+    </div>
+</section>
 
-        <div class="intelligence-layout">
-
-            <article class="featured-card reveal">
-
-                <div class="preview-label">How Rule Radar Turns Updates into Action</div>
-
-                <h3>
-                    From Policy Change to Operational Action
-                </h3>
-
-                <p>
-                    Rule Radar brings regulatory developments into a searchable,
-                    subscription-based intelligence feed. Each published
-                    update is designed to identify the issuing authority,
-                    link to the official source, explain relevant dates and
-                    summarize potential operational considerations.
-                </p>
-
-                <div class="meta">
-                    <span>◈ Regulatory Intelligence</span>
-                    <span>◷ Example Workflow</span>
-                    <span>✓ Source Verification Required</span>
-                </div>
-
+<section class="section rr-alert-preview" id="sample-alerts" aria-labelledby="rr-alerts-title">
+    <div class="container">
+        <div class="section-heading reveal">
+            <h2 id="rr-alerts-title">See the <span class="gradient">Actual Alert Format.</span></h2>
+            <p>These are published Rule Radar items—not invented demonstrations. Open the official source to confirm the full requirements and any later revisions.</p>
+            <div class="rr-snapshot">Published-feed snapshot checked January 2, 2027 · 2 published sample alerts currently available</div>
+        </div>
+        <div class="rr-alert-grid">
+            <article class="rr-alert-card reveal">
+                <div class="rr-alert-meta"><span class="rr-alert-category">CMS &amp; Medicare</span><span class="rr-impact">High impact · Basic access</span></div>
+                <h3>CMS Adds Eight HCPCS Codes to the DMEPOS Required Prior Authorization List</h3>
+                <p class="rr-alert-summary">CMS selected eight codes for addition to the Required Prior Authorization List. Six began nationwide implementation on October 28, 2026; two upper-limb orthosis codes follow a phased rollout.</p>
+                <dl class="rr-alert-facts">
+                    <div><dt>Affected HCPCS</dt><dd>E0194, K0005, L1833, L0456, L0457, L0486, L3761 and L3916</dd></div>
+                    <div><dt>Effective dates</dt><dd>October 28, 2026 for six codes; January 26, 2027 phase-two expansion for L3761 and L3916; April 26, 2027 nationwide phase three.</dd></div>
+                    <div><dt>DME MAC jurisdictions</dt><dd>All four jurisdictions are represented. Phase one: CA (JD), FL (JC), MI (JB), NY (JA). Phase two adds AZ/OR (JD), GA/TX (JC), IL/OH (JB) and MA/PA (JA).</dd></div>
+                </dl>
+                <div class="rr-team-action"><strong>What to tell intake and billing</strong><ul>
+                    <li>Match the eight codes against your current product catalog and route authorization checks by beneficiary location and phase date.</li>
+                    <li>Do not treat Master List inclusion alone as a prior-authorization trigger; check the Required Prior Authorization List.</li>
+                </ul></div>
+                <div class="rr-alert-source">Source published July 30, 2026 · <a href="https://www.govinfo.gov/content/pkg/FR-2026-07-30/html/2026-15446.htm" target="_blank" rel="noopener noreferrer">Federal Register notice 2026-15446</a> · <a href="https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/prior-authorization-and-pre-claim-review-initiatives/prior-authorization-process-certain-durable-medical-equipment-prosthetics-orthotics-and-supplies" target="_blank" rel="noopener noreferrer">CMS program page</a></div>
             </article>
+            <article class="rr-alert-card reveal">
+                <div class="rr-alert-meta"><span class="rr-alert-category">CMS &amp; Medicare</span><span class="rr-impact">High impact · Basic access</span></div>
+                <h3>CMS Introduces Probationary Prior Authorization for Certain Newly Enrolled DMEPOS Suppliers</h3>
+                <p class="rr-alert-summary">The nationwide program applies to specified newly enrolled suppliers and suppliers undergoing qualifying changes of ownership when Medicare enrollment approval occurs on or after October 15, 2026.</p>
+                <dl class="rr-alert-facts">
+                    <div><dt>Scope</dt><dd>DMEPOS items included on the current CMS Probationary Prior Authorization List; not every DMEPOS item.</dd></div>
+                    <div><dt>Effective date</dt><dd>October 15, 2026. The one-year probationary period begins with the supplier's first claim, not automatically on the enrollment or ownership-change date.</dd></div>
+                    <div><dt>Jurisdiction</dt><dd>Federal program with nationwide scope for suppliers and items meeting the CMS criteria.</dd></div>
+                </dl>
+                <div class="rr-team-action"><strong>What to tell intake and billing</strong><ul>
+                    <li>Confirm whether the supplier's enrollment approval or qualifying ownership change falls within the CMS start-date criteria.</li>
+                    <li>Record the first-claim date, check the current CMS item list, and establish a pre-delivery authorization check where applicable.</li>
+                </ul></div>
+                <div class="rr-alert-source">CMS source published September 29, 2026 · <a href="https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/prior-authorization-pre-claim-review-initiatives/probationary-prior-authorization-process-newly-enrolled-suppliers-certain-durable-medical-equipment" target="_blank" rel="noopener noreferrer">CMS Probationary Prior Authorization process</a> · <a href="https://www.cms.gov/files/document/dmepos-ppa-faqs.pdf" target="_blank" rel="noopener noreferrer">CMS PPA FAQs</a></div>
+            </article>
+        </div>
+        <div class="rr-preview-lower">
+            <article class="rr-locked-card">
+                <div class="rr-locked-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="rr-locked-overlay"><span aria-hidden="true">▣</span><strong>Additional member alerts</strong><p>Professional- and Enterprise-level items appear in the member feed as they are published. Access follows the minimum plan assigned to each alert.</p><a href="#plans">Compare plan access →</a></div>
+            </article>
+            <article class="rr-free-tools-card">
+                <span class="rr-free-label">Free preview tools</span>
+                <h3>Try a workflow before subscribing.</h3>
+                <p>Explore the effective-date calendar, printable intake checklists and local TPE-readiness tracker—without entering patient information.</p>
+                <a href="#dmevia-compliance-tools" class="button button-primary">Explore Free Tools →</a>
+            </article>
+        </div>
+    </div>
+</section>
 
-            <aside class="side-card reveal">
-
-                <h3>What Every Alert Should Explain</h3>
-
-                <div class="alert-item">
-                    <strong>What Changed?</strong>
-                    <span>A clear summary of the announcement.</span>
-                </div>
-
-                <div class="alert-item">
-                    <strong>Who Is Affected?</strong>
-                    <span>Relevant suppliers, equipment and stakeholders.</span>
-                </div>
-
-                <div class="alert-item">
-                    <strong>When Does It Apply?</strong>
-                    <span>Publication and effective dates, where available.</span>
-                </div>
-
-                <div class="alert-item">
-                    <strong>What Should You Consider?</strong>
-                    <span>Practical operational implications and next steps.</span>
-                </div>
-
-            </aside>
-
+<section class="section rr-how">
+    <div class="container">
+        <div class="section-heading reveal">
+            <h2>From Policy Change to <span class="gradient">Team Action.</span></h2>
+            <p>Use a repeatable review path for intake, billing and operations.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card reveal"><div class="step-number">01</div><h3>Find the change</h3><p>Review the alert summary, issuing source, publication date, effective date and applicable jurisdiction.</p></div>
+            <div class="step-card reveal"><div class="step-number">02</div><h3>Check your exposure</h3><p>Compare the policy update with the equipment, payer, beneficiary location and workflow your team handles.</p></div>
+            <div class="step-card reveal"><div class="step-number">03</div><h3>Brief the team</h3><p>Use the linked source and practical action kit to update internal review steps and staff training.</p></div>
         </div>
     </div>
 </section>
@@ -1209,7 +1285,7 @@ footer {
             <div class="banner-actions">
                 <a href="contact.html?topic=rule-radar"
                    class="button button-primary">
-                    Ask a DME Rule Question →
+                    Request a Rule Breakdown →
                 </a>
                 <a href="#plans" class="button button-secondary">
                     View Subscription Plans
@@ -1291,7 +1367,7 @@ footer {
 
         <div class="section-heading reveal">
             <h2>Choose Your <span class="gradient">Intelligence Plan.</span></h2>
-            <p>Choose a monthly plan for DMEvia Rule Radar.</p>
+            <p>One subscription connects source-linked Rule Radar alerts, practical workflow tools and Learning Hub access.</p><p class="rr-roi-note">Plans are $15–$45 per month. Compare that cost with the time your team spends checking multiple portals and reconciling effective dates—without assuming any tool can guarantee claim payment or prevent every denial.</p>
         </div>
 
         <div id="account-status" class="account-status" role="status" aria-live="polite" aria-busy="true">
@@ -1333,13 +1409,14 @@ footer {
 
                 <div class="price">$15 <small>/ month</small></div>
 
-                <p>For smaller suppliers who want to stay informed.</p>
+                <p>For independent suppliers who need a clear, source-linked view of published DMEPOS updates.</p>
 
                 <ul>
-                    <li>Access to Basic-tier regulatory alerts</li>
-                    <li>Plain-language summaries and official sources</li>
-                    <li>Important effective dates</li>
-                    <li>Searchable member feed</li>
+                    <li>Access to alerts tagged Basic</li>
+                    <li>Plain-language summaries and official source links</li>
+                    <li>Publication and effective-date context</li>
+                    <li>Searchable Rule Radar member feed</li>
+                    <li>Learning Hub access and course-completion records</li>
                 </ul>
 
                 <button type="button" class="button button-secondary checkout-button"
@@ -1357,13 +1434,13 @@ footer {
 
                 <div class="price">$29 <small>/ month</small></div>
 
-                <p>For growing DME businesses that need broader intelligence coverage.</p>
+                <p>For suppliers who need the Basic feed plus additional Professional-level intelligence as it is published.</p>
 
                 <ul>
-                    <li>Everything in Basic</li>
-                    <li>Access to Professional-tier alerts</li>
-                    <li>Expanded intelligence coverage</li>
+                    <li>Everything included in Basic</li>
+                    <li>Access to alerts tagged Professional</li>
                     <li>Professional-level updates alongside Basic alerts</li>
+                    <li>Learning Hub access and course-completion records</li>
                 </ul>
 
                 <button type="button" class="button button-primary checkout-button"
@@ -1381,13 +1458,13 @@ footer {
 
                 <div class="price">$45 <small>/ month</small></div>
 
-                <p>For organisations that need the broadest available intelligence coverage.</p>
+                <p>For established suppliers that want access to every published Rule Radar alert tier.</p>
 
                 <ul>
-                    <li>Everything in Professional</li>
-                    <li>Access to Enterprise-tier alerts</li>
-                    <li>Highest-coverage intelligence feed</li>
-                    <li>Enterprise-level updates alongside all lower tiers</li>
+                    <li>Everything included in Professional</li>
+                    <li>Access to alerts tagged Enterprise</li>
+                    <li>Enterprise, Professional and Basic alerts in one feed</li>
+                    <li>Learning Hub access and course-completion records</li>
                 </ul>
 
                 <button type="button" class="button button-secondary checkout-button"
@@ -1398,6 +1475,24 @@ footer {
             </div>
 
         </div>
+        <p class="rr-plan-note">Alert access is controlled by each alert's minimum-plan setting. The current public preview contains two published Basic-tier alerts; higher-tier content appears in the member feed when it is published. We do not promise a fixed alert count.</p>
+    </div>
+</section>
+
+<section class="section rr-faq" id="rr-faq">
+    <div class="container">
+        <div class="section-heading"><h2>Questions Before You <span class="gradient">Subscribe?</span></h2><p>Clear answers about the service, access and practical limits.</p></div>
+        <div class="rr-faq-list">
+            <details><summary>Why pay when CMS and DME MAC updates are free?</summary><p>Official information remains free at its source. Rule Radar organizes selected developments into a searchable feed with plain-language context, key dates, affected items and direct source links, reducing the need to hunt across separate sites.</p></details>
+            <details><summary>Which sources does Rule Radar reference?</summary><p>Published alerts link to their issuing source. DMEPOS reference destinations include CMS, the Federal Register, Noridian (JA/JD), CGS (JB/JC), PDAC and HHS OIG. The source shown on each alert is the authority for that specific update.</p></details>
+            <details><summary>Will Rule Radar prevent denials or guarantee audit results?</summary><p>No. It helps teams identify developments and organize their review. Claim outcomes depend on the facts, applicable coverage and payment rules, documentation, payer decisions and other circumstances outside DMEvia's control.</p></details>
+            <details><summary>Do I need to enter patient information?</summary><p>No. Rule Radar, the calendar and the printable workflow tools are designed for informational use without patient data. Do not enter patient names, dates of birth, Medicare IDs, medical records or other PHI.</p></details>
+            <details><summary>Is this legal advice or a promise that every alert is human-reviewed?</summary><p>No. Rule Radar is an informational service, not legal, coding, billing or compliance advice. Each alert should be checked against its linked official source. DMEvia does not claim that every alert has undergone individual human review unless that is expressly stated on the alert itself.</p></details>
+            <details><summary>Can I cancel my monthly subscription?</summary><p>Subscriptions are billed monthly through Paddle. Use the subscription-management controls made available with your account or contact DMEvia through the <a href="contact.html">Contact page</a> for assistance. Renewal and cancellation timing are governed by the checkout and subscription terms.</p></details>
+            <details><summary>Does a Rule Radar plan include a verified supplier-directory badge?</summary><p>No. Supplier listing claims, account approval and any specific verification checks are handled separately through the <a href="supplier-sign-in.html">Supplier Portal</a>. A Rule Radar subscription does not automatically certify or verify a directory listing.</p></details>
+            <details><summary>Can I ask DMEvia to explain a specific rule?</summary><p>Yes. Use <a href="contact.html?topic=rule-radar">Request a Rule Breakdown</a> to send a general question without patient information. DMEvia will confirm whether it can address the request and the expected response timing.</p></details>
+        </div>
+        <div class="rr-directory-callout"><div><h3>Need to manage your supplier listing too?</h3><p>Keep your directory account and listing details current through the Supplier Portal. This is a separate workflow from Rule Radar subscriptions.</p></div><a class="button button-primary" href="supplier-sign-in.html">Open Supplier Portal →</a></div>
     </div>
 </section>
 
