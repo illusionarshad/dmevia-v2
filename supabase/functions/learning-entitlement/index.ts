@@ -51,6 +51,17 @@ Deno.serve(async (req: Request) => {
     }
     const isAdmin = !!adminRecord;
 
+    const { data: trial, error: trialError } = await supabase
+      .from("dmevia_free_trials")
+      .select("started_at, ends_at")
+      .eq("user_id", user.id)
+      .gt("ends_at", new Date().toISOString())
+      .maybeSingle();
+    if (trialError) {
+      console.error("Free trial lookup failed:", trialError.message);
+      return json({ error: "trial_lookup_failed" }, 500, origin);
+    }
+
     const { data: rows, error } = await supabase
       .from("subscriptions")
       .select("plan_name, subscription_status, paddle_environment, current_period_end")
@@ -72,12 +83,13 @@ Deno.serve(async (req: Request) => {
     );
 
     return json({
-      has_access: eligible.length > 0 || isAdmin,
+      has_access: !!trial || eligible.length > 0 || isAdmin,
+      free_trial: trial ? { started_at: trial.started_at, ends_at: trial.ends_at } : null,
       is_admin: isAdmin,
       testing_access: isAdmin && eligible.length === 0,
       product: "learning_hub",
       plans: [...new Set(eligible.map((row) => row.plan_name))],
-      reason: isAdmin && eligible.length === 0 ? "admin_testing_access" : eligible.length > 0 ? "eligible_subscription" : "active_live_subscription_required",
+      reason: isAdmin && eligible.length === 0 ? "admin_testing_access" : trial ? "active_free_trial" : eligible.length > 0 ? "eligible_subscription" : "active_live_subscription_required",
     }, 200, origin);
   } catch (error) {
     console.error("Learning entitlement request failed:", error);
