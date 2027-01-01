@@ -132,3 +132,11 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 
 - Post-analysis security recheck (2027-01-02): all six Article staging tables retain RLS; anon/authenticated have no direct SELECT; service_role retains SELECT. All six Article import batch RPCs remain service_role-only. The production `dmevia_prebill_reference_check` function definition has no Article or NCD staging references.
 - Analysis report committed as `docs/CMS-ARTICLE-APPLICABILITY-ANALYSIS.md` (commit `4556845309eaf49d096645a0a514e5671458a201`). Backlog analysis update committed as `f846e141c128d9eef402deff89662180c580aaee`.
+
+## Rule Radar automation security hardening — 2027-01-02
+
+- Read-only audit found that the candidate monitor used prefix-only URL checks and followed redirects while fetching source pages. This could accept lookalike hostnames (for example, an official hostname followed by an attacker-controlled suffix) and allow source metadata to redirect the service-role monitor to an untrusted destination.
+- Fixed in `scripts/rule_radar_monitor.py`: exact HTTPS hostname allowlist for Federal Register and FDA; reject URL credentials and non-standard ports; validate each candidate URL against its source-specific host; disable redirects during page verification and hold non-2xx/redirect responses.
+- Added `tests/test_rule_radar_monitor.py` covering official host acceptance, lookalike/untrusted host rejection, redirect refusal and no network call for rejected hosts.
+- Commit: `a30da1c4855f504c3a5686d574b4fa4e0498b2e6` (monitor hardening); regression tests commit: `e9b9a027502874687de50e373ad87fdf2dded918`.
+- This change affects only the external candidate-monitor script. It does not change published Rule Radar content, Supabase data, subscriber entitlements, Pre-Bill logic or deployment state.
