@@ -95,3 +95,13 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - NCD date review: 12 records have termination dates earlier than the exported effective date; 139 lack implementation dates. Several appear to be CMS version/revision-history semantics (e.g. later version effective date with earlier termination field), so do not "fix" or normalize dates without confirming the official NCD version semantics. They remain staged metadata only and are not used for automated coverage conclusions.
 - Article metadata: 1,972 rows, all status `A`; 881 have no effective date. These rows must not be treated as date-applicable without a supported date rule.
 - No MCD coverage evaluator is enabled. LCD/article/NCD metadata and narrative are not a validated claim-coverage decision engine.
+
+## Migration ledger alignment
+- Compared `supabase_migrations.schema_migrations` against the repository after direct Supabase migration application.
+- Found three migration filenames in GitHub whose timestamp prefixes did not match the versions recorded in Supabase. This would cause Supabase CLI to see them as unapplied and attempt duplicate execution.
+- Corrected by renaming the three repository files to the exact applied versions:
+  - `20270101110947_complete_cms_dme_mac_territory_map.sql`
+  - `20270101111448_fail_closed_top_level_prebill_unknown_pa_status.sql`
+  - `20270101111626_select_latest_applicable_cms_pa_phase.sql`
+- Removed the three future-dated duplicate filenames. Re-fetched all corrected files from GitHub and verified the version/name entries in Supabase migration history match exactly.
+- No new database migration was run as part of this filename alignment.
