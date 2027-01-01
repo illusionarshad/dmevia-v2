@@ -72,3 +72,9 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 
 - Vendor-source links are confirmed live and working across all five vendor/legacy selectors; platform-neutral mode correctly omits a vendor link.
 - LCD lookup now selects the latest validated CMS snapshot and fails closed when the snapshot is more than 14 days old; synthetic freshness regression passed.
+
+## CMS Article schema reconciliation — 2027-01-01
+- Retrieved CMS Article Data Dictionary (last updated 2026-10-06). Confirmed `ARTICLE_TYPE_LOOKUP` is a separate lookup table keyed by `article_type_id` with `description` and `last_updated`; Article `article_type` must join to that lookup. Numeric IDs must not be interpreted without importing this table.
+- Confirmed `ARTICLE_X_HCPC_CODE` and `ARTICLE_X_HCPC_CODE_GROUP` are separate association tables. The current metadata-only Article import does not contain these relationships; no HCPCS association can be inferred from Article title, CMS coverage-policy reference or LCD related-Article pointers.
+- Current Article table is latest version only. Article `article_end_date` and revision end date are nullable; an approved status alone does not establish effective applicability. Article body/coding tables remain intentionally excluded from current staging.
+- Next safe build step: add private Article type lookup staging and controlled association metadata ingestion, with exact archive checksum, keys and foreign-key reconciliation. Keep all Article-derived checks informational until effective-date, contractor/jurisdiction and applicability are verified.
