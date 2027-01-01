@@ -77,7 +77,7 @@ async function fetchSource(rawUrl: string): Promise<Record<string, unknown>> {
     response = await fetch(current.toString(), {
       method: "GET", redirect: "manual",
       headers: { "User-Agent": "DMEvia-Learning-Semantic-QA/1.0 (+https://www.dmevia.com)", "Accept": "text/html,text/plain,application/pdf" },
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(8000)
     });
     if (response.status >= 300 && response.status < 400) {
       const loc = response.headers.get("location");
@@ -160,7 +160,7 @@ async function callModel(lesson: Record<string, unknown>, sourceRows: Record<str
       instructions, input: [{ role: "user", content }],
       text: { format: { type: "json_schema", name: "dmevia_learning_semantic_review", strict: true, schema: OUTPUT_SCHEMA } }
     }),
-    signal: AbortSignal.timeout(65000)
+    signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new Error("Semantic model request failed (HTTP " + response.status + "): " + (await response.text()).slice(0, 800));
   const raw: unknown = await response.json();
