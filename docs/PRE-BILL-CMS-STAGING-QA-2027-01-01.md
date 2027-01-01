@@ -164,3 +164,12 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Twelve retired NCD records have termination dates earlier than the current metadata snapshot's effective/implementation dates. These appear to represent historic retirement dates carried in current records, not malformed dates; preserve source values and do not reject or rewrite them based solely on date ordering.
 - MCD NCD benefits: 594 category rows, zero orphan parents and zero duplicate NCD/category keys.
 - Current MCD imports are metadata snapshots only. No NCD coverage text or LCD/Article policy text has been promoted into executable rules. Coverage logic remains blocked until full document text, applicable effective/revision history, source-specific parsing and expert-reviewed interpretation are separately reconciled.
+
+## Extended numeric and provenance QA
+- HCPCS date/code check: 8,929/8,929 rows have valid Level II code shape, activation date and non-inverted effective range.
+- Main DMEPOS: 3,538/3,538 combinations have 53 state objects each; all 187,514 state objects contain numeric original-base-year and updated-fee fields, a rural-indicator field, and no negative fee values. All top-level rows have valid jurisdiction and category values; no floor exceeds ceiling.
+- PEN: 50/50 combinations have 53 state objects each; all 2,650 state objects contain numeric original-base-year and updated-fee fields, a rural-indicator field, and no negative fee values.
+- PA list: all 82 rows have phase metadata; all remain requirement_status=`unknown`.
+- F2F/WOPD list: all 105 rows have phase/effective-period metadata; all remain requirement_status=`unknown`.
+- MCD source provenance: all 58 LCD, 1,972 Article and 357 NCD rows carry the exact archive checksum recorded in their release metadata; zero per-row checksum mismatches.
+- These checks establish structural integrity and provenance only. They do not establish policy interpretation or justify changing release status from `received`.
