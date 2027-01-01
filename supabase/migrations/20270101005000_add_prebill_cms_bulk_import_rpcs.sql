@@ -37,7 +37,7 @@ begin
  select v_release_id,upper(trim(x.hcpcs_code)),nullif(trim(x.modifier_1),''),nullif(trim(x.modifier_2),''),x.jurisdiction_code,x.category_code,x.ceiling,x.floor,x.original_base_year_fee,x.updated_fee_schedule_amount,x.fee_status,x.region_code,x.gap_fill_indicator,x.pricing_change_indicator,x.rural_indicator,coalesce(x.state_rates,'{}'::jsonb),nullif(trim(x.description),''),coalesce(x.source_row,'{}'::jsonb)
  from jsonb_to_recordset(p_rows) as x(hcpcs_code text,modifier_1 text,modifier_2 text,jurisdiction_code text,category_code text,ceiling numeric,floor numeric,original_base_year_fee numeric,updated_fee_schedule_amount numeric,fee_status text,region_code text,gap_fill_indicator text,pricing_change_indicator text,rural_indicator text,state_rates jsonb,description text,source_row jsonb)
  where upper(trim(x.hcpcs_code)) ~ '^[A-Z][A-Z0-9]{4}$'
- on conflict(release_id,hcpcs_code,coalesce(modifier_1,''),coalesce(modifier_2,''),jurisdiction_code,category_code)
+ on conflict
  do update set ceiling=excluded.ceiling,floor=excluded.floor,original_base_year_fee=excluded.original_base_year_fee,updated_fee_schedule_amount=excluded.updated_fee_schedule_amount,fee_status=excluded.fee_status,region_code=excluded.region_code,gap_fill_indicator=excluded.gap_fill_indicator,pricing_change_indicator=excluded.pricing_change_indicator,rural_indicator=excluded.rural_indicator,state_rates=excluded.state_rates,description=excluded.description,source_row=excluded.source_row;
  get diagnostics v_count=row_count; return v_count;
 end; $$;
