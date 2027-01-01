@@ -52,22 +52,33 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 <script>
 const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
+let client=null;
+if(!window.supabase?.createClient){
+ $("access").className="status bad";
+ $("access").textContent="Supabase security library did not load. Check your connection, disable script-blocking extensions for this page, then refresh.";
+}else{
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+}
+function withTimeout(promise,label,ms=12000){
+ return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timed out after "+ms/1000+" seconds")),ms))]);
+}
 let validated=false;
 let validatedDataset=null;
 function status(message,kind=""){ $("result").textContent=message;$("result").className="status"+(kind?" "+kind:"");}
 async function init(){
  try{
-  const {data,error}=await client.auth.getSession();if(error)throw error;
+  if(!client)throw new Error("Supabase client is unavailable; refresh after the security library loads.");
+  const {data,error}=await withTimeout(client.auth.getSession(),"Session lookup");
+  if(error)throw error;
   const user=data.session?.user;
-  if(!user){$("access").className="status bad";$("access").textContent="Please sign in with your DMEvia administrator account first.";return;}
-  const {data:role,error:roleError}=await client.from("dmevia_admins").select("role").eq("user_id",user.id).maybeSingle();
+  if(!user){$("access").className="status bad";$("access").textContent="Please sign in with your DMEvia administrator account first, then reopen this page.";return;}
+  const {data:role,error:roleError}=await withTimeout(client.from("dmevia_admins").select("role").eq("user_id",user.id).maybeSingle(),"Administrator role lookup");
   if(roleError)throw roleError;
-  if(!role||role.role!=="admin"){$("access").className="status bad";$("access").textContent="This account is not authorised to access data operations.";return;}
+  if(!role||role.role!=="admin"){$("access").className="status bad";$("access").textContent="This signed-in account is not authorised for data operations. Sign in using the DMEvia administrator account.";return;}
   $("access").className="status good";$("access").textContent="Administrator access verified.";
   $("workspace").classList.remove("hidden");
- }catch(e){$("access").className="status bad";$("access").textContent="Could not verify administrator access: "+(e.message||"Unknown error");}
+ }catch(e){$("access").className="status bad";$("access").textContent="Could not verify administrator access: "+(e.message||"Unknown error")+". Refresh once; if it persists, send this exact message."; }
 }
 
 async function digestHex(buffer){
