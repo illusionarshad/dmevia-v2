@@ -309,3 +309,9 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - GitHub Actions returned no workflow run for the sign-off commit; the live site URL could not be independently fetched by the web checker. Therefore static page propagation is not verified. Supabase Edge Function deployment and active DB state are verified separately.
 - Release state after sign-off: seven operational releases validated; Article and NCD remain received/unapproved. NCD coverage narrative fields are empty in this extract and two coverage-level code-4 rows remain manual-review-only. These are intentionally excluded from automated coverage logic.
 - Remaining launch caveats: no paid live subscriber E2E test (owner waived this for pre-subscriber stage); no NCD/Article automation; no automated coverage/payment determination; static page deployment must be confirmed from the actual hosting environment before announcing public availability.
+## Supplier-facing results UI implementation — 2027-01-01
+- Updated `pre-bill-intelligence.html` to render a readable summary for overall status, HCPCS, PA, F2F/WOPD, LCD references, DMEPOS fee and PEN fee, while retaining the raw JSON details for audit/debugging.
+- LCD document titles and source links are rendered as text/DOM nodes; source URLs open in a new tab with `noopener noreferrer`. No untrusted source content is injected as HTML.
+- Empty/missing statuses default to `not evaluated`; the overall status and disclaimer remain prominent. This does not alter backend rules, release statuses or subscription checks.
+- Change committed to main as `a3b3de3eb859e0673f53f5ce2f54fdd56ac10543`.
+- Deployment is not yet independently verified: GitHub Actions returned no push workflow run for this commit, and the live page could not be retrieved by the available public web checker. Do not claim the updated UI is live until checked from the hosting provider or browser.
