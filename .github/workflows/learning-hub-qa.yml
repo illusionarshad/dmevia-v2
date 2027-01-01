@@ -1,0 +1,48 @@
+name: Learning Hub QA
+
+on:
+  push:
+    paths:
+      - "learning-hub.html"
+      - "supabase/functions/learning-semantic-qa/**"
+      - "supabase/functions/learning-admin-preview/**"
+      - "supabase/functions/learning-admin-workflow/**"
+      - "supabase/migrations/*learning*"
+      - "scripts/check-learning-hub.mjs"
+      - ".github/workflows/learning-hub-qa.yml"
+  pull_request:
+    paths:
+      - "learning-hub.html"
+      - "supabase/functions/learning-semantic-qa/**"
+      - "supabase/functions/learning-admin-preview/**"
+      - "supabase/functions/learning-admin-workflow/**"
+      - "supabase/migrations/*learning*"
+      - "scripts/check-learning-hub.mjs"
+      - ".github/workflows/learning-hub-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-hub-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Learning Hub inline JavaScript
+        run: node scripts/check-learning-hub.mjs
+      - name: Type-check semantic QA Edge Function
+        run: deno check --no-lock supabase/functions/learning-semantic-qa/index.ts
+      - name: Type-check admin preview Edge Function
+        run: deno check --no-lock supabase/functions/learning-admin-preview/index.ts
