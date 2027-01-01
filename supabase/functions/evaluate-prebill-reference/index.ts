@@ -9,6 +9,8 @@ Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:{"Access-Control-Allow-Origin":ORIGINS.has(origin)?origin:"https://dmevia.com","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"}});
  if(req.method!=="POST")return reply({error:"POST required"},405,origin);
+ const contentLength=Number(req.headers.get("content-length")||"0");
+ if(contentLength>4096)return reply({error:"Request is too large."},413,origin);
  try{
   const auth=req.headers.get("authorization")||"",token=auth.replace(/^Bearer\s+/i,"");
   if(!token||token===KEY)return reply({error:"Sign in to use Pre-Bill Intelligence."},401,origin);
@@ -18,12 +20,14 @@ Deno.serve(async req=>{
   const {data:subs,error:subError}=await admin.from("subscriptions").select("plan_name,subscription_status,current_period_end,paddle_environment").eq("user_id",user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"]).in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString()).order("current_period_end",{ascending:false}).limit(1);
   if(subError)return reply({error:"Subscription entitlement could not be verified."},503,origin);
   if(!subs||subs.length===0)return reply({error:"An active DMEvia Basic, Professional or Enterprise live subscription is required."},403,origin);
-  const body=await req.json();
+  const raw=await req.text();
+  if(raw.length>4096)return reply({error:"Request is too large."},413,origin);
+  let body:unknown;try{body=JSON.parse(raw)}catch{return reply({error:"Request body must be valid JSON."},400,origin)}
   const allowed=["hcpcs_code","date_of_service","state_code","program_type","claim_type","pa_applicability_date","pa_date_basis","f2f_applicability_date","modifiers"];
   if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(k=>!allowed.includes(k)))return reply({error:"Unsupported input. Do not submit patient or claim information; only the listed non-PHI fields are accepted."},400,origin);
   const code=String(body.hcpcs_code||"").toUpperCase().trim(),state=String(body.state_code||"").toUpperCase().trim();
   if(!/^[A-Z][0-9]{4}$/.test(code)||!/^[A-Z]{2}$/.test(state))return reply({error:"Enter a valid HCPCS Level II code and two-letter state."},400,origin);
-  const date=(v:unknown)=>typeof v==="string"&&DATE.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"));
+  const date=(v:unknown)=>typeof v==="string"&&DATE.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
   if(!date(body.date_of_service)||!date(body.pa_applicability_date)||!date(body.f2f_applicability_date))return reply({error:"Enter valid dates in YYYY-MM-DD format."},400,origin);
   if(!["original_medicare_ffs","medicare_advantage","medicaid","commercial","other"].includes(body.program_type))return reply({error:"Select a supported payer program."},400,origin);
   if(!["purchase","rental"].includes(body.claim_type))return reply({error:"Select purchase or rental."},400,origin);
