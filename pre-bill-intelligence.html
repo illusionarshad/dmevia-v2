@@ -111,7 +111,7 @@ document.querySelectorAll(".platform").forEach(b=>b.addEventListener("click",()=
  const form=document.getElementById("prebillReferenceForm");
  const claim=document.getElementById("pbClaimType"),paDate=document.getElementById("pbPaDate"),paBasis=document.getElementById("pbPaBasis"),paLabel=document.getElementById("pbPaLabel");
  const dos=document.getElementById("pbDos"),status=document.getElementById("pbStatus"),result=document.getElementById("pbResult"),run=document.getElementById("pbRun");
- const client=window.supabase.createClient("https://bqdixzojehjsrjjasudd.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxZGl4em9qZWhqc3JqamFzdWRkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDE3NDQsImV4cCI6MjExMTAxNzc0NH0.xdikRoxJJVa5pyRWf_8eQLkfqpJ1byaFf3lz6l6cf9kM");
+ const client=window.supabase.createClient("https://bqdixzojehjsrjjasudd.supabase.co","sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM");
  function syncPa(){if(claim.value==="purchase"){paBasis.value="date_of_service";paLabel.textContent="PA applicability date (date of service)";if(dos.value)paDate.value=dos.value;paDate.readOnly=true;}else{paBasis.value="initial_delivery_date";paLabel.textContent="PA applicability date (initial delivery date)";paDate.readOnly=false;}}
  claim.addEventListener("change",syncPa);dos.addEventListener("change",()=>{if(claim.value==="purchase")paDate.value=dos.value;});syncPa();
  form.addEventListener("submit",async e=>{
