@@ -278,6 +278,8 @@ async function openAdminReview(){
    latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
    latestContentUpdate=Math.max(latestLessonUpdate,Date.parse(dash.data?.course?.updated_at||0)||0);
    const semantic=(dash.data?.semantic_runs||[])[0];
+   const recentQuotaFailure=semantic&&semantic.prompt_version==="DMEVIA-LEARNING-SEMANTIC-2027-01-02-v2"&&semantic.run_status==="failed"&&Date.now()-Date.parse(semantic.created_at)<15*60*1000&&/credit_balance_exhausted|insufficient_quota/i.test(semantic.reviewer_notes||"");
+   if(recentQuotaFailure){results.push(course.course_code+": AI semantic QA paused — OpenAI API credits exhausted. Course remains unpublished.");continue}
    const currentVersions=lessons.map(l=>({lesson_id:l.id,version:l.version})).sort((a,b)=>a.lesson_id.localeCompare(b.lesson_id));
    const reviewedVersions=(semantic?.lesson_versions||[]).map(x=>({lesson_id:x.lesson_id,version:x.version})).sort((a,b)=>a.lesson_id.localeCompare(b.lesson_id));
    const currentSources=(dash.data?.sources||[]).map(s=>({id:s.id,lesson_id:s.lesson_id,source_version:s.source_version||null,published_or_effective_date:s.published_or_effective_date||null,valid_through:s.valid_through||null,last_checked_at:s.last_checked_at||null,is_current:s.is_current})).sort((a,b)=>(a.lesson_id+a.id).localeCompare(b.lesson_id+b.id));
