@@ -189,3 +189,30 @@ Official CMS references:
 
 - The lookup function also requires a claim-context date. It returns `not_evaluated` for dates before the 2026-12-29 snapshot and while the release is unapproved; it labels a future approved result as a snapshot mapping, not a historical applicability determination.
 - Smoke tests passed for current-date fail-closed behavior, pre-snapshot historical-date rejection, and invalid-state rejection.
+
+
+## 9. CMS MCD LCD model and CPT licensing boundary
+
+The official CMS MCD Downloads page confirms the 2026-12-27 snapshot released 2026-12-31. The Current LCD export contains latest LCD versions, including In Effect, Future Effective or Retired versions; it does not contain older revision history. CMS states that DME MAC HCPCS codes remain in LCDs, while other code types (ICD-10, bill type and revenue codes) are generally in Billing and Coding Articles.
+
+The CMS MCD download page also displays AMA CPT, ADA CDT and AHA UB-04 license terms. In particular, the CPT terms restrict commercial use absent an appropriate license. DMEvia must not ingest, reproduce, expose or generate CPT content without confirming the applicable commercial license. To avoid mixing licensed code content into the initial DME-specific product:
+
+- Initial MCD scope is DME MAC LCD metadata plus **HCPCS Level II identifiers only** (strict one-letter/four-digit pattern).
+- Exclude numeric CPT identifiers, CPT descriptions, CDT and UB-04 data.
+- Do not import unrestricted Article bodies or CPT/HCPCS master description fields.
+- Do not copy policy narrative into DMEvia until licensing and commercial-use rights are cleared.
+- Article export remains registered for reference only; it is not part of the initial DME MAC HCPCS reference import because CMS locates DME MAC HCPCS in LCDs.
+
+A private schema was added and applied:
+- `private.dme_mcd_lcd_documents`: LCD identifier/version, title, status, effective dates, contractor identifiers/numbers, DME MAC jurisdiction, source checksum and provenance.
+- `private.dme_mcd_lcd_hcpcs`: DME LCD-to-HCPCS Level II code associations and code effective dates only.
+- `private.lookup_dme_mcd_lcd_references(code, beneficiary_state, DOS)`: service-role-only, requires validated LCD release and validated state-to-DME-MAC snapshot, applies dates, and returns document references only. It explicitly does not decide coverage. No match does not establish noncoverage.
+
+Migration `20270101022000_add_mcd_dme_lcd_reference_model.sql` was applied successfully. Verification confirmed the evaluator fails closed with `not_evaluated` while the LCD release remains `received`. The evaluator's grants are service-role-only (anon=false, authenticated=false, service_role=true).
+
+**Not yet done:** CMS LCD ZIP download, checksum pinning, CSV parsing, DME MAC LCD filtering, row import and source-level reconciliation. No MCD rows have been loaded and no release has been approved.
+
+Official references:
+- CMS MCD Downloads and licensing terms: https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx
+- CMS LCD Data Dictionary: https://www.cms.gov/medicare-coverage-database/downloads/lcd%20data%20dictionary.pdf
+- CMS Article Data Dictionary: https://www.cms.gov/medicare-coverage-database/downloads/article%20data%20dictionary.pdf
