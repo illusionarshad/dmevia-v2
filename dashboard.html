@@ -614,7 +614,7 @@ function formatDate(dateValue) {
     });
 }
 
-function displaySubscription(subscriptions) {
+function displaySubscription(subscriptions, trial) {
 
     const planName = document.getElementById("planName");
     const planDescription = document.getElementById("planDescription");
@@ -622,6 +622,18 @@ function displaySubscription(subscriptions) {
     const statusDetail = document.getElementById("statusDetail");
     const billingDate = document.getElementById("billingDate");
     const planButton = document.getElementById("planButton");
+
+    if (trial && trial.is_active && trial.ends_at) {
+        planName.textContent = "DMEvia 30-Day Free Trial";
+        planDescription.textContent = "Full trial access is active. No card details were required and no automatic charge will occur. Choose a paid plan only if you decide to continue after the trial.";
+        statusElement.className = "status active";
+        statusElement.textContent = "Free trial active";
+        statusDetail.textContent = "Free trial active";
+        billingDate.textContent = formatDate(trial.ends_at);
+        planButton.textContent = "Explore Rule Radar";
+        planButton.href = "rule-radar-member.html";
+        return;
+    }
 
     if (!subscriptions || subscriptions.length === 0) {
 
@@ -736,6 +748,10 @@ async function loadDashboard() {
             window.location.replace("account.html?mode=login");
             return;
         }
+
+        const { data: trialRows, error: trialError } = await supabaseClient.rpc("start_dmevia_free_trial");
+        if (trialError) throw trialError;
+        const trial = Array.isArray(trialRows) ? trialRows[0] : trialRows;
 
         const metadata = user.user_metadata || {};
 
@@ -946,7 +962,7 @@ async function loadDashboard() {
 
         } else {
 
-            displaySubscription(subscriptions || []);
+            displaySubscription(subscriptions || [], trial);
         }
 
         loading.style.display = "none";
