@@ -186,26 +186,30 @@ function parseFees(text: string) {
   }
   return { rows: values, sourceRecords: records };
 }
-function csvRows(files: Record<string, Uint8Array>, filename: string, keep: string[]) {
+function csvRows(nestedZip: Uint8Array, filename: string, keep: string[]) {
+  // Extract and parse one CSV at a time. The LCD table is ~50 MB uncompressed;
+  // retaining six decompressed tables simultaneously exceeds Edge memory limits.
+  const files = unzipSync(nestedZip, { filter: (file) => file.name.toLowerCase().endsWith(filename.toLowerCase()) });
   const key = Object.keys(files).find((k) => k.toLowerCase().endsWith(filename.toLowerCase()));
   if (!key) throw new Error("CMS MCD CSV member missing: " + filename);
   const text = new TextDecoder("windows-1252").decode(files[key]);
   const allowed = new Set(keep);
-  return parseCsv(text, {
+  const rows = parseCsv(text, {
     bom: true, skip_empty_lines: true, relax_quotes: false, relax_column_count: false,
     columns: (headers: string[]) => headers.map((h) => allowed.has(h) ? h : null),
   }) as Record<string, string>[];
+  return rows;
 }
 function cmsLcdUrl(id: string, version: string) {
   return "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=" + encodeURIComponent(id) + "&ver=" + encodeURIComponent(version);
 }
-function parseMcd(files: Record<string, Uint8Array>) {
-  const lcdRows = csvRows(files, "lcd.csv", ["lcd_id","lcd_version","display_id","title","orig_det_eff_date","ent_det_end_date","rev_eff_date","rev_end_date","status","date_retired"]);
-  const linkRows = csvRows(files, "lcd_x_contractor.csv", ["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
-  const contractorRows = csvRows(files, "contractor.csv", ["contractor_id","contractor_type_id","contractor_version","contractor_bus_name","contractor_number","dmerc_rgn","status","status_flag","contractor_subtype_id"]);
-  const typeRows = csvRows(files, "contractor_type_lookup.csv", ["contractor_type_id","description"]);
-  const regionRows = csvRows(files, "dmerc_region_lookup.csv", ["region_id","description"]);
-  const codeRows = csvRows(files, "lcd_x_hcpc_code.csv", ["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
+function parseMcd(nestedZip: Uint8Array) {
+  const lcdRows = csvRows(nestedZip, "lcd.csv", ["lcd_id","lcd_version","display_id","title","orig_det_eff_date","ent_det_end_date","rev_eff_date","rev_end_date","status","date_retired"]);
+  const linkRows = csvRows(nestedZip, "lcd_x_contractor.csv", ["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
+  const contractorRows = csvRows(nestedZip, "contractor.csv", ["contractor_id","contractor_type_id","contractor_version","contractor_bus_name","contractor_number","dmerc_rgn","status","status_flag","contractor_subtype_id"]);
+  const typeRows = csvRows(nestedZip, "contractor_type_lookup.csv", ["contractor_type_id","description"]);
+  const regionRows = csvRows(nestedZip, "dmerc_region_lookup.csv", ["region_id","description"]);
+  const codeRows = csvRows(nestedZip, "lcd_x_hcpc_code.csv", ["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
   const typeNames = new Map(typeRows.map((r) => [r.contractor_type_id, r.description]));
   const regionNames = new Map(regionRows.map((r) => [r.region_id, r.description]));
   const dmeContractors = contractorRows.filter((r) => r.contractor_type_id === "10" && r.contractor_subtype_id === "4" && r.status === "A" && r.status_flag === "Y");
@@ -334,9 +338,7 @@ Deno.serve(async (req) => {
       const outer = unzipSync(bytes, { filter: (file) => file.name.toLowerCase().endsWith("current_lcd_csv.zip") });
       const nestedKey = Object.keys(outer).find((k) => k.toLowerCase().endsWith("current_lcd_csv.zip"));
       if (!nestedKey) throw new Error("Nested CMS current_lcd_csv.zip not found");
-      const neededCsv = ["lcd.csv","lcd_x_hcpc_code.csv","lcd_x_contractor.csv","contractor.csv","contractor_type_lookup.csv","dmerc_region_lookup.csv"];
-      const csvFiles = unzipSync(outer[nestedKey], { filter: (file) => neededCsv.some((name) => file.name.toLowerCase().endsWith(name)) });
-      const parsed = parseMcd(csvFiles);
+      const parsed = parseMcd(outer[nestedKey]);
       result.datasets.mcd_lcd = {
         archive_sha256: digest, archive_bytes: bytes.length,
         active_dme_mac_lcd_documents: parsed.docs.length,
