@@ -197,7 +197,7 @@ async function runMcdUpload(commit){
   const parsed=await parseMcdUpload(file);
   const payload={archive_sha256:parsed.archive_sha256,documents:parsed.documents,associations:parsed.associations,related_articles:parsed.related_articles,related_ncds:parsed.related_ncds,revision_history:parsed.revision_history,commit};
   if(!commit){
-   $("details").textContent=JSON.stringify({archive_sha256:parsed.archive_sha256,active_dme_mac_lcd_documents:parsed.documents.length,hcpcs_level_ii_associations:parsed.associations.length,unique_hcpcs_codes:parsed.unique_hcpcs_codes,related_article_references:parsed.related_articles.length,related_ncdc_references:parsed.related_ncds.length,revision_history_dates:parsed.revision_history.length,jurisdiction_sets:[...new Set(parsed.documents.map(x=>x.dme_mac_jurisdictions.join("")))]},null,2);
+   $("details").textContent=JSON.stringify({archive_sha256:parsed.archive_sha256,active_dme_mac_lcd_documents:parsed.documents.length,hcpcs_level_ii_associations:parsed.associations.length,unique_hcpcs_codes:parsed.unique_hcpcs_codes,related_article_references:parsed.related_articles.length,related_ncd_references:parsed.related_ncds.length,revision_history_dates:parsed.revision_history.length,jurisdiction_sets:[...new Set(parsed.documents.map(x=>x.dme_mac_jurisdictions.join("")))]},null,2);
    $("details").classList.remove("hidden");validated=true;validatedDataset="mcd_lcd";
    status("Browser validation passed. Review the report before importing.","good");$("mcdImport").disabled=false;return;
   }
