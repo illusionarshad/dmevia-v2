@@ -26,7 +26,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 <main>
 <div class="eyebrow">Restricted administrator tool</div>
 <h1>Pre-Bill Data <span style="color:var(--orange)">Operations</span></h1>
-<p>Secure ingestion of the official CMS January 2027 HCPCS, DMEPOS fee schedule and Parenteral/Enteral Nutrition (PEN) fee schedule reference files. This tool is restricted to DMEvia administrators.</p>
+<p>Secure ingestion of official CMS HCPCS, DMEPOS, PEN and Medicare Coverage Database (MCD) DME LCD references. This tool is restricted to DMEvia administrators.</p>
 <div id="access" class="status">Checking administrator session…</div>
 <section id="workspace" class="panel hidden">
 <h2 style="margin-top:0">CMS reference import</h2>
@@ -36,6 +36,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 <button id="dryRun">Run dry validation</button>
 <button id="import" class="secondary" disabled>Import validated datasets</button>
 </div>
+<div class="actions"><button id="mcdDryRun" class="secondary">Validate CMS DME LCD archive</button><button id="mcdImport" class="secondary" disabled>Import DME LCD references</button></div>
 <div id="result" class="status" style="margin-top:16px">Ready. Run the dry validation first.</div>
 <pre id="details" class="hidden"></pre>
 <p class="small">The import is idempotent and restricted to the three pre-registered CMS release versions. Releases remain in “received” status until separate validation and approval.</p>
@@ -47,6 +48,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let validated=false;
+let validatedDataset=null;
 function status(message,kind=""){ $("result").textContent=message;$("result").className="status"+(kind?" "+kind:"");}
 async function init(){
  try{
@@ -60,33 +62,39 @@ async function init(){
   $("workspace").classList.remove("hidden");
  }catch(e){$("access").className="status bad";$("access").textContent="Could not verify administrator access: "+(e.message||"Unknown error");}
 }
-async function run(commit){
- const buttons=[$("dryRun"),$("import")];buttons.forEach(b=>b.disabled=true);
- status(commit?"Importing CMS reference datasets…":"Downloading and validating official CMS archives…");
+async function run(commit,dataset="both"){
+ const buttons=[$("dryRun"),$("import"),$("mcdDryRun"),$("mcdImport")];buttons.forEach(b=>b.disabled=true);
+ status(commit?"Importing "+dataset+" CMS reference dataset…":"Downloading and validating "+dataset+" CMS source archive…");
  try{
-  const {data,error}=await client.functions.invoke("ingest-cms-prebill-reference",{body:{dataset:"both",commit}});
+  const {data,error}=await client.functions.invoke("ingest-cms-prebill-reference",{body:{dataset,commit}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
   $("details").textContent=JSON.stringify(data,null,2);$("details").classList.remove("hidden");
   if(commit){
-   validated=false;
-   status("Import completed. Verify database row counts before approving either release.","good");
-   $("import").disabled=true;
+   validated=false;validatedDataset=null;
+   status("Import completed. Verify database row counts before approving any release.","good");
+   $("import").disabled=true;$("mcdImport").disabled=true;
   }else{
-   validated=true;
-   status("Dry validation passed. Review the report below, then import if the counts and checksums match.","good");
-   $("import").disabled=false;
+   validated=true;validatedDataset=dataset;
+   status("Dry validation passed for "+dataset+". Review the report below before importing.","good");
+   if(dataset==="mcd_lcd") $("mcdImport").disabled=false; else $("import").disabled=false;
   }
  }catch(e){
-  validated=false;$("import").disabled=true;
+  validated=false;validatedDataset=null;$("import").disabled=true;$("mcdImport").disabled=true;
   status("Operation failed: "+(e.message||"Unknown error"),"bad");
- }finally{$("dryRun").disabled=false;if(!validated)$("import").disabled=true;}
+ }finally{$("dryRun").disabled=false;$("mcdDryRun").disabled=false;if(!validated){$("import").disabled=true;$("mcdImport").disabled=true;}}
 }
 $("dryRun").addEventListener("click",()=>run(false));
 $("import").addEventListener("click",()=>{
- if(!validated)return;
- if(!confirm("Import 8,929 HCPCS procedure records, 3,538 DMEPOS fee combinations (187,514 state rows), and 50 PEN fee combinations (2,650 state rows) into the private staging tables? All releases will remain unapproved."))return;
- run(true);
+ if(!validated||validatedDataset!=="both")return;
+ if(!confirm("Import 8,929 HCPCS procedure records, 3,538 DMEPOS fee combinations (187,514 state rows), and 50 PEN fee combinations (2,650 state rows) into private staging tables? Releases remain unapproved."))return;
+ run(true,"both");
+});
+$("mcdDryRun").addEventListener("click",()=>run(false,"mcd_lcd"));
+$("mcdImport").addEventListener("click",()=>{
+ if(!validated||validatedDataset!=="mcd_lcd")return;
+ if(!confirm("Import the CMS MCD archive SHA-256 verified against the downloaded CMS file, 58 active DME MAC LCD documents and 1,917 HCPCS Level II associations into private staging? No CPT descriptions or policy narrative will be imported. The release remains unapproved."))return;
+ run(true,"mcd_lcd");
 });
 init();
 </script>
