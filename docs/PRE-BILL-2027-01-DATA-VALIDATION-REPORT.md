@@ -259,3 +259,50 @@ The CMS LCD Data Dictionary was reviewed further. Two important implementation c
 Migration `20270101025000_align_mcd_hcpcs_association_schema.sql` was applied successfully. The LCD reference function was retested and still returns `not_evaluated` while the LCD release is unvalidated. Lookup permissions remain anon=false, authenticated=false, service_role=true.
 
 **Still pending:** The 40 MB CMS ZIP has not been downloaded in this runtime, its SHA-256 is not yet pinned, its nested CSV ZIP has not been parsed, and no LCD rows have been imported. No dataset is approved based on schema review alone.
+
+
+## 11. Uploaded CMS Current LCD archive inspected and reconciled
+
+The original user-uploaded `current_lcd.zip` was inspected without modifying it.
+
+### Archive identity and contents
+
+- Archive size: 33,352,339 bytes.
+- SHA-256: `cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587`.
+- Matches the checksum pinned in the CMS MCD ingestion function.
+- Outer archive contains `current_lcd.mdb`, `current_lcd_csv.zip`, the CMS LCD Data Dictionary PDF and `readme_first.txt`.
+- Nested CSV archive contains the documented LCD, contractor, jurisdiction and HCPCS association tables.
+- CSVs are comma-delimited with double-quote text qualifiers; CMS warns that text fields contain embedded HTML. The importer selects only required fields and discards policy narrative and code descriptions.
+
+### Source-level DME MAC reconciliation
+
+- CMS contractor lookup identifies exactly four active DME MAC contractors (contractor type 10 / subtype 4).
+- The DME MAC region lookup maps them to Jurisdictions A, B, C and D.
+- 63 current LCD versions are linked to DME MAC contractor records; 58 are active final LCDs and 5 are proposed.
+- Every one of the 58 active DME MAC LCDs links all four current DME MAC contractor records.
+- The 58 active DME MAC LCDs contain 1,917 HCPCS Level II associations across 1,781 distinct HCPCS codes.
+- All 1,917 association identifiers match the strict HCPCS Level II pattern `^[A-Z][0-9]{4}$`.
+- All association version/group fields are numeric; all range flags are `N`.
+- No duplicate LCD/code/version/group associations were found.
+- No invalid or inverted effective-date fields were found in the 58 active LCD records.
+- Only identifiers and association metadata are retained; CMS code descriptions, LCD policy text and clinical narrative are excluded.
+
+### Independent state-to-DME MAC cross-check
+
+CMS `contractor_jurisdiction.csv` was joined to the four current DME MAC contractor records and their `dmerc_region_lookup` values. The resulting assignment was compared against the previously staged 53-state/territory map used by DMEvia:
+
+- All 53 DMEPOS state/territory keys match exactly.
+- Zero jurisdiction mismatches.
+- CMS additionally lists AS, GU and CNMI for DME MAC D, which are not keys in the January 2027 DMEPOS fee schedule. These three extra CMS jurisdictions are not inserted into the 53-key fee-state mapping.
+- The existing DME MAC snapshot remains `received` pending formal approval; this independent cross-check is recorded as validation evidence, not an approval.
+
+### Ingestion implementation
+
+- Added the `mcd_lcd` dataset mode to `ingest-cms-prebill-reference`.
+- The function downloads the official CMS archive, verifies the exact SHA-256, extracts only the nested CSV archive and required tables, validates contractor type and DME MAC regions, filters active DME MAC LCDs, and imports metadata plus HCPCS Level II associations in bounded batches.
+- Added an RPC to register the verified archive checksum and exact expected source counts before import.
+- Added separate MCD dry-validation and import controls to `prebill-admin.html`.
+- Edge Function version 7 is active with JWT verification enabled.
+- The importer enforces 58 documents and 1,917 associations. It never imports CPT descriptions, LCD narrative or clinical policy text.
+
+**Current status:** Local archive inspection and source reconciliation are complete. The Edge Function and admin controls are deployed/committed, but the live admin page propagation and Edge Function dry-run have not yet been independently verified. No MCD rows have yet been imported, and the LCD release remains `received`.
