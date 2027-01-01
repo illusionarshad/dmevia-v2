@@ -209,7 +209,7 @@ Deno.serve(async (req: Request) => {
     for (const lesson of lessons) {
       try {
         const { data: sources, error: sourceError } = await admin.from("learning_lesson_sources")
-          .select("id,source_name,source_url,source_version,published_or_effective_date,valid_through,is_current")
+          .select("id,source_name,source_url,source_version,published_or_effective_date,valid_through,last_checked_at,is_current")
           .eq("lesson_id", lesson.id).order("source_name");
         if (sourceError) throw new Error("source_lookup_failed");
         const sourceRows = (sources ?? []) as Record<string, unknown>[];
@@ -301,6 +301,7 @@ Deno.serve(async (req: Request) => {
           lesson_id: lesson.id, lesson_code: lesson.lesson_code, version: lesson.version, review_status: reviewStatus,
           approved, confidence: model.confidence, overall_finding: model.overall_finding,
           assessment_status: model.assessment_status, source_count: sourceRows.length, sources_retrieved: retrieved,
+          source_snapshot: sourceRows.map(s => ({ id: s.id, source_version: s.source_version, published_or_effective_date: s.published_or_effective_date, valid_through: s.valid_through, last_checked_at: s.last_checked_at, is_current: s.is_current })),
           claim_count: claims.length, issue_count: issues.length, restricted_content_flags: restricted, summary: model.summary
         });
       } catch (e) {
@@ -332,6 +333,7 @@ Deno.serve(async (req: Request) => {
       output_summary: {
         prompt_version: PROMPT_VERSION, course_code: course.course_code, course_version: course.version,
         lesson_versions: lessonResults.map(x => ({ lesson_id: x.lesson_id, version: x.version })),
+        source_snapshot: lessonResults.flatMap(x => Array.isArray(x.source_snapshot) ? x.source_snapshot.map(s => ({ lesson_id: x.lesson_id, ...s })) : []),
         all_lessons_approved: allApproved, lessons: lessonResults
       }
     };
