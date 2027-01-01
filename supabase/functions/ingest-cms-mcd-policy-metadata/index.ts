@@ -28,6 +28,7 @@ Deno.serve(async req=>{
   if(kind==="ncd"&&benefits.some((x:any)=>!x.ncd_id||!/^[0-9]+$/.test(String(x.ncd_version))||!x.benefit_category_code||!x.created_timestamp||!x.last_updated_timestamp))return reply({error:"NCD benefit-category row validation failed"},400);
   if(kind==="ncd"&&docs.length===0&&benefits.length===0)return reply({error:"NCD batch must contain document rows or benefit-category rows"},400);
   if(b.commit!==true)return reply({dry_run:true,dataset:kind,release,archive_sha256:sha,checksum_verified:true,document_batch_size:docs.length,benefit_category_batch_size:benefits.length,release_status:"received"});
+  await rpc("dmevia_block_dme_release_automation",{p_release_version:release});
   await rpc("dmevia_set_mcd_release_checksum",{p_release_version:release,p_checksum_sha256:sha});
   let loaded=0;
   if(docs.length){const rpcName=kind==="article"?"dmevia_import_mcd_article_metadata_batch":"dmevia_import_mcd_ncd_metadata_batch";loaded=await rpc(rpcName,{p_release_version:release,p_rows:docs});}
