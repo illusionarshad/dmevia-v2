@@ -68,6 +68,30 @@ function htmlText(raw: string): string {
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<(nav|footer|header|form|noscript)[\s\S]*?<\/\1>/gi, " "));
 }
+async function readTextBounded(response: Response, maxBytes: number): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const item = await reader.read();
+      if (item.done) break;
+      total += item.value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Official source exceeds the automated QA size limit.");
+      }
+      chunks.push(item.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
 async function fetchSource(rawUrl: string): Promise<Record<string, unknown>> {
   if (!officialUrl(rawUrl)) return { status: "blocked", url: rawUrl, reason: "Source host is outside the official-source allowlist." };
   let current = new URL(rawUrl);
@@ -103,7 +127,7 @@ async function fetchSource(rawUrl: string): Promise<Record<string, unknown>> {
     await response.body?.cancel();
     return { status: "unsupported", url: rawUrl, final_url: finalUrl, reason: "Official source format is not supported for text extraction." };
   }
-  const text = htmlText((await response.text()).slice(0, 1000000)).slice(0, 18000);
+  const text = htmlText(await readTextBounded(response, 1000000)).slice(0, 12000);
   if (text.length < 120) return { status: "empty", url: rawUrl, final_url: finalUrl, reason: "Source returned too little readable text." };
   return { status: "readable", url: rawUrl, final_url: finalUrl, text };
 }
@@ -166,8 +190,9 @@ async function callModel(lesson: Record<string, unknown>, sourceRows: Record<str
   const raw: unknown = await response.json();
   if (!isRecord(raw) || raw.status !== "completed") throw new Error("Semantic model response was incomplete.");
   const parsed: unknown = JSON.parse(extractText(raw));
-  if (!isRecord(parsed) || !Array.isArray(parsed.claims) || !Array.isArray(parsed.issues) || !Array.isArray(parsed.restricted_content_flags)) {
-    throw new Error("Semantic model response failed schema validation.");
+  if (!isRecord(parsed) || !Array.isArray(parsed.claims) || !Array.isArray(parsed.issues) || !Array.isArray(parsed.restricted_content_flags) ||
+      typeof parsed.confidence !== "number" || !Number.isFinite(parsed.confidence) || parsed.confidence < 0 || parsed.confidence > 1) {
+    throw new Error("Semantic model response failed schema or confidence validation.");
   }
   return parsed;
 }
@@ -367,7 +392,8 @@ Deno.serve(async (req: Request) => {
       output_summary: {
         prompt_version: PROMPT_VERSION, course_code: course.course_code, course_version: course.version,
         lesson_versions: lessonResults.map(x => ({ lesson_id: x.lesson_id, version: x.version })),
-        source_snapshot: lessonResults.flatMap(x => Array.isArray(x.source_snapshot) ? x.source_snapshot.map(s => ({ lesson_id: x.lesson_id, ...s })) : []),
+        source_snapshot: lessonResults.flatMap(x => Array.isArray(x.source_snapshot) ? x.source_snapshot.map(s => ({ lesson_id: x.lesson_id, ...s })) : [])
+          .sort((a, b) => (String(a.lesson_id) + String(a.id)).localeCompare(String(b.lesson_id) + String(b.id))),
         all_lessons_approved: allApproved, lessons: lessonResults
       }
     };
