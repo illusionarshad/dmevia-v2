@@ -6,7 +6,9 @@ Status: Updated 2027-01-01.
 
 1. **Pre-Bill HCPCS Quick-Check + DME Billing Workflow Intelligence**
    - [Foundation complete] Private, RLS-protected, versioned CMS source/release, HCPCS-code and requirement tables are in place; five official CMS source records are registered.
-   - Next: ingest and validate the January 2027 HCPCS ZIP and DMEPOS fee schedule, then normalize PA and F2F/WOPD lists with effective-date and state-phase handling.
+   - [Staged, not production-approved] 82 CMS prior-authorization HCPCS rows and 105 CMS F2F/WOPD HCPCS rows are loaded with source/version metadata. Both releases remain in `received` status until row-level dates, scope and phase logic are independently validated.
+   - [Backend safeguard complete] Added a service-role-only evaluation RPC that fails closed to `not_evaluated` until a validated HCPCS release exists; invalid inputs are rejected. No public endpoint is enabled.
+   - Next: ingest and validate the January 2027 HCPCS ZIP and DMEPOS fee schedule, then reconcile each PA/F2F effective date and jurisdiction before approving any dataset.
    - Validate HCPCS code status and effective dates against the applicable CMS quarterly file.
    - Show applicable Medicare DMEPOS fee-schedule context, required prior authorization, face-to-face encounter and WOPD flags, and relevant DME MAC LCD/article references where verified.
    - Apply payer, jurisdiction, date-of-service and product-category context; never treat a code lookup alone as a coverage determination.
