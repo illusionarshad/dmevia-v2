@@ -23,7 +23,7 @@ Deno.serve(async req=>{
   const raw=await req.text();
   if(raw.length>4096)return reply({error:"Request is too large."},413,origin);
   let body:unknown;try{body=JSON.parse(raw)}catch{return reply({error:"Request body must be valid JSON."},400,origin)}
-  const allowed=["hcpcs_code","date_of_service","state_code","program_type","claim_type","pa_applicability_date","pa_date_basis","f2f_applicability_date","modifiers"];
+  const allowed=["hcpcs_code","date_of_service","state_code","program_type","claim_type","pa_applicability_date","pa_date_basis","f2f_applicability_date","modifiers","fee_jurisdiction_code","fee_category_code"];
   if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(k=>!allowed.includes(k)))return reply({error:"Unsupported input. Do not submit patient or claim information; only the listed non-PHI fields are accepted."},400,origin);
   const code=String(body.hcpcs_code||"").toUpperCase().trim(),state=String(body.state_code||"").toUpperCase().trim();
   if(!/^[A-Z][0-9]{4}$/.test(code)||!/^[A-Z]{2}$/.test(state))return reply({error:"Enter a valid HCPCS Level II code and two-letter state."},400,origin);
@@ -35,10 +35,15 @@ Deno.serve(async req=>{
   if((body.claim_type==="purchase"&&(body.pa_date_basis!=="date_of_service"||body.pa_applicability_date!==body.date_of_service))||(body.claim_type==="rental"&&body.pa_date_basis!=="initial_delivery_date"))return reply({error:"For purchase, PA applicability uses date of service. For rental, it uses initial delivery date."},400,origin);
   const modifiers=body.modifiers===undefined?[]:body.modifiers;
   if(!Array.isArray(modifiers)||modifiers.length>8||modifiers.some((m:unknown)=>typeof m!=="string"||!/^[A-Z0-9]{2}$/.test(m)))return reply({error:"Modifiers must be zero to eight two-character alphanumeric codes."},400,origin);
+  const feeJurisdiction=body.fee_jurisdiction_code===undefined||body.fee_jurisdiction_code===""?null:String(body.fee_jurisdiction_code).toUpperCase().trim();
+  const feeCategory=body.fee_category_code===undefined||body.fee_category_code===""?null:String(body.fee_category_code).toUpperCase().trim();
+  if(feeJurisdiction!==null&&!["D","J","L"].includes(feeJurisdiction))return reply({error:"CMS DMEPOS fee jurisdiction must be D, J or L."},400,origin);
+  if(feeCategory!==null&&!/^[A-Z]{2}$/.test(feeCategory))return reply({error:"CMS DMEPOS fee category must be a two-letter code."},400,origin);
   const {data,error:resultError}=await admin.rpc("dmevia_prebill_reference_check",{
    p_user_id:user.id,p_hcpcs_code:code,p_date_of_service:body.date_of_service,p_state_code:state,
    p_program_type:body.program_type,p_claim_type:body.claim_type,p_pa_applicability_date:body.pa_applicability_date,
-   p_pa_date_basis:body.pa_date_basis,p_f2f_applicability_date:body.f2f_applicability_date,p_modifiers:modifiers
+   p_pa_date_basis:body.pa_date_basis,p_f2f_applicability_date:body.f2f_applicability_date,p_modifiers:modifiers,
+   p_fee_jurisdiction_code:feeJurisdiction,p_fee_category_code:feeCategory
   });
   if(resultError)throw resultError;
   return reply({success:true,plan:subs[0].plan_name,result:data},200,origin);
