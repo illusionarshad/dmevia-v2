@@ -516,3 +516,27 @@ NCD narrative fields are retained in a private staging model for later source-le
 - No article/NCD release is approved.
 - No Article or NCD content is used to produce a coverage result.
 - Before ingestion, the original official CMS ZIPs must be supplied to the browser-side parser, checksummed, and reconciled against the CMS archive's own table counts and dictionaries. Article narrative and all third-party coding fields remain excluded from ingestion.
+
+
+## 20. CMS MCD Article/NCD staging ingestion — 2027-01-01
+
+### Implemented
+- Added service-role-only batch RPCs for final Article metadata, NCD metadata, and NCD benefit-category crosswalk rows.
+- Added service-role-only checksum registration RPC. Releases must already exist and remain in `received`; checksum conflicts are rejected.
+- Deployed Edge Function `ingest-cms-mcd-policy-metadata`, ACTIVE version 2, JWT verification enabled, with administrator-role validation.
+- Extended `prebill-admin.html` with separate Current Article ZIP and Current NCD ZIP browser-side validation/import controls.
+- Browser processing extracts CMS nested CSV archives locally, calculates SHA-256, and sends only bounded batches (maximum 100 rows) to the protected Edge Function.
+- Article ingestion explicitly excludes `ARTICLE.description` and coding crosswalks; draft articles are filtered out.
+- NCD ingestion stages CMS metadata/narrative and benefit-category links in private tables. No NCD evaluator is connected.
+
+### Security checks
+- Article and NCD staging tables have RLS enabled and no anon/authenticated privileges.
+- Article/NCD batch RPCs and checksum registration RPC are not executable by anon or authenticated; service_role execution is granted.
+- Edge Function validates the administrator session and role before accepting records.
+- No patient data is requested or processed.
+
+### Not yet verified / operational gate
+- Actual CMS Article and NCD ZIPs have not yet been uploaded through the admin page.
+- Archive SHA-256 values, extracted table counts, and imported row counts are therefore not yet established.
+- CMS CSV filenames/headers are checked at runtime; any mismatch stops validation before import.
+- All releases remain `received`. Do not approve or activate until upload counts, checksum, duplicates, date semantics, and source reconciliation are independently reviewed.
