@@ -262,3 +262,9 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - MCD NCD: 357 current metadata rows; all have source URLs and effective dates; 594 benefit-category rows, all linked to a loaded NCD document; no orphan benefit references. Two coverage-level codes remain unrecognized and explicitly flagged for manual review; no guessed interpretation.
 - All nine release records remain `received`. This gate is a structural, checksum, record-count and cross-reference reconciliation, not legal/policy approval or authorization to activate automated coverage logic. Historical article/NCD versions not included in CMS current-latest snapshots are not synthesized.
 - Result: data import and structural reconciliation passed. Policy/source interpretation approval remains outstanding for PA, F2F/WOPD and NCD edge cases; production activation remains blocked.
+
+## Historical period and PA phase structural regression — 2027-01-01
+- F2F/WOPD period table: 106 periods; 0 missing start dates, 0 inverted ranges, 0 missing source URLs, 0 duplicate period keys and 0 overlapping periods for the same requirement.
+- PA phase metadata: 107 phases across 82 codes; 82 nationwide string scopes and 25 explicit state-array scopes; 0 missing phase dates, 0 invalid state-scope types, 0 duplicate requirement-code rows and 0 overlapping PA code periods.
+- Existing transaction tests retained: phased rollout state/date boundaries, rental initial-delivery date basis, purchase DOS basis, non-Original-Medicare-FFS not-evaluated behavior, ST acute-situation manual-review exception, F2F historical L1833 removal/reinstatement and pre-2022 statutory PMD not-evaluated behavior.
+- All PA and F2F requirement rows remain `unknown`; structural completeness is not interpreted as approval to issue a coverage/authorization conclusion.
