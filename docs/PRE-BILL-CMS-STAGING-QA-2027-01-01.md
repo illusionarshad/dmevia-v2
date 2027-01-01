@@ -390,3 +390,7 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Fee cards now show updated amount, original base-year fee, rural indicator, fee jurisdiction/category and modifiers. LCD cards expose the source-file checksum and `coverage_determination=not_provided` where returned.
 - GitHub main commit: `e62ffd1169687bd94d3c39fce0ceacc8fb1ed786`. All three inline scripts pass JavaScript syntax compilation. A cache-busted public raw-HTML check still showed the previous renderer, so deployment propagation for this final UI expansion is pending; do not mark it live until confirmed.
 - Deployment propagation subsequently verified: cache-busted public raw HTML now contains the PA phase/state/date-basis/manual-review fields and detailed fee fields from commit `e62ffd1169687bd94d3c39fce0ceacc8fb1ed786`, alongside the CPR+ legacy selector. The earlier propagation warning is resolved.
+## LCD relational integrity audit — 2027-01-01
+- All 58 staged active LCDs have required identifiers/title/status and at least one DME MAC jurisdiction; zero invalid revision date ranges.
+- All 1,917 LCD-HCPCS associations are unique on document/code/version/group and resolve to an LCD document; zero duplicates or orphans.
+- All 135 related-Article references, 85 related-NCD references and 57 revision-history rows resolve to an LCD document; zero orphan references or duplicate revision numbers.
