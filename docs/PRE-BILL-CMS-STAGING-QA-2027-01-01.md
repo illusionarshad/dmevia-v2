@@ -85,3 +85,13 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - All test release/requirement status changes were rolled back.
 - Migration: `supabase/migrations/20270101131500_select_latest_applicable_cms_pa_phase.sql`
 - Commit: `c652fc6b9df8cc86517b190af8e958771cc526a7`
+
+## MCD relationship and date integrity review
+- LCD: 58 documents; all source status values are CMS `A` (active). The earlier QA count of zero used the incorrect predicate `status ILIKE 'active%'`; the correct active code is `A`.
+- LCD HCPCS associations: 1,917; 1,917 unique source keys; zero orphan LCD documents; zero HCPCS codes missing from the staged January 2027 HCPCS set.
+- LCD related-article references: 135; zero orphan LCD parents. 108 referenced article ID/version pairs do not match the current-latest Article export. These are historical version references, not automatically corrupt; preserve and resolve by article ID to current version only when an explicit current-document link is needed. Do not silently rewrite source version references.
+- LCD related-NCD references: 85; zero orphan LCD parents. 59 referenced NCD ID/version pairs do not match the current-latest NCD export. Preserve as unresolved historical references; do not infer a replacement version.
+- NCD benefit relationships: 594; zero orphan benefit rows. 357 NCD documents loaded. Coverage-level codes 1/2/3 are documented; two code-4 records remain `unrecognized_code_manual_review`.
+- NCD date review: 12 records have termination dates earlier than the exported effective date; 139 lack implementation dates. Several appear to be CMS version/revision-history semantics (e.g. later version effective date with earlier termination field), so do not "fix" or normalize dates without confirming the official NCD version semantics. They remain staged metadata only and are not used for automated coverage conclusions.
+- Article metadata: 1,972 rows, all status `A`; 881 have no effective date. These rows must not be treated as date-applicable without a supported date rule.
+- No MCD coverage evaluator is enabled. LCD/article/NCD metadata and narrative are not a validated claim-coverage decision engine.
