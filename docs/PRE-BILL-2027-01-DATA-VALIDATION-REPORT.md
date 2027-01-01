@@ -341,3 +341,31 @@ The CMS archive parsing workload has been moved out of the Supabase Edge Functio
 ### Current status
 
 The updated admin page and parser are committed to GitHub main. The new Edge Function is deployed. GitHub did not return an Actions run for the latest static-page commit, so live static-page propagation is not yet confirmed. No MCD records have been imported by the new pathway and no release has been approved.
+
+
+## 13. CMS MCD LCD staging import — database verification passed
+
+The administrator browser-side import completed. Direct Supabase database queries verified the staged rows.
+
+- Release: `CMS-MCD-LCD-2026-12-27`
+- Dataset: `mcd_lcd`
+- Source: `cms_mcd_current_lcd`
+- SHA-256: `cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587`
+- Release status: `received` (not approved)
+
+### Verified database counts
+
+| Check | Expected | Database |
+|---|---:|---:|
+| LCD document rows | 58 | 58 |
+| HCPCS association rows | 1,917 | 1,917 |
+| Unique HCPCS codes | 1,781 | 1,781 |
+| Invalid HCPCS identifiers | 0 | 0 |
+| Non-active/proposed LCD rows | 0 | 0 |
+| Source checksum mismatches | 0 | 0 |
+| Duplicate association groups | 0 | 0 |
+| Missing association source metadata | 0 | 0 |
+
+Every imported document is attached to the expected release. Every association joins to a staged LCD document. The release metadata records the archive checksum, source counts, CMS data-as-of date and that CPT descriptions were excluded.
+
+**Disposition:** Database staging import and count/integrity verification passed. The release remains `received`. No promotion, public checker activation or production approval was performed. Remaining policy-semantic validation (jurisdiction-specific applicability, LCD revision/effective periods, article relationships and rule interpretation) is still required before any evaluator can rely on these references.
