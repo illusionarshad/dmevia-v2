@@ -419,17 +419,7 @@ footer a {
 
 <div id="dashboard" style="display:none;">
 
-<nav class="navbar">
-    <a href="index.html" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:32px;height:32px;flex-shrink:0;display:block"><defs><linearGradient id="dmeviaLogoGradient1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14d6c0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M32 3C18.7 3 9 13.4 9 26c0 17 23 35 23 35s23-18 23-35C55 13.4 45.3 3 32 3z" fill="url(#dmeviaLogoGradient1)"/><path d="M28 15h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#0a1230"/></svg><span style="color:inherit">DME<b style="color:#14d6c0;font-weight:700">via</b></span></a>
-
-    <div class="nav-right">
-        <a href="rule-radar-member.html" class="nav-link">Rule Radar</a>
-        <a href="pre-bill-intelligence.html" class="nav-link">Pre-Bill Intelligence</a>
-        <a href="learning-hub.html" class="nav-link">Learning Hub</a>
-        <a href="dme-suppliers.html" class="nav-link">Find Suppliers</a>
-        <button class="logout-btn" id="logoutBtn">Sign Out</button>
-    </div>
-</nav>
+<!-- The shared DMEvia header is injected by dmevia-global-header.js. -->
 
 <main class="container">
 
@@ -478,20 +468,17 @@ footer a {
             <h2>Rule Radar</h2>
 
             <p>
-                Explore DME regulatory intelligence, policy developments
-                and industry updates planned for the Rule Radar platform.
+                Review source-linked DMEPOS policy alerts, effective dates and practical workflow guidance for your team.
             </p>
 
             <ul class="feature-list">
-                <li>Regulatory monitoring plans</li>
-                <li>Policy and industry update plans</li>
-                <li>Compliance intelligence roadmap</li>
+                <li>Published regulatory alerts with official sources</li>
+                <li>Effective-date and jurisdiction context</li>
+                <li>Practical intake and billing workflow tools</li>
             </ul>
 
             <div class="notice">
-                Rule Radar's subscription and member features are being
-                developed. An active subscription status does not yet
-                mean all intelligence features are operational.
+                Rule Radar provides source-linked regulatory updates and practical workflow resources. Always confirm requirements against the linked official source; the service does not guarantee claim outcomes or replace professional review.
             </div>
 
             <a href="rule-radar-member.html" class="secondary-btn">
@@ -570,6 +557,9 @@ footer a {
             <a href="account.html" class="secondary-btn">
                 Account & Password Settings →
             </a>
+            <button type="button" class="secondary-btn" id="logoutBtn" style="background:transparent;cursor:pointer;">
+                Sign Out
+            </button>
         </section>
 
     </div>
