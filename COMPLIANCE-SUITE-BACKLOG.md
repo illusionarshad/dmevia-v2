@@ -140,3 +140,20 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Added `tests/test_rule_radar_monitor.py` covering official host acceptance, lookalike/untrusted host rejection, redirect refusal and no network call for rejected hosts.
 - Commit: `a30da1c4855f504c3a5686d574b4fa4e0498b2e6` (monitor hardening); regression tests commit: `e9b9a027502874687de50e373ad87fdf2dded918`.
 - This change affects only the external candidate-monitor script. It does not change published Rule Radar content, Supabase data, subscriber entitlements, Pre-Bill logic or deployment state.
+
+## Pre-Bill request-boundary hardening — 2027-01-02
+
+- Read-only review found that the Pre-Bill Edge Function checked the request's declared Content-Length but then buffered the entire body with `req.text()` before enforcing the 4 KB limit. Requests without a reliable Content-Length could therefore allocate an oversized body before rejection.
+- Replaced unbounded body buffering with a streaming reader capped at 4,096 bytes. The reader cancels as soon as the limit is exceeded; the existing field allowlist, non-PHI contract, authentication, subscription entitlement and SQL-level rate limit remain unchanged.
+- Source commit: `1d959407b5ea717526375ef66e212db7030b5358`.
+- Deployed `evaluate-prebill-reference` to production as version 6 with JWT verification enabled. Deployment SHA: `336370a639f347848da6a3dc8b4fba7d4d4d244efb54e61803d7819687791b54`.
+- No customer-facing Pre-Bill decision logic or reference data was changed. Live end-to-end request testing remains pending an authenticated user session.
+
+## Rule Radar source-freshness correction — 2027-01-02
+
+- Rechecked all four published alerts against current official CMS/Federal Register pages. Two CMS pages had been updated after the corresponding Rule Radar summaries were approved:
+  - Round 2028 licensure guide: CMS's December 22 update introduced a 60% bid-evaluation threshold and a 10-business-day response process for bidders below it; the prior alert reflected the superseded November 12 wording.
+  - Brace OTS classification: CMS moved the specified PCL changes from December 1, 2026 to February 1, 2027; the prior alert displayed the superseded date.
+- Corrected both records in place and moved them through the existing review workflow to `pending_review`, unpublished, so stale guidance is no longer shown to subscribers.
+- Updated the existing Round 2028 registration draft using CMS's December 3 registration-is-open notice (node 813), including the current registration and bid-window dates. It is also `pending_review` and unpublished.
+- Three updated Round 2028 alerts are now pending administrator review. The two unaffected published alerts remain published. No review gate was bypassed and no alert was auto-published.
