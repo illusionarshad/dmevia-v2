@@ -272,6 +272,13 @@ Deno.serve(async (req: Request) => {
         if (sourceError) throw new Error("source_lookup_failed");
         const sourceRows = (sources ?? []) as Record<string, unknown>[];
         const fetched = await Promise.all(sourceRows.map(s => fetchSource(String(s.source_url ?? ""))));
+        if (sourceRows.length) {
+          const checkedAt = new Date().toISOString();
+          const { error: touchError } = await admin.from("learning_lesson_sources")
+            .update({ last_checked_at: checkedAt }).in("id", sourceRows.map(s => s.id)).eq("lesson_id", lesson.id);
+          if (touchError) throw new Error("source_check_timestamp_persist_failed");
+          sourceRows.forEach(s => { s.last_checked_at = checkedAt; });
+        }
         const { data: assessments, error: assessmentError } = await admin.from("learning_assessments")
           .select("id,title,status,passing_score,max_attempts,is_required").eq("lesson_id", lesson.id);
         if (assessmentError) throw new Error("assessment_lookup_failed");
