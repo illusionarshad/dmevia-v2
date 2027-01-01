@@ -370,3 +370,7 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 ## Live Edge Function unauthenticated-access check — 2027-01-01
 - Cache-busted browser request to the deployed `evaluate-prebill-reference` endpoint with the page's configured public key and no signed-in user reached the function and returned HTTP 401 with `Your session is invalid or expired. Sign in again.` No reference data was returned.
 - The earlier API-key gateway failure was caused by the initial manual test request, not a confirmed site configuration defect. The attempted temporary legacy-key edit was reverted; main retains the project's verified publishable key. No API key rotation or Edge Function configuration change was made.
+## PA phase boundary regression — 2027-01-01
+- L3916 P2 boundary: TX returns `not_required_as_of_date` on 2027-01-25 and `prior_authorization_required` on 2027-01-26.
+- L3916 P3 boundary: WA returns `not_required_as_of_date` on 2027-04-25 and `prior_authorization_required` on 2027-04-26.
+- `next_phase` correctly identifies the upcoming phase when the current state is not yet included. These tests confirm inclusive phase start dates and the configured staged state expansion. No data changed.
