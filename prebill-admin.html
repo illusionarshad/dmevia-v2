@@ -26,7 +26,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 <main>
 <div class="eyebrow">Restricted administrator tool</div>
 <h1>Pre-Bill Data <span style="color:var(--orange)">Operations</span></h1>
-<p>Secure ingestion of the official CMS January 2027 HCPCS and DMEPOS fee schedule reference files. This tool is restricted to DMEvia administrators.</p>
+<p>Secure ingestion of the official CMS January 2027 HCPCS, DMEPOS fee schedule and Parenteral/Enteral Nutrition (PEN) fee schedule reference files. This tool is restricted to DMEvia administrators.</p>
 <div id="access" class="status">Checking administrator session…</div>
 <section id="workspace" class="panel hidden">
 <h2 style="margin-top:0">CMS reference import</h2>
@@ -38,7 +38,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 </div>
 <div id="result" class="status" style="margin-top:16px">Ready. Run the dry validation first.</div>
 <pre id="details" class="hidden"></pre>
-<p class="small">The import is idempotent and restricted to the two pre-registered CMS release versions. Releases remain in “received” status until separate validation and approval.</p>
+<p class="small">The import is idempotent and restricted to the three pre-registered CMS release versions. Releases remain in “received” status until separate validation and approval.</p>
 </section>
 </main>
 <script>
@@ -85,7 +85,7 @@ async function run(commit){
 $("dryRun").addEventListener("click",()=>run(false));
 $("import").addEventListener("click",()=>{
  if(!validated)return;
- if(!confirm("Import 8,929 HCPCS procedure records and 3,538 DMEPOS fee combinations (187,514 state rows) into the private staging tables? The releases will remain unapproved."))return;
+ if(!confirm("Import 8,929 HCPCS procedure records, 3,538 DMEPOS fee combinations (187,514 state rows), and 50 PEN fee combinations (2,650 state rows) into the private staging tables? All releases will remain unapproved."))return;
  run(true);
 });
 init();
