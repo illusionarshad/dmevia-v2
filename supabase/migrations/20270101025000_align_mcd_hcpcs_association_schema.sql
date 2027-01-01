@@ -8,7 +8,7 @@ alter table private.dme_mcd_lcd_hcpcs
  drop constraint if exists dme_mcd_lcd_hcpcs_unique_assoc;
 -- Existing generated unique constraint remains; preserve code association as source records.
 create index if not exists dme_mcd_lcd_hcpcs_version_group_idx
- on private.dme_mcd_lcd_hcpcs(lcd_document_id,hcpcs_code_version,hcpc_code_group);
+ on private.dme_mcd_lcd_hcpcs(lcd_document_id,hcpc_code_version,hcpc_code_group);
 
 create or replace function public.dmevia_import_mcd_lcd_hcpcs_batch(p_release_version text,p_rows jsonb)
 returns integer language plpgsql security definer set search_path=pg_catalog,private,public as $$
