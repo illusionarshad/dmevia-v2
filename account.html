@@ -881,7 +881,11 @@ form.addEventListener("submit", async function(event) {
 
 const urlParams = new URLSearchParams(window.location.search);
 
-if (urlParams.get("mode") === "reset") {
+if (urlParams.get("mode") === "signup") {
+
+    setMode("signup");
+
+} else if (urlParams.get("mode") === "reset") {
 
     setMode("reset");
 
