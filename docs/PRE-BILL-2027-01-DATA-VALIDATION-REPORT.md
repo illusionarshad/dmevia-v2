@@ -540,3 +540,23 @@ NCD narrative fields are retained in a private staging model for later source-le
 - Archive SHA-256 values, extracted table counts, and imported row counts are therefore not yet established.
 - CMS CSV filenames/headers are checked at runtime; any mismatch stops validation before import.
 - All releases remain `received`. Do not approve or activate until upload counts, checksum, duplicates, date semantics, and source reconciliation are independently reviewed.
+
+
+## 21. MCD schema verification and ingestion hardening — 2027-01-01
+
+The official CMS Article Data Dictionary (updated 2026-10-06) and NCD Data Dictionary (updated 2025-07-31) were checked against the browser-side parser and staging columns.
+
+- Article base-table identifiers, version, type, title, publication/effective/end dates, status, last-updated date, article revision end date, retirement date, ICD-10 indicator, CMS coverage-policy reference and draft display ID are mapped from the documented CMS ARTICLE table.
+- CMS explicitly identifies `description` as the Article body and lists coding crosswalk tables separately. Both remain excluded.
+- NCD identifiers/version, national-coverage flag, coverage level, manual section/title, effective/implementation/termination dates, transmittal/change-request references, timestamps, lab indicator and AMA notice flag are mapped from CMS NCD_TRKG.
+- NCD narrative fields and keyword/revision prose are now deliberately blanked by the browser parser pending licensing/content review. Benefit-category references are retained as their own CMS crosswalk.
+- Browser validation now checks duplicate Article/NCD document keys, required dates and duplicate NCD benefit-category relationships before enabling import.
+- CMS describes these downloads as latest/current versions only; a current snapshot must not be treated as a complete historical archive. Historical policy text needs a separate source/version retrieval strategy.
+
+### Database gate checks
+- Both Article and NCD release records are registered and remain `received`.
+- Staging tables are empty before the administrator uploads source archives.
+- Article batch RPC: anon=false, authenticated=false, service_role=true.
+- Checksum registration RPC: anon=false.
+- Edge Function `ingest-cms-mcd-policy-metadata` is active, version 2, JWT verification enabled.
+- No source archive has yet been imported; no release checksum is registered.
