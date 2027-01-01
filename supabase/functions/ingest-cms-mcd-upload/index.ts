@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     if (associations.some((x: any) => !/^[A-Z][0-9]{4}$/.test(x.hcpcs_code || ""))) {
       return reply({ error: "Only HCPCS Level II identifiers are accepted" }, 400);
     }
-    if (docs.some((x: any) => x.status !== "A" || x.display_id || !Array.isArray(x.dme_mac_jurisdictions) || x.dme_mac_jurisdictions.join("") !== "ABCD")) {
+    if (docs.some((x: any) => x.status !== "A" || x.display_id || !Array.isArray(x.dme_mac_jurisdictions) || x.dme_mac_jurisdictions.length < 1 || x.dme_mac_jurisdictions.some((j: string) => !["A","B","C","D"].includes(j)))) {
       return reply({ error: "LCD active status, proposal exclusion or DME MAC jurisdiction validation failed" }, 400);
     }
     if (body.commit !== true) return reply({
