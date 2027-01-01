@@ -69,3 +69,6 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Latest results UI expansion is now live and verified: PA phase/state/date-basis and exception-review flags, official PA guide link, fee amount/base-year/rural/category/jurisdiction/modifier context, and LCD source checksum/coverage disclaimer.
 
 - Official vendor source links are being added to each platform workflow guide (Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy/CareTend); code syntax passes, live propagation pending.
+
+- Vendor-source links are confirmed live and working across all five vendor/legacy selectors; platform-neutral mode correctly omits a vendor link.
+- LCD lookup now selects the latest validated CMS snapshot and fails closed when the snapshot is more than 14 days old; synthetic freshness regression passed.
