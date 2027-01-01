@@ -1,0 +1,12 @@
+revoke all on function public.dmevia_import_mcd_article_contractors_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_article_hcpcs_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_article_hcpcs_groups_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_article_metadata_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_article_primary_jurisdictions_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_article_type_lookup_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_lcd_related_articles_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_lcd_related_ncds_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_lcd_revision_history_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_ncd_benefit_batch(text,jsonb) from public,anon,authenticated,service_role;
+revoke all on function public.dmevia_import_mcd_ncd_metadata_batch(text,jsonb) from public,anon,authenticated,service_role;
+comment on schema private is 'Private DMEvia schema. CMS MCD Article/NCD import RPCs are disabled pending legal and rights-holder review.';
