@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F7F4EF">
+<title>Pre-Bill Data Operations | DMEvia</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#F7F4EF;--ink:#201d1a;--muted:#706b65;--orange:#E85D2A;--line:#e5ddd4;--panel:#fffdfa;--green:#27734e;--red:#a83222}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{padding:18px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-weight:900;font-size:1.35rem;letter-spacing:-.05em;text-decoration:none;color:var(--ink)}.brand span{color:var(--orange)}
+header a:last-child{color:var(--muted);font-size:.9rem}
+main{width:min(900px,calc(100% - 32px));margin:44px auto 80px}.eyebrow{color:var(--orange);font-size:.75rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;letter-spacing:-.055em;margin:10px 0 14px}
+p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);margin-top:20px;box-shadow:0 14px 45px #3325150b}
+button{border:0;border-radius:12px;padding:12px 18px;background:var(--orange);color:white;font-weight:800;font:inherit;cursor:pointer}
+button.secondary{background:#f0e9e1;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.status{padding:14px;border-radius:12px;background:#f3eee8;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.status.good{background:#eaf4ed;color:var(--green)}.status.bad{background:#fbece8;color:var(--red)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;border-radius:12px;font-size:.85rem;max-height:360px;overflow:auto}
+.small{font-size:.85rem}.hidden{display:none!important}.warning{border-left:4px solid var(--orange);padding:12px 15px;background:#fff3ec;border-radius:0 10px 10px 0;color:#6c3522}
+</style></head>
+<body>
+<header><a class="brand" href="index.html">DME<span>via</span></a><a href="supplier-admin.html">Admin home</a></header>
+<main>
+<div class="eyebrow">Restricted administrator tool</div>
+<h1>Pre-Bill Data <span style="color:var(--orange)">Operations</span></h1>
+<p>Secure ingestion of the official CMS January 2027 HCPCS and DMEPOS fee schedule reference files. This tool is restricted to DMEvia administrators.</p>
+<div id="access" class="status">Checking administrator session…</div>
+<section id="workspace" class="panel hidden">
+<h2 style="margin-top:0">CMS reference import</h2>
+<p class="small">The dry run downloads the official CMS archives, verifies their SHA-256 checksums, validates the CMS record layouts and expected counts, and reports the parsed totals without writing records.</p>
+<div class="warning small"><strong>Important:</strong> Fee schedule amounts are pricing references, not coverage determinations. Importing data does not activate the public checker or mark a dataset as production-approved.</div>
+<div class="actions">
+<button id="dryRun">Run dry validation</button>
+<button id="import" class="secondary" disabled>Import validated datasets</button>
+</div>
+<div id="result" class="status" style="margin-top:16px">Ready. Run the dry validation first.</div>
+<pre id="details" class="hidden"></pre>
+<p class="small">The import is idempotent and restricted to the two pre-registered CMS release versions. Releases remain in “received” status until separate validation and approval.</p>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IFF6nlYE26b550sMxS1KqA_FXFaWMnM";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let validated=false;
+function status(message,kind=""){ $("result").textContent=message;$("result").className="status"+(kind?" "+kind:"");}
+async function init(){
+ try{
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const user=data.session?.user;
+  if(!user){$("access").className="status bad";$("access").textContent="Please sign in with your DMEvia administrator account first.";return;}
+  const {data:role,error:roleError}=await client.from("dmevia_admins").select("role").eq("user_id",user.id).maybeSingle();
+  if(roleError)throw roleError;
+  if(!role||role.role!=="admin"){$("access").className="status bad";$("access").textContent="This account is not authorised to access data operations.";return;}
+  $("access").className="status good";$("access").textContent="Administrator access verified.";
+  $("workspace").classList.remove("hidden");
+ }catch(e){$("access").className="status bad";$("access").textContent="Could not verify administrator access: "+(e.message||"Unknown error");}
+}
+async function run(commit){
+ const buttons=[$("dryRun"),$("import")];buttons.forEach(b=>b.disabled=true);
+ status(commit?"Importing CMS reference datasets…":"Downloading and validating official CMS archives…");
+ try{
+  const {data,error}=await client.functions.invoke("ingest-cms-prebill-reference",{body:{dataset:"both",commit}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  $("details").textContent=JSON.stringify(data,null,2);$("details").classList.remove("hidden");
+  if(commit){
+   validated=false;
+   status("Import completed. Verify database row counts before approving either release.","good");
+   $("import").disabled=true;
+  }else{
+   validated=true;
+   status("Dry validation passed. Review the report below, then import if the counts and checksums match.","good");
+   $("import").disabled=false;
+  }
+ }catch(e){
+  validated=false;$("import").disabled=true;
+  status("Operation failed: "+(e.message||"Unknown error"),"bad");
+ }finally{$("dryRun").disabled=false;if(!validated)$("import").disabled=true;}
+}
+$("dryRun").addEventListener("click",()=>run(false));
+$("import").addEventListener("click",()=>{
+ if(!validated)return;
+ if(!confirm("Import 8,929 HCPCS procedure records and 3,538 DMEPOS fee combinations (187,514 state rows) into the private staging tables? The releases will remain unapproved."))return;
+ run(true);
+});
+init();
+</script>
+</body></html>
