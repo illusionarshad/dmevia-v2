@@ -204,37 +204,14 @@ function cmsLcdUrl(id: string, version: string) {
   return "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=" + encodeURIComponent(id) + "&ver=" + encodeURIComponent(version);
 }
 function parseMcd(nestedZip: Uint8Array) {
+  // Process source members sequentially and retain only compact indexes. Keeping
+  // all raw CMS CSV row arrays alive together exceeds the Edge worker memory cap.
   const lcdRows = csvRows(nestedZip, "lcd.csv", ["lcd_id","lcd_version","display_id","title","orig_det_eff_date","ent_det_end_date","rev_eff_date","rev_end_date","status","date_retired"]);
-  const linkRows = csvRows(nestedZip, "lcd_x_contractor.csv", ["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
-  const contractorRows = csvRows(nestedZip, "contractor.csv", ["contractor_id","contractor_type_id","contractor_version","contractor_bus_name","contractor_number","dmerc_rgn","status","status_flag","contractor_subtype_id"]);
-  const typeRows = csvRows(nestedZip, "contractor_type_lookup.csv", ["contractor_type_id","description"]);
-  const regionRows = csvRows(nestedZip, "dmerc_region_lookup.csv", ["region_id","description"]);
-  const codeRows = csvRows(nestedZip, "lcd_x_hcpc_code.csv", ["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
-  const typeNames = new Map(typeRows.map((r) => [r.contractor_type_id, r.description]));
-  const regionNames = new Map(regionRows.map((r) => [r.region_id, r.description]));
-  const dmeContractors = contractorRows.filter((r) => r.contractor_type_id === "10" && r.contractor_subtype_id === "4" && r.status === "A" && r.status_flag === "Y");
-  if (dmeContractors.length !== 4) throw new Error("CMS MCD DME MAC contractor crosswalk mismatch: expected four active DME MAC contractors, found " + dmeContractors.length);
-  const contractorByKey = new Map(dmeContractors.map((r) => [[r.contractor_id,r.contractor_type_id,r.contractor_version].join("|"),r]));
-  const dmeJurisdictions = [...new Set(dmeContractors.map((r) => regionNames.get(r.dmerc_rgn)).filter((x) => /^Region [A-D]$/.test(x || "")).map((x) => x!.slice(-1)))].sort();
-  if (dmeJurisdictions.join("") !== "ABCD") throw new Error("CMS MCD DME MAC jurisdiction lookup is incomplete or unexpected");
-  const linked = new Map<string, Set<string>>();
-  for (const row of linkRows) {
-    const key = [row.lcd_id,row.lcd_version].join("|");
-    const contractorKey = [row.contractor_id,row.contractor_type_id,row.contractor_version].join("|");
-    if (contractorByKey.has(contractorKey)) {
-      if (!linked.has(key)) linked.set(key,new Set());
-      linked.get(key)!.add(contractorKey);
-    }
-  }
-  const docs: any[] = [];
-  const activeKeys = new Set<string>();
+  const lcdByKey = new Map<string, any>();
   for (const row of lcdRows) {
+    if (row.status !== "A" || (row.display_id || "").trim()) continue;
     const key = [row.lcd_id,row.lcd_version].join("|");
-    const dmeLinks = linked.get(key);
-    if (!dmeLinks || row.status !== "A" || (row.display_id || "").trim()) continue;
-    if (dmeLinks.size !== 4) throw new Error("DME MAC LCD does not link all four current DME MAC contractors: " + key);
-    const url = cmsLcdUrl(row.lcd_id,row.lcd_version);
-    docs.push({
+    lcdByKey.set(key, {
       lcd_id: row.lcd_id, lcd_version: Number(row.lcd_version), title: row.title,
       display_id: null, status: "A",
       original_effective_date: parseCmsDate(row.orig_det_eff_date),
@@ -242,15 +219,42 @@ function parseMcd(nestedZip: Uint8Array) {
       revision_effective_date: parseCmsDate(row.rev_eff_date),
       revision_end_date: parseCmsDate(row.rev_end_date),
       date_retired: parseCmsDate(row.date_retired),
-      contractor_ids: dmeContractors.map((x) => x.contractor_id),
-      contractor_numbers: dmeContractors.map((x) => x.contractor_number),
-      dme_mac_jurisdictions: dmeJurisdictions,
-      source_url: url, source_file_sha256: MCD_SHA,
+      source_url: cmsLcdUrl(row.lcd_id,row.lcd_version), source_file_sha256: MCD_SHA,
     });
-    activeKeys.add(key);
   }
+  const contractorRows = csvRows(nestedZip, "contractor.csv", ["contractor_id","contractor_type_id","contractor_version","contractor_bus_name","contractor_number","dmerc_rgn","status","status_flag","contractor_subtype_id"]);
+  const dmeContractors = contractorRows.filter((r) => r.contractor_type_id === "10" && r.contractor_subtype_id === "4" && r.status === "A" && r.status_flag === "Y");
+  if (dmeContractors.length !== 4) throw new Error("CMS MCD DME MAC contractor crosswalk mismatch: expected four active DME MAC contractors, found " + dmeContractors.length);
+  const regionRows = csvRows(nestedZip, "dmerc_region_lookup.csv", ["region_id","description"]);
+  const regionNames = new Map(regionRows.map((r) => [r.region_id,r.description]));
+  const dmeJurisdictions = [...new Set(dmeContractors.map((r) => regionNames.get(r.dmerc_rgn)).filter((x) => /^Region [A-D]$/.test(x || "")).map((x) => x!.slice(-1)))].sort();
+  if (dmeJurisdictions.join("") !== "ABCD") throw new Error("CMS MCD DME MAC jurisdiction lookup is incomplete or unexpected");
+  const contractorByKey = new Set(dmeContractors.map((r) => [r.contractor_id,r.contractor_type_id,r.contractor_version].join("|")));
+  const linkRows = csvRows(nestedZip, "lcd_x_contractor.csv", ["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
+  const linked = new Map<string, Set<string>>();
+  for (const row of linkRows) {
+    const key = [row.lcd_id,row.lcd_version].join("|");
+    const contractorKey = [row.contractor_id,row.contractor_type_id,row.contractor_version].join("|");
+    if (contractorByKey.has(contractorKey) && lcdByKey.has(key)) {
+      if (!linked.has(key)) linked.set(key,new Set());
+      linked.get(key)!.add(contractorKey);
+    }
+  }
+  const docs: any[] = [];
+  const activeKeys = new Set<string>();
+  for (const [key,doc] of lcdByKey) {
+    const dmeLinks = linked.get(key);
+    if (!dmeLinks) continue;
+    if (dmeLinks.size !== 4) throw new Error("DME MAC LCD does not link all four current DME MAC contractors: " + key);
+    doc.contractor_ids = dmeContractors.map((x) => x.contractor_id);
+    doc.contractor_numbers = dmeContractors.map((x) => x.contractor_number);
+    doc.dme_mac_jurisdictions = dmeJurisdictions;
+    docs.push(doc); activeKeys.add(key);
+  }
+  const codeRows = csvRows(nestedZip, "lcd_x_hcpc_code.csv", ["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
   const associations: any[] = [];
   const seen = new Set<string>();
+  const uniqueCodes = new Set<string>();
   for (const row of codeRows) {
     const key = [row.lcd_id,row.lcd_version].join("|");
     if (!activeKeys.has(key)) continue;
@@ -258,7 +262,7 @@ function parseMcd(nestedZip: Uint8Array) {
     if (!/^[A-Z][0-9]{4}$/.test(code)) continue;
     const assocKey = [key,code,row.hcpc_code_version,row.hcpc_code_group].join("|");
     if (seen.has(assocKey)) throw new Error("Duplicate HCPCS association in CMS MCD source: " + assocKey);
-    seen.add(assocKey);
+    seen.add(assocKey); uniqueCodes.add(code);
     associations.push({
       lcd_id: row.lcd_id, lcd_version: Number(row.lcd_version), hcpcs_code: code,
       hcpc_code_version: Number(row.hcpc_code_version), hcpc_code_group: Number(row.hcpc_code_group),
@@ -269,7 +273,7 @@ function parseMcd(nestedZip: Uint8Array) {
   if (docs.length !== 58 || associations.length !== 1917) {
     throw new Error("CMS MCD DME LCD source reconciliation mismatch: documents=" + docs.length + ", HCPCS associations=" + associations.length);
   }
-  return { docs, associations, contractor_types: [...new Set(dmeContractors.map((x) => typeNames.get(x.contractor_type_id)))], jurisdictions: dmeJurisdictions };
+  return { docs, associations, contractor_types: ["DME MAC"], jurisdictions: dmeJurisdictions, unique_hcpcs_codes: uniqueCodes.size };
 }
 async function rpc(name: string, body: unknown) {
   const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
@@ -343,7 +347,7 @@ Deno.serve(async (req) => {
         archive_sha256: digest, archive_bytes: bytes.length,
         active_dme_mac_lcd_documents: parsed.docs.length,
         hcpcs_level_ii_associations: parsed.associations.length,
-        unique_hcpcs_codes: new Set(parsed.associations.map((x) => x.hcpcs_code)).size,
+        unique_hcpcs_codes: parsed.unique_hcpcs_codes,
         dme_mac_jurisdictions: parsed.jurisdictions,
         dme_mac_contractor_types: parsed.contractor_types,
         sample: parsed.docs.slice(0, 3).map((x) => ({ lcd_id: x.lcd_id, version: x.lcd_version, title: x.title })),
