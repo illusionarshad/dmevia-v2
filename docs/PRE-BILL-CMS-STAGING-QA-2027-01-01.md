@@ -367,3 +367,6 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - CMS Article Data Dictionary says Article effective date is nullable and defines the Article type lookup table separately. Numeric type IDs are not classified without that lookup.
 - Corrected `prebill-admin.html` to state that Article body text and coding tables are excluded, and NCD import currently stages metadata only; NCD narrative and coding crosswalks are not imported. Commit: `70c05e31b5242bc7b288355bf3c81fc3896720ba`.
 - No Article or NCD release status changed; both remain received/unapproved. No automated policy or coverage logic consumes these records.
+## Live Edge Function unauthenticated-access check — 2027-01-01
+- Cache-busted browser request to the deployed `evaluate-prebill-reference` endpoint with the page's configured public key and no signed-in user reached the function and returned HTTP 401 with `Your session is invalid or expired. Sign in again.` No reference data was returned.
+- The earlier API-key gateway failure was caused by the initial manual test request, not a confirmed site configuration defect. The attempted temporary legacy-key edit was reverted; main retains the project's verified publishable key. No API key rotation or Edge Function configuration change was made.
