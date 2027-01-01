@@ -154,6 +154,26 @@ async function parseMcdUpload(file){
    dme_mac_jurisdictions:js,source_url:lcdUrl(row.lcd_id,row.lcd_version),source_file_sha256:sha});
   active.add(key);
  }
+ const relatedRows=readCmsCsv(nested,"lcd_related_documents.csv",["lcd_id","lcd_version","related_num","r_article_id","r_article_version","r_contractor_id","last_updated"]);
+ const ncdRows=readCmsCsv(nested,"lcd_related_ncd_documents.csv",["lcd_id","lcd_version","related_num","r_ncd_id","r_ncd_version","last_updated"]);
+ const revisionRows=readCmsCsv(nested,"lcd_x_revision_history.csv",["lcd_id","lcd_version","rev_hist_num","rev_hist_date","last_updated"]);
+ const relatedArticles=relatedRows.filter(x=>active.has([x.lcd_id,x.lcd_version].join("|"))&&x.r_article_id&&x.r_article_version&&x.r_contractor_id).map(x=>({
+  lcd_id:x.lcd_id,lcd_version:Number(x.lcd_version),related_number:Number(x.related_num),
+  article_id:x.r_article_id,article_version:Number(x.r_article_version),contractor_id:x.r_contractor_id,
+  source_last_updated:cmsDate(x.last_updated),source_url:lcdUrl(x.lcd_id,x.lcd_version)
+ }));
+ const relatedNcds=ncdRows.filter(x=>active.has([x.lcd_id,x.lcd_version].join("|"))&&x.r_ncd_id&&x.r_ncd_version).map(x=>({
+  lcd_id:x.lcd_id,lcd_version:Number(x.lcd_version),related_number:Number(x.related_num),
+  ncd_id:x.r_ncd_id,ncd_version:Number(x.r_ncd_version),source_last_updated:cmsDate(x.last_updated),
+  source_url:lcdUrl(x.lcd_id,x.lcd_version)
+ }));
+ const revisionHistory=revisionRows.filter(x=>active.has([x.lcd_id,x.lcd_version].join("|"))&&cmsDate(x.rev_hist_date)&&x.rev_hist_num).map(x=>({
+  lcd_id:x.lcd_id,lcd_version:Number(x.lcd_version),revision_number:Number(x.rev_hist_num),
+  revision_date:cmsDate(x.rev_hist_date),source_last_updated:cmsDate(x.last_updated),
+  source_url:lcdUrl(x.lcd_id,x.lcd_version)
+ }));
+ if(relatedArticles.length!==135||relatedNcds.length!==85||revisionHistory.length!==57)
+  throw new Error("CMS relationship reconciliation mismatch: article refs="+relatedArticles.length+", NCD refs="+relatedNcds.length+", revision dates="+revisionHistory.length+"; expected 135, 85, 57.");
  const codeRows=readCmsCsv(nested,"lcd_x_hcpc_code.csv",["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
  const associations=[],seen=new Set(),codes=new Set();
  for(const row of codeRows){
@@ -166,7 +186,7 @@ async function parseMcdUpload(file){
    source_last_updated:cmsDate(row.last_updated),source_range:row.range,source_url:lcdUrl(row.lcd_id,row.lcd_version)});
  }
  if(docs.length!==58||associations.length!==1917)throw new Error("CMS source reconciliation mismatch: found "+docs.length+" active DME MAC LCDs and "+associations.length+" HCPCS associations; expected 58 and 1,917. No import is allowed.");
- return {archive_sha256:sha,documents:docs,associations,unique_hcpcs_codes:codes.size};
+ return {archive_sha256:sha,documents:docs,associations,related_articles:relatedArticles,related_ncds:relatedNcds,revision_history:revisionHistory,unique_hcpcs_codes:codes.size};
 }
 async function runMcdUpload(commit){
  const file=$("mcdFile").files?.[0];
@@ -175,9 +195,9 @@ async function runMcdUpload(commit){
  try{
   status("Verifying archive and extracting CMS reference fields in your browser. Please keep this tab open…");
   const parsed=await parseMcdUpload(file);
-  const payload={archive_sha256:parsed.archive_sha256,documents:parsed.documents,associations:parsed.associations,commit};
+  const payload={archive_sha256:parsed.archive_sha256,documents:parsed.documents,associations:parsed.associations,related_articles:parsed.related_articles,related_ncds:parsed.related_ncds,revision_history:parsed.revision_history,commit};
   if(!commit){
-   $("details").textContent=JSON.stringify({archive_sha256:parsed.archive_sha256,active_dme_mac_lcd_documents:parsed.documents.length,hcpcs_level_ii_associations:parsed.associations.length,unique_hcpcs_codes:parsed.unique_hcpcs_codes,jurisdiction_sets:[...new Set(parsed.documents.map(x=>x.dme_mac_jurisdictions.join("")))]},null,2);
+   $("details").textContent=JSON.stringify({archive_sha256:parsed.archive_sha256,active_dme_mac_lcd_documents:parsed.documents.length,hcpcs_level_ii_associations:parsed.associations.length,unique_hcpcs_codes:parsed.unique_hcpcs_codes,related_article_references:parsed.related_articles.length,related_ncdc_references:parsed.related_ncds.length,revision_history_dates:parsed.revision_history.length,jurisdiction_sets:[...new Set(parsed.documents.map(x=>x.dme_mac_jurisdictions.join("")))]},null,2);
    $("details").classList.remove("hidden");validated=true;validatedDataset="mcd_lcd";
    status("Browser validation passed. Review the report before importing.","good");$("mcdImport").disabled=false;return;
   }
