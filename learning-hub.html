@@ -260,17 +260,36 @@ async function openAdminReview(){
   const results=[];
   for(const course of courses){
    if(course.status!=="draft"){results.push(course.course_code+": skipped (not a draft)");continue}
-   const dash=await invoke("learning-admin-workflow",{action:"dashboard",course_id:course.id});
+   let dash=await invoke("learning-admin-workflow",{action:"dashboard",course_id:course.id});
    if(dash.error){results.push(course.course_code+": status check failed");continue}
-   const lessons=dash.data?.lessons||[];
-   const latest=(dash.data?.runs||[])[0];
-   const latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
-   const latestContentUpdate=Math.max(latestLessonUpdate,Date.parse(dash.data?.course?.updated_at||0)||0);
-   const lessonsStamped=lessons.length>0&&lessons.every(l=>l.automated_check_status!=="not_run"&&l.automated_check_run_id===latest?.id);
-   const current=latest&&latest.ruleset_version==="dmevia-learning-qa-2026-12-19-r13"&&Date.parse(latest.created_at)>=latestContentUpdate&&lessonsStamped;
-   if(current){results.push(course.course_code+": already checked");continue}
-   const run=await invoke("learning-regulatory-qa",{action:"run_course",course_id:course.id});
-   results.push(course.course_code+": "+(run.error?(run.data?.error||"validation failed"):(run.data?.status+" · "+(run.data?.findings?.total||0)+" findings")));
+   let lessons=dash.data?.lessons||[];
+   let latest=(dash.data?.runs||[])[0];
+   let latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
+   let latestContentUpdate=Math.max(latestLessonUpdate,Date.parse(dash.data?.course?.updated_at||0)||0);
+   let lessonsStamped=lessons.length>0&&lessons.every(l=>l.automated_check_status!=="not_run"&&l.automated_check_run_id===latest?.id);
+   let current=latest&&latest.ruleset_version==="dmevia-learning-qa-2026-12-19-r13"&&Date.parse(latest.created_at)>=latestContentUpdate&&lessonsStamped;
+   if(!current){
+    const run=await invoke("learning-regulatory-qa",{action:"run_course",course_id:course.id});
+    if(run.error){results.push(course.course_code+": deterministic QA failed — "+(run.data?.error||"validation failed"));continue}
+    dash=await invoke("learning-admin-workflow",{action:"dashboard",course_id:course.id});
+    if(dash.error){results.push(course.course_code+": could not refresh QA status");continue}
+   }
+   lessons=dash.data?.lessons||[];
+   latestLessonUpdate=lessons.reduce((m,l)=>Math.max(m,Date.parse(l.updated_at||0)||0),0);
+   latestContentUpdate=Math.max(latestLessonUpdate,Date.parse(dash.data?.course?.updated_at||0)||0);
+   const semantic=(dash.data?.semantic_runs||[])[0];
+   const currentVersions=lessons.map(l=>({lesson_id:l.id,version:l.version})).sort((a,b)=>a.lesson_id.localeCompare(b.lesson_id));
+   const reviewedVersions=(semantic?.lesson_versions||[]).map(x=>({lesson_id:x.lesson_id,version:x.version})).sort((a,b)=>a.lesson_id.localeCompare(b.lesson_id));
+   const currentSources=(dash.data?.sources||[]).map(s=>({id:s.id,lesson_id:s.lesson_id,source_version:s.source_version||null,published_or_effective_date:s.published_or_effective_date||null,valid_through:s.valid_through||null,last_checked_at:s.last_checked_at||null,is_current:s.is_current})).sort((a,b)=>(a.lesson_id+a.id).localeCompare(b.lesson_id+b.id));
+   const reviewedSources=(semantic?.source_snapshot||[]).map(s=>({id:s.id,lesson_id:s.lesson_id,source_version:s.source_version||null,published_or_effective_date:s.published_or_effective_date||null,valid_through:s.valid_through||null,last_checked_at:s.last_checked_at||null,is_current:s.is_current})).sort((a,b)=>(a.lesson_id+a.id).localeCompare(b.lesson_id+b.id));
+   const semanticCurrent=semantic&&semantic.prompt_version==="DMEVIA-LEARNING-SEMANTIC-2027-01-02-v1"&&semantic.run_status==="completed"&&Date.parse(semantic.created_at)>=latestContentUpdate&&JSON.stringify(currentVersions)===JSON.stringify(reviewedVersions)&&JSON.stringify(currentSources)===JSON.stringify(reviewedSources);
+   if(!semanticCurrent){
+    const ai=await invoke("learning-semantic-qa",{action:"run_course",course_id:course.id});
+    if(ai.error){results.push(course.course_code+": AI semantic QA failed — "+(ai.data?.error||"review unavailable"));continue}
+    results.push(course.course_code+": AI semantic QA "+(ai.data?.approved_lessons||0)+"/"+(ai.data?.lesson_count||0)+" lessons approved; "+(ai.data?.blocker_count||0)+" blockers; "+(ai.data?.published?"published":"remains draft"));
+   }else{
+    results.push(course.course_code+": AI semantic review current — "+(semantic.all_lessons_approved==="true"?"all lessons approved":"publication remains blocked"));
+   }
   }
   out.innerHTML="<h3>Automatic validation</h3><p class='muted'>Course checks run automatically when an administrator opens the Learning Hub. No per-lesson human checklist is required.</p><div class='admin-source'>"+results.map(esc).join("<br>")+"</div>";
   if(courses.length){sel.value=courses[0].id;await showAdminCourse(courses[0].id)}
@@ -283,7 +302,7 @@ async function showAdminCourse(id){
  const r=await invoke("learning-admin-preview",{action:"detail",course_id:id});
  if(r.error){out.textContent=r.data?.error||"Unable to load review content.";return}
  const d=r.data,c=d.course;let html="<h3>"+esc(c.course_code+" · "+c.title)+"</h3><p>"+esc(c.description||"")+"</p>";
- html+='<div class="notice"><h4>Automated validation</h4><p class="muted">Checks run automatically when an administrator opens the Hub and refresh when lesson content changes. They cover structure, source metadata and reachability, and assessment integrity. They do not certify substantive legal or regulatory accuracy.</p><div id="courseQAStatus" class="muted">Latest automated run details are shown below.</div><div id="courseQAResult"></div></div>';
+ html+='<div class="notice"><h4>Automated validation</h4><p class="muted">Deterministic checks cover structure, source metadata/reachability and assessment integrity. AI semantic QA then compares each material lesson claim and private assessment key with registered official sources. Publication remains blocked unless both layers pass. This is educational-content QA, not legal or regulatory certification.</p><div id="courseQAStatus" class="muted">Latest automated run details are shown below.</div><div id="courseQAResult"></div></div>';
  html+='<div class="notice"><h3>Consolidated QA &amp; correction workspace</h3><p class="muted">Review findings, automated source checks, and correction proposals. Automated checks report evidence and access status; they do not certify regulatory accuracy.</p><button class="action-btn" id="refreshWorkflow">Load review workspace</button><div id="workflowDashboard"></div></div>';
  d.lessons.forEach(l=>{
   html+="<details class='admin-lesson'><summary><strong>"+esc(l.lesson_code+" · "+l.title)+"</strong><br><span class='admin-pill'>"+esc(l.status)+"</span><span class='admin-pill'>Automated checks: "+esc(l.automated_check_status||"not_run")+"</span><span class='admin-pill'>"+(l.published_at?"Published":"Unpublished")+"</span></summary><p class='muted'>Last automated check: "+esc(l.automated_checked_at||"Not run")+" · Run: "+esc(l.automated_check_run_id||"—")+"</p>";
@@ -296,7 +315,7 @@ async function showAdminCourse(id){
   html+='<div class="notice"><strong>Automated validation status: '+esc(l.automated_check_status||"not_run")+'</strong><p class="muted">No manual review checklist or human attestation is required. Automated checks and correction workflows handle findings.</p></div>';
   html+="</details>";
  });
- html+="<div class='notice'>Automated validation replaces the per-lesson human checklist. Automated checks are recorded separately and do not claim legal or regulatory certification.</div>";out.innerHTML=html;
+ html+="<div class='notice'>Deterministic and AI semantic checks run automatically. The system does not publish a course unless source coverage, material claims, assessment keys and deterministic readiness all pass. Automated review is not a legal or regulatory certification.</div>";out.innerHTML=html;
  const wfButton=out.querySelector("#refreshWorkflow");if(wfButton)wfButton.addEventListener("click",()=>loadWorkflowDashboard(id,out));
  await loadWorkflowDashboard(id,out);
 }
@@ -309,7 +328,8 @@ async function loadWorkflowDashboard(courseId,host){
  const d=data;let h="<h4>"+esc(d.course.course_code)+" · "+esc(d.course.status)+" · Course v"+esc(d.course.version)+"</h4>";
  h+="<h4>Automated QA runs</h4>"+(d.runs.length?d.runs.map(r=>"<div class='admin-source'><strong>"+esc(r.run_status)+"</strong> · "+esc(r.ruleset_version)+"<br>"+esc(r.finding_count)+" findings · "+esc(r.blocker_count)+" blockers · "+esc(r.warning_count)+" warnings<br><small>"+esc(r.created_at)+" · "+esc(r.id)+"</small></div>").join(""):"<p class='muted'>No automated QA runs yet.</p>");
  h+="<h4>AI semantic reviews</h4>"+(d.semantic_runs?.length?d.semantic_runs.map(r=>"<div class='admin-source'><strong>"+esc(r.run_status)+"</strong> · "+esc(r.model_name)+" · "+esc(r.prompt_version)+"<br>"+esc(r.finding_count)+" findings · "+esc(r.blocker_count)+" blockers · "+esc(r.warning_count)+" warnings · Human confirmation: "+esc(r.human_confirmation_status)+"<br><small>"+esc(r.created_at)+" · "+esc(r.review_scope)+"</small><p class='muted'>"+esc(r.reviewer_notes)+"</p></div>").join(""):"<p class='muted'>No AI semantic review recorded.</p>");
- h+="<h4>Automated findings</h4>"+(d.findings.length?d.findings.map(f=>"<div class='admin-source'><strong>"+esc(f.title)+"</strong> · "+esc(f.severity)+" · "+esc(f.finding_status)+"<p>"+esc(f.description)+"</p><small>"+esc(f.finding_code)+" · "+esc(f.id)+"</small></div>").join(""):"<p class='muted'>No findings recorded.</p>");
+ h+="<h4>AI semantic findings</h4>"+((d.semantic_findings||[]).length?d.semantic_findings.map(f=>"<div class='admin-source'><strong>"+esc(f.title)+"</strong> · "+esc(f.severity)+"<p>"+esc(f.description)+"</p><small>"+esc(f.finding_code)+" · Confidence "+esc(f.confidence??"not scored")+"</small>"+(f.recommended_action?"<p class='muted'>"+esc(f.recommended_action)+"</p>":"")+"</div>").join(""):"<p class='muted'>No AI semantic findings recorded.</p>");
+  h+="<h4>Deterministic findings</h4>"+(d.findings.length?d.findings.map(f=>"<div class='admin-source'><strong>"+esc(f.title)+"</strong> · "+esc(f.severity)+" · "+esc(f.finding_status)+"<p>"+esc(f.description)+"</p><small>"+esc(f.finding_code)+" · "+esc(f.id)+"</small></div>").join(""):"<p class='muted'>No deterministic findings recorded.</p>");
  h+="<h4>Automated source checks</h4>"+d.sources.map(s=>"<div class='admin-source'><strong>"+esc(s.source_name)+"</strong><br><a target='_blank' rel='noopener noreferrer' href='"+esc(s.source_url)+"'>Open official source</a><br><small>Effective: "+esc(s.published_or_effective_date||"not specified")+" · Valid through: "+esc(s.valid_through||"open-ended")+" · Last check: "+esc(s.last_checked_at||"not recorded")+" · "+(s.is_current?"Current":"Not current")+"</small><p class='muted'>Automated reachability and source-register checks only. A successful response does not prove the page is current, applicable, or substantively supports the lesson.</p></div>").join("");
  h+="<h4>Lesson validation status</h4>"+d.lessons.map(l=>"<div class='admin-source'><strong>"+esc(l.lesson_code)+" · "+esc(l.title)+"</strong><br><span class='admin-pill'>"+esc(l.automated_check_status||"not_run")+"</span> · version "+esc(l.version)+"<br><small>Last check: "+esc(l.automated_checked_at||"Not run")+"</small></div>").join("");
  h+="<p class='muted'>The system runs validation automatically when the administrator opens the Hub. No lesson-by-lesson checklist or manual approval action is required.</p>";
