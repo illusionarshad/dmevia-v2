@@ -21,6 +21,29 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 .lesson-view{margin-top:20px;min-height:250px}.lesson-view h1,.lesson-view h2,.lesson-view h3{line-height:1.3;margin:24px 0 12px}.lesson-view p,.lesson-view li{color:#d5e0f5}.lesson-view a{overflow-wrap:anywhere}.lesson-view pre{overflow:auto;padding:14px;background:#071025;border-radius:8px}.lesson-view code{background:#071025;padding:2px 5px;border-radius:4px}.lesson-view blockquote{border-left:3px solid var(--teal);padding-left:15px;color:var(--muted)}
 .action-btn{display:inline-block;margin:12px 8px 8px 0;padding:10px 16px;border:1px solid var(--teal);border-radius:9px;background:rgba(20,214,192,.12);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.action-btn:disabled{opacity:.5;cursor:not-allowed}.question{padding:16px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.option{display:block;padding:7px 0;color:#d5e0f5}.result-good{color:#72e6b5}.result-bad{color:#ffb6b6}.admin-tag{display:inline-block;padding:3px 8px;margin-left:8px;border-radius:20px;background:rgba(20,214,192,.15);color:var(--teal);font-size:11px;font-weight:700}.notice{padding:16px;border:1px solid rgba(20,214,192,.25);background:rgba(20,214,192,.06);border-radius:12px;color:#c5e9e6;margin-top:18px}.error{border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.07);color:#ffd0d0}.loading{padding:40px;text-align:center;color:var(--muted)}.hidden{display:none!important}.admin-review{margin:22px 0;padding:22px;border:1px solid rgba(20,214,192,.45);border-radius:16px;background:var(--panel)}.admin-lesson{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.admin-pill{display:inline-block;margin:4px;padding:3px 9px;border-radius:20px;background:rgba(20,214,192,.12);color:var(--teal);font-size:12px}.admin-question,.admin-source{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.certificate-box{margin-top:16px;padding:16px;border:1px solid rgba(20,214,192,.4);border-radius:12px;background:rgba(20,214,192,.06)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.nav{padding:0 5%}.wrap{margin:30px auto}.panel{padding:17px}}
+
+.training-records{margin-top:22px!important;background:#fffdfa!important;border:1px solid rgba(89,55,35,.16)!important;color:#30251f!important}
+.training-records h2{color:#30251f!important;margin:4px 0 6px}
+.training-records .muted{color:#6b5a4e!important}
+.training-records-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.training-record-actions{display:flex;gap:8px;flex-wrap:wrap}
+.training-records .action-btn{background:#a64219!important;border-color:#a64219!important;color:#fff9f1!important}
+.training-table-wrap{overflow-x:auto;margin-top:14px}
+.training-table{width:100%;border-collapse:collapse;min-width:650px}
+.training-table th,.training-table td{padding:12px 10px;border-bottom:1px solid #eaded3;text-align:left;font-size:12px;color:#514239}
+.training-table th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8e421f;background:#fbf0e6}
+.training-table td strong{color:#30251f}
+.training-table a{color:#9b451f;text-decoration:underline;font-weight:700}
+.training-record-note{margin:14px 0 0!important;font-size:11px;line-height:1.6;color:#79675a!important}
+@media(max-width:760px){.training-records{padding:16px!important}.training-record-actions{width:100%}.training-record-actions .action-btn{flex:1}}
+@media print{
+ body.print-training-record *{visibility:hidden!important}
+ body.print-training-record #trainingRecords,body.print-training-record #trainingRecords *{visibility:visible!important}
+ body.print-training-record #trainingRecords{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important}
+ body.print-training-record #trainingRecords .training-record-actions{display:none!important}
+ body.print-training-record #trainingRecords :is(h2,p,th,td,strong){color:#111!important}
+}
+
 </style>
 
   <!-- DMEvia shared warm production theme -->
@@ -43,6 +66,17 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0}h2{margin:0 0 1
 <aside class="panel"><h2>Courses</h2><p class="muted">Published learning paths</p><div id="courses" class="course-list"></div></aside>
 <section class="panel"><div id="courseIntro"><h2>Choose a course</h2><p class="muted">Select a course to browse its lessons.</p></div><div id="lessons" class="lesson-list"></div><article id="lessonView" class="lesson-view"></article></section>
 </div>
+
+<section id="trainingRecords" class="panel training-records hidden" aria-labelledby="trainingRecordsTitle">
+ <div class="training-records-head">
+  <div><div class="eyebrow">Personal learning history</div><h2 id="trainingRecordsTitle">My Training Record</h2><p class="muted">A dated record of your DMEvia course enrollments and completions. Only records belonging to your signed-in account are displayed.</p></div>
+  <div class="training-record-actions"><button type="button" class="action-btn" id="exportTrainingRecord">Export CSV</button><button type="button" class="action-btn" id="printTrainingRecord">Print / Save PDF</button></div>
+ </div>
+ <p id="trainingRecordStatus" class="muted" aria-live="polite">Loading your training history…</p>
+ <div class="training-table-wrap"><table class="training-table"><thead><tr><th>Course</th><th>Status</th><th>Enrolled</th><th>Completed</th><th>Certificate</th></tr></thead><tbody id="trainingRecordRows"></tbody></table></div>
+ <p class="training-record-note">These are DMEvia course-completion records. They are not an accreditation decision, professional license or continuing-education credit unless a course is separately designated as such.</p>
+</section>
+
 </main>
 <script>
 const SUPABASE_URL="https://bqdixzojehjsrjjasudd.supabase.co";
@@ -68,7 +102,63 @@ async function init(){
  const host=document.getElementById("courses");
  host.innerHTML=courses.map(c=>'<button class="course" data-id="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(c.course_code)+' · '+esc(c.level)+' · '+(c.estimated_minutes?esc(c.estimated_minutes)+" min":"Self-paced")+'</small></button>').join("");
  host.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>loadCourse(btn.dataset.id,courses.find(c=>c.id===btn.dataset.id),btn)));
+ await loadTrainingRecords(user.id);
 }
+
+let trainingRecordData=[];
+document.getElementById("exportTrainingRecord")?.addEventListener("click",exportTrainingRecordCsv);
+document.getElementById("printTrainingRecord")?.addEventListener("click",printTrainingRecord);
+async function loadTrainingRecords(userId){
+ const section=document.getElementById("trainingRecords");
+ const status=document.getElementById("trainingRecordStatus");
+ const body=document.getElementById("trainingRecordRows");
+ section.classList.remove("hidden");
+ status.textContent="Loading your training history…";
+ const [enrollmentsResult,certificatesResult]=await Promise.all([
+  db.from("learning_enrollments").select("course_id,enrollment_status,enrolled_at,completed_at,learning_courses(course_code,title)").eq("user_id",userId).order("enrolled_at",{ascending:false}),
+  db.from("learning_certificates").select("course_id,certificate_number,verification_token,issued_at,is_test,status").eq("user_id",userId).eq("status","issued").order("issued_at",{ascending:false})
+ ]);
+ if(enrollmentsResult.error||certificatesResult.error){
+  status.textContent="Your training record is temporarily unavailable. Your course progress and certificate records have not been changed.";
+  body.innerHTML="";
+  return;
+ }
+ const certificates=certificatesResult.data||[];
+ trainingRecordData=(enrollmentsResult.data||[]).map(row=>{
+  const course=Array.isArray(row.learning_courses)?row.learning_courses[0]:row.learning_courses;
+  const cert=certificates.find(item=>item.course_id===row.course_id)||null;
+  return {courseCode:course?.course_code||"",courseTitle:course?.title||"DMEvia course",status:row.enrollment_status||"enrolled",enrolledAt:row.enrolled_at||null,completedAt:row.completed_at||null,certificateNumber:cert?.certificate_number||"",certificateIssuedAt:cert?.issued_at||null,certificateToken:cert?.verification_token||"",isTest:!!cert?.is_test};
+ });
+ if(!trainingRecordData.length){
+  status.textContent="No course enrollments are recorded for this account yet.";
+  body.innerHTML="<tr><td colspan='5'>Your course enrollments will appear here.</td></tr>";
+  return;
+ }
+ status.textContent=trainingRecordData.length+" course record"+(trainingRecordData.length===1?"":"s")+" found for this account.";
+ const fmt=value=>value?new Date(value).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"}):"—";
+ body.innerHTML=trainingRecordData.map(row=>{
+  const completed=row.status==="completed";
+  const certLabel=row.certificateNumber?(row.isTest?"Test certificate":"Issued"):completed?"Completion recorded":"Not issued";
+  const certCell=row.certificateNumber?(row.certificateToken?'<a href="certificate-verify.html?token='+encodeURIComponent(row.certificateToken)+'" target="_blank" rel="noopener">Verify '+esc(row.certificateNumber)+'</a>':esc(row.certificateNumber)):esc(certLabel);
+  return "<tr><td><strong>"+esc(row.courseCode?row.courseCode+" · ":"")+esc(row.courseTitle)+"</strong></td><td>"+(completed?"Completed":"In progress")+"</td><td>"+fmt(row.enrolledAt)+"</td><td>"+fmt(row.completedAt)+"</td><td>"+certCell+"</td></tr>";
+ }).join("");
+}
+function exportTrainingRecordCsv(){
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const rows=[["Course code","Course","Status","Enrolled","Completed","Certificate number","Certificate issued","Test record"]];
+ trainingRecordData.forEach(row=>rows.push([row.courseCode,row.courseTitle,row.status,row.enrolledAt,row.completedAt,row.certificateNumber,row.certificateIssuedAt,row.isTest?"Yes":"No"]));
+ const csv=rows.map(row=>row.map(quote).join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="dmevia-my-training-record.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printTrainingRecord(){
+ if(!trainingRecordData.length){notice("There are no training records to print yet.");return}
+ document.body.classList.add("print-training-record");
+ window.print();
+ setTimeout(()=>document.body.classList.remove("print-training-record"),1000);
+}
+
 async function ensureEnrollment(course){
  const result=await invoke("learning-enroll",{course_id:course.id});
  if(result.error)throw new Error(result.data?.error||"Course enrollment failed.");
