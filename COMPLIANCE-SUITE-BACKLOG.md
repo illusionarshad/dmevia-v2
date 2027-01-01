@@ -4,24 +4,22 @@ Status: Updated 2027-01-01.
 
 ## Active feature work
 
-1. **Claimed & Verified Directory Listing**
-   - Allow an authorised supplier representative to claim an existing CMS directory location without creating a duplicate supplier profile.
-   - Verify the claimant's authority through a documented review process; business email access alone is not sufficient.
-   - Keep supplier-account approval, listing ownership/claim approval, NPI verification and any public verification badge as separate states.
-   - Display a narrowly scoped badge only after the required checks have been completed and recorded.
-   - Integrate with the existing supplier account, membership, location and administrator review workflow.
-   - Preserve CMS source data and supplier-submitted data provenance.
-   - Connect paid supplier-plan entitlements only after validating the existing Basic, Professional and Enterprise subscription model and Paddle state.
+1. **Pre-Bill HCPCS Quick-Check + DME Billing Workflow Intelligence**
+   - Validate HCPCS code status and effective dates against the current CMS quarterly file.
+   - Show applicable Medicare DMEPOS fee-schedule context, required prior authorization, face-to-face encounter and WOPD flags, and relevant DME MAC LCD/article references where verified.
+   - Apply payer, jurisdiction, date-of-service and product-category context; never treat a code lookup alone as a coverage determination.
+   - Cite authoritative sources on every rule, record source version/effective date/retrieval date, and flag stale or conflicting information.
+   - Add independent workflow guidance for users of Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky, CPR+ and other common DME/HME billing systems.
+   - Explain how to locate, review, and map relevant fields/work queues in each platform using only publicly documented workflows and user-provided context.
+   - Do not claim affiliation, endorsement, certification, partnership, API integration or live access to any third-party platform.
+   - Do not scrape, automate, access or modify third-party accounts. Any future API/import integration requires documented authorization, approved API terms, security review and user consent.
+   - Support safe, user-controlled workflows: generic field mapping and optional de-identified CSV templates; no patient data/PHI in the initial release.
+   - Produce explainable pass / warning / action-required findings, with rule-level evidence and a human review checkpoint; never guarantee payment or claim acceptance.
+   - Preserve existing Basic, Professional and Enterprise plans, Paddle checkout, Supabase authentication and the current DMEvia warm visual theme.
 
 ## Deferred features
 
-1. **Pre-Bill HCPCS Quick-Check**
-   - Search by HCPCS code.
-   - Show verified Medicare prior authorization, face-to-face, WOPD and applicable LCD/LCA references.
-   - Source every result to current CMS/DME MAC material and display a verification date.
-   - Consider plan entitlements only after validating plan access controls.
-
-2. **Staff Training Log & Completion Certificates**
+1. **Staff Training Log & Completion Certificates**
    - Record staff training completion against Learning Hub courses.
    - Generate dated completion certificates and an auditable training log.
    - Requires account-level persistence, user identity, permissions and certificate verification.
@@ -31,5 +29,6 @@ Status: Updated 2027-01-01.
 - Effective-Date Calendar
 - Printable Compliance Action Kits
 - TPE & Denial-Prevention Readiness Tracker
+- Claimed & Verified Directory Listing (completed for this phase)
 
-Preserve existing Basic, Professional and Enterprise plans, Paddle checkout, Supabase authentication, supplier directory behavior, shared header/footer and the current DMEvia warm visual theme when implementing features.
+Preserve existing supplier directory behavior, shared header/footer and all current authentication, billing and subscription workflows when implementing new features.
