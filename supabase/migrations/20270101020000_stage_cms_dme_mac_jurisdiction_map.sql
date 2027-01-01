@@ -40,22 +40,35 @@ cross join (values
 where r.source_key='cms_dme_mac_jurisdiction_map' and r.release_version='CMS-DME-MAC-STATE-MAP-2026-12-29'
 on conflict (release_id,state_code) do update set state_name=excluded.state_name,dme_mac_jurisdiction=excluded.dme_mac_jurisdiction,contractor_name=excluded.contractor_name,source_url=excluded.source_url;
 
-create or replace function private.lookup_dme_mac_jurisdiction(p_beneficiary_state_code text)
+drop function if exists private.lookup_dme_mac_jurisdiction(text);
+create or replace function private.lookup_dme_mac_jurisdiction(p_beneficiary_state_code text,p_claim_context_date date)
 returns jsonb language plpgsql security definer set search_path=pg_catalog,private
 as $function$
 declare
  v_state text:=upper(trim(coalesce(p_beneficiary_state_code,'')));
  v_release private.dme_rule_releases%rowtype;
  v_row private.dme_dme_mac_jurisdictions%rowtype;
+ v_snapshot_date date:=date '2026-12-29';
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception 'service_role required'; end if;
- if v_state !~ '^[A-Z]{2}$' then return jsonb_build_object('status','not_evaluated','reason','A valid two-letter beneficiary state or territory code is required.'); end if;
- select * into v_release from private.dme_rule_releases where source_key='cms_dme_mac_jurisdiction_map' and release_version='CMS-DME-MAC-STATE-MAP-2026-12-29' order by retrieved_at desc limit 1;
- if v_release.id is null or v_release.validation_status<>'validated' then return jsonb_build_object('status','not_evaluated','reason','CMS DME MAC jurisdiction map is not validated for automated use.','source_version',coalesce(v_release.release_version,'CMS-DME-MAC-STATE-MAP-2026-12-29'),'source_url',v_release.source_url); end if;
+ if v_state !~ '^[A-Z]{2}$' or p_claim_context_date is null then
+  return jsonb_build_object('status','not_evaluated','reason','A valid beneficiary state/territory code and claim context date are required.');
+ end if;
+ if p_claim_context_date<v_snapshot_date then
+  return jsonb_build_object('status','not_evaluated','reason','This CMS jurisdiction snapshot does not establish historical state assignment before its snapshot date.','snapshot_date',v_snapshot_date);
+ end if;
+ select * into v_release from private.dme_rule_releases
+ where source_key='cms_dme_mac_jurisdiction_map' and release_version='CMS-DME-MAC-STATE-MAP-2026-12-29'
+ order by retrieved_at desc limit 1;
+ if v_release.id is null or v_release.validation_status<>'validated' then
+  return jsonb_build_object('status','not_evaluated','reason','CMS DME MAC jurisdiction map is not validated for automated use.','source_version',coalesce(v_release.release_version,'CMS-DME-MAC-STATE-MAP-2026-12-29'),'source_url',v_release.source_url,'snapshot_date',v_snapshot_date);
+ end if;
  select * into v_row from private.dme_dme_mac_jurisdictions where release_id=v_release.id and state_code=v_state;
- if v_row.id is null then return jsonb_build_object('status','not_evaluated','reason','No state mapping exists in the validated CMS snapshot.','state_code',v_state,'source_version',v_release.release_version,'source_url',v_release.source_url); end if;
- return jsonb_build_object('status','mapped','state_code',v_row.state_code,'state_name',v_row.state_name,'dme_mac_jurisdiction',v_row.dme_mac_jurisdiction,'contractor_name',v_row.contractor_name,'assignment_basis',v_row.assignment_basis,'source_version',v_release.release_version,'source_url',v_row.source_url,'retrieved_at',v_release.retrieved_at);
+ if v_row.id is null then
+  return jsonb_build_object('status','not_evaluated','reason','No state mapping exists in the validated CMS snapshot.','state_code',v_state,'source_version',v_release.release_version,'source_url',v_release.source_url);
+ end if;
+ return jsonb_build_object('status','mapped_snapshot','state_code',v_row.state_code,'state_name',v_row.state_name,'dme_mac_jurisdiction',v_row.dme_mac_jurisdiction,'contractor_name',v_row.contractor_name,'assignment_basis',v_row.assignment_basis,'claim_context_date',p_claim_context_date,'snapshot_date',v_snapshot_date,'source_version',v_release.release_version,'source_url',v_row.source_url,'retrieved_at',v_release.retrieved_at,'historical_applicability_established',false);
 end;
 $function$;
-revoke all on function private.lookup_dme_mac_jurisdiction(text) from public,anon,authenticated;
-grant execute on function private.lookup_dme_mac_jurisdiction(text) to service_role;
+revoke all on function private.lookup_dme_mac_jurisdiction(text,date) from public,anon,authenticated;
+grant execute on function private.lookup_dme_mac_jurisdiction(text,date) to service_role;
