@@ -478,3 +478,41 @@ A targeted review of the staged current-version snapshot found:
 ### Release disposition
 
 No semantic basis currently exists to mark this release production-ready. Keep `CMS-MCD-LCD-2026-12-27` and the DME MAC state-map release in `received`. The evaluator must continue to return `not_evaluated` while either release is unapproved or while the requested HCPCS, jurisdiction, date basis, or relevant policy text is not fully resolved. No automatic positive coverage result may be derived from LCD membership alone.
+
+
+## 19. CMS Article and NCD source-model foundations — 2027-01-01
+
+Official CMS MCD Downloads documentation and the Article/NCD data dictionaries were reviewed.
+
+Official snapshot available on the CMS Downloads page:
+- Data as of 2026-12-27; released 2026-12-31.
+- Current Article ZIP: `https://downloads.cms.gov/medicare-coverage-database/downloads/exports/current_article.zip`.
+- Current NCD ZIP: `https://downloads.cms.gov/medicare-coverage-database/downloads/exports/ncd.zip`.
+- CMS updates MCD datasets weekly on Thursdays.
+- CMS states current LCD/Article exports contain only the latest document version; complete prior versions are not included. Current exports include revision history entries, but do not substitute for the full historical text archive.
+
+### Article safeguards and schema
+CMS Article dictionary confirms the base ARTICLE table contains a body/description field and associated coding crosswalks. CMS MCD downloads also require acceptance of AMA/ADA/NUBC licensing terms because local coverage datasets contain CPT/HCPCS coding information.
+
+To avoid importing or redistributing third-party licensed coding content:
+- Added `private.dme_mcd_article_documents` for metadata only.
+- Explicitly excluded ARTICLE.description, CPT/ICD descriptions, and all article code/coding crosswalks from this initial commercial reference model.
+- Draft articles are excluded by schema constraint (`display_id IS NULL`); only approved/retired status values are accepted.
+- Article metadata does not itself constitute a coverage rule.
+
+### NCD safeguards and schema
+CMS NCD dictionary identifies NCD version, coverage level, manual section, effective/implementation/termination dates, coverage narrative fields, transmittal and change-request references, revision history, review status, and benefit-category crosswalks.
+
+Added:
+- `private.dme_mcd_ncd_documents`
+- `private.dme_mcd_ncd_benefit_categories`
+- Pre-registered staging release `CMS-MCD-NCD-2026-12-27`, status `received`.
+
+NCD narrative fields are retained in a private staging model for later source-level review. They are not connected to an evaluator. Coverage level codes are constrained to CMS values 1/2/3. NCD and Article tables have RLS enabled and no anon/authenticated table privileges; service-role staging access only.
+
+### Current state
+- Article and NCD source ZIPs have not yet been ingested.
+- Their staging tables are empty.
+- No article/NCD release is approved.
+- No Article or NCD content is used to produce a coverage result.
+- Before ingestion, the original official CMS ZIPs must be supplied to the browser-side parser, checksummed, and reconciled against the CMS archive's own table counts and dictionaries. Article narrative and all third-party coding fields remain excluded from ingestion.
