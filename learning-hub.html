@@ -139,7 +139,7 @@ async function loadTrainingRecords(userId){
  body.innerHTML=trainingRecordData.map(row=>{
   const completed=row.status==="completed";
   const certLabel=row.certificateNumber?(row.isTest?"Test certificate":"Issued"):completed?"Completion recorded":"Not issued";
-  const certCell=row.certificateNumber?(row.certificateToken?'<a href="certificate-verify.html?token='+encodeURIComponent(row.certificateToken)+'" target="_blank" rel="noopener">Verify '+esc(row.certificateNumber)+'</a>':esc(row.certificateNumber)):esc(certLabel);
+  const certCell=row.certificateNumber?(row.certificateToken?'<a href="certificate-verify.html?token='+encodeURIComponent(row.certificateToken)+'" target="_blank" rel="noopener">'+(row.isTest?"Test · Verify ":"Verify ")+esc(row.certificateNumber)+'</a>':esc(certLabel)):esc(certLabel);
   return "<tr><td><strong>"+esc(row.courseCode?row.courseCode+" · ":"")+esc(row.courseTitle)+"</strong></td><td>"+(completed?"Completed":"In progress")+"</td><td>"+fmt(row.enrolledAt)+"</td><td>"+fmt(row.completedAt)+"</td><td>"+certCell+"</td></tr>";
  }).join("");
 }
