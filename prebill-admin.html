@@ -101,7 +101,7 @@ async function parseMcdUpload(file){
  const contractors=readCmsCsv(nested,"contractor.csv",["contractor_id","contractor_type_id","contractor_version","contractor_number","dmerc_rgn","status","status_flag"]);
  const regions=readCmsCsv(nested,"dmerc_region_lookup.csv",["region_id","description","mac_description"]);
  const links=readCmsCsv(nested,"lcd_x_contractor.csv",["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
- const contractJur=readCmsCsv(nested,"contractor_jurisdiction.csv",["contractor_id","contractor_type_id","contractor_version","state_id","active_date","term_date"]);
+ const contractJur=readCmsCsv(nested,"contractor_jurisdiction.csv",["contractor_id","contractor_type_id","contractor_version","state_id","active_date","term_date"]);\n const primaryJur=readCmsCsv(nested,"lcd_x_primary_jurisdiction.csv",["lcd_id","lcd_version","state_id","last_updated"]);
  const states=readCmsCsv(nested,"state_lookup.csv",["state_id","state_abbrev"]);
  const regionMap=new Map(regions.map(x=>[x.region_id,(x.mac_description||x.description||"").trim()]));
  const jurisdictionByState={AK:"D",AL:"C",AR:"C",AZ:"D",CA:"D",CO:"C",CT:"A",DC:"A",DE:"A",FL:"C",GA:"C",HI:"D",IA:"D",ID:"D",IL:"B",IN:"B",KS:"D",KY:"B",LA:"C",MA:"A",MD:"A",ME:"A",MI:"B",MN:"B",MO:"D",MS:"C",MT:"D",NC:"C",ND:"D",NE:"D",NH:"A",NJ:"A",NM:"C",NV:"D",NY:"A",OH:"B",OK:"C",OR:"D",PA:"A",PR:"C",RI:"A",SC:"C",SD:"D",TN:"C",TX:"C",UT:"D",VA:"C",VI:"C",VT:"A",WA:"D",WI:"B",WV:"C",WY:"D"};
@@ -131,9 +131,19 @@ async function parseMcdUpload(file){
   const key=[row.lcd_id,row.lcd_version].join("|"),set=byLcd.get(key);
   if(row.status!=="A"||(row.display_id||"").trim()||!set?.size)continue;
   const linked=[...set].map(k=>contractorMap.get(k));
-  const js=[...new Set(linked.map(x=>regionOf(x)).filter(Boolean))].sort();
-  if(!js.length)throw new Error("Could not establish DME MAC jurisdiction for LCD "+key);
-  for(const k of set)if(!activeStateMap.has(k)||activeStateMap.get(k).size===0)throw new Error("Missing effective CMS contractor jurisdiction states for "+key);
+  let applicableStates=[];
+  if(set.size>1){
+   for(const k of set){
+    const stateSet=activeStateMap.get(k);
+    if(!stateSet||stateSet.size===0)throw new Error("Missing effective CMS contractor jurisdiction states for "+key);
+    applicableStates.push(...stateSet);
+   }
+  }else{
+   applicableStates=primaryJur.filter(x=>[x.lcd_id,x.lcd_version].join("|")===key).map(x=>stateMap.get(x.state_id)).filter(Boolean);
+   if(!applicableStates.length)throw new Error("Missing LCD primary jurisdiction states for single-contractor LCD "+key);
+  }
+  const js=[...new Set(applicableStates.map(s=>jurisdictionByState[s]).filter(Boolean))].sort();
+  if(!js.length)throw new Error("Could not establish DME MAC jurisdiction from CMS state jurisdiction rows for LCD "+key);
   docs.push({lcd_id:row.lcd_id,lcd_version:Number(row.lcd_version),title:row.title,display_id:null,status:"A",
    original_effective_date:cmsDate(row.orig_det_eff_date),determination_end_date:cmsDate(row.ent_det_end_date),
    revision_effective_date:cmsDate(row.rev_eff_date),revision_end_date:cmsDate(row.rev_end_date),date_retired:cmsDate(row.date_retired),
