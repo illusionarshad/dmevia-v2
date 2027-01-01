@@ -1,6 +1,6 @@
 # DMEvia Compliance Suite — Feature Backlog
 
-Status: Updated 2027-01-01 (CMS archive import verified).
+Status: Updated 2027-01-02 (CMS Article archive imported and production-audited; Article release remains unapproved).
 
 ## Active feature work
 
@@ -22,7 +22,7 @@ Status: Updated 2027-01-01 (CMS archive import verified).
    - Admin UI copy now accurately states Article body/coding tables are excluded and NCD staging is metadata-only. Live public page verified.
 
    **Remaining work**
-   - Obtain/import the official CMS Article type lookup table, then validate type semantics and determine whether safe Article metadata matching adds value. Do not infer numeric Article type IDs.
+   - CMS Article archive ingestion and type lookup import are complete. Remaining Article work is applicability analysis only: resolve version differences in existing LCD-to-Article references, determine why effective dates are absent in the current snapshot, and assess type-specific semantics before any product integration. Do not enable Article-derived decisions.
    - Keep NCD narrative/coding crosswalks outside automated coverage logic; if they are ever staged, validate CMS source fields, licensing and applicability first.
    - Review source freshness/update process for HCPCS, DMEPOS/PEN, PA/F2F, DME MAC mapping and weekly MCD snapshots; add stale-source warnings and repeatable refresh QA.
    - Complete full regression audit of existing Supabase authentication, Paddle live subscription entitlements, navigation and Compliance Suite workflows.
@@ -57,10 +57,10 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 
 - CMS January 2027 HCPCS, main DMEPOS and PEN releases are imported and validated. Read-only database counts: 8,929 HCPCS rows; 3,538 DMEPOS fee combinations / 187,514 state-rate entries; 50 PEN combinations / 2,650 state-rate entries.
 - CMS PA list (82), F2F/WOPD list (105), DME MAC state map (56 state/territory rows) and MCD LCD snapshot (58 LCD documents) are validated. Related LCD data: 1,917 HCPCS associations, 135 related-article links, 85 related-NCD links and 57 revision-history records.
-- MCD Article and NCD snapshots are present in private staging (1,972 articles; 357 NCDs; 594 NCD benefit-category rows) but remain received / unapproved. Article narrative and NCD coverage text are not enabled for automated coverage logic.
+- MCD Article and NCD snapshots are present in private staging. Article: 1,972 metadata rows, 6 type lookup rows, 17,392 HCPCS links, 1,701 HCPCS-group links, 26,763 contractor links and 258 primary-jurisdiction links. NCD: 357 metadata rows and 594 benefit-category links. Both releases remain received / unapproved; Article narrative and NCD coverage text are not enabled for automated coverage logic.
 - evaluate-prebill-reference Edge Function is active at version 5 with JWT verification. It verifies a valid user and active live Basic, Professional or Enterprise subscription before calling the service-role-only dmevia_prebill_reference_check orchestrator. Purchase PA uses date of service; rental PA uses initial delivery date. The orchestrator deliberately returns overall not_evaluated; individual checks are reference signals, not coverage adjudication or payment prediction.
 - Live public smoke tests passed for page loading, form rendering, 390px mobile layout (no horizontal overflow), platform selector, rental PA date-basis behaviour and logged-out request blocking. Paid-subscriber E2E is intentionally deferred until the first real customer and is not a pre-launch blocker.
-- Next engineering priorities: validate MCD Article/NCD ingestion and applicability semantics; improve the results UI with evidence links and clear per-check limitations; run a broad regression audit of authentication, Paddle, navigation and existing Compliance Suite workflows.
+- Next engineering priorities: complete Article applicability analysis (108 of 135 LCD related-Article references point to an older Article version than the current Article snapshot; all 135 Article IDs exist, 27 version pairs match exactly); investigate why the 1,972 imported Article rows have null effective_date; improve results evidence links and limitations; run a broad regression audit of authentication, Paddle, navigation and existing Compliance Suite workflows.
 
 ## Pre-Bill platform guide correction — 2027-01-01
 - CPR+ is no longer listed as a current supported platform. WellSky's official transition notice states CPR+ end of service was scheduled for December 2024 and points customers toward CareTend. The Pre-Bill selector now labels CPR+ as legacy and provides a migration/records-reconciliation checklist.
@@ -87,3 +87,16 @@ Preserve existing supplier directory behavior, shared header/footer and all curr
 - Dry-run is the default. Commit requires explicit `commit: true`. It excludes drafts, validates the 1,972 expected Article base records, checks type-lookup coverage, checks association references for orphans, and validates the CMS HCPCS range markers.
 - Article body text remains excluded. The release is not approved and no Article-derived compliance decisions are enabled.
 - Production database currently remains unchanged by this importer: 1,972 Article metadata rows remain staged; type lookup and association tables remain empty. The authenticated end-to-end dry-run is pending a current admin user session token.
+
+
+## CMS Article production import and integrity audit — 2027-01-02
+
+- Deployed Article archive importer v5 with JWT verification, explicit administrator-role validation, pinned CMS archive SHA-256 verification, dry-run default, full preflight validation and idempotent 100-row batches.
+- Corrected CMS HCPCS identifier validation: CMS HCPCS IDs are five-character alphanumeric values, not numeric-only. The production import RPC stores the CMS code in both the current `hcpc_code_id` and compatibility `hcpcs_code` fields, preserving the original B/E/M/N range marker.
+- Imported and independently verified exact production counts: 1,972 Article documents; 6 Article type lookup rows; 17,392 Article-HCPCS associations; 1,701 Article-HCPCS-group associations; 26,763 Article-contractor associations; 258 primary-jurisdiction associations. Release checksum matches the pinned archive SHA-256 and release status remains `received`.
+- Integrity audit: 1,972 unique Article ID/version pairs; zero invalid statuses; zero draft-marked rows; zero invalid HCPCS IDs; zero legacy/current HCPCS code mismatches; zero invalid range markers; zero orphan references across all four association tables; zero contractor/state identifier format errors; all checked association hashes match the pinned archive.
+- Official Article type lookup values in use: ID 1 Article; ID 3 SAD Exclusion Article; ID 5 Response to Comments; ID 6 Billing and Coding. Lookup also includes IDs 2 FAQ and 4 Article. Numeric IDs are not interpreted without this lookup.
+- Applicability caution: all 1,972 Article rows currently have a null `effective_date`; none has an Article end date or retirement date in this snapshot. Status A alone must not be treated as proof of effective applicability.
+- Cross-snapshot audit against the validated LCD snapshot: all 135 LCD related-Article references have a matching Article ID in the current Article snapshot, but only 27 match the exact Article version; 108 reference older versions. Contractor-specific exact matches show the same 27/108 split. Do not silently rewrite versioned references or use these links as applicability evidence until historical-version semantics are resolved.
+- Article body text, narrative, and CPT/ICD coding tables remain excluded. No Article-derived coverage, medical-necessity, payment or claim decisions are enabled. Keep Article release `received` until date/version/contractor applicability and licensing review are complete.
+- Next safe phase: investigate CMS Article date-field semantics and the 108 historical-version LCD references; build an informational, version-aware cross-reference only after source semantics are confirmed. Preserve fail-closed prebill behaviour.
