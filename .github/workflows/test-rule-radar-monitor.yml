@@ -1,0 +1,39 @@
+name: Rule Radar Monitor Tests
+
+on:
+  push:
+    paths:
+      - "scripts/rule_radar_monitor.py"
+      - "tests/test_rule_radar_monitor.py"
+      - ".github/workflows/test-rule-radar-monitor.yml"
+  pull_request:
+    paths:
+      - "scripts/rule_radar_monitor.py"
+      - "tests/test_rule_radar_monitor.py"
+      - ".github/workflows/test-rule-radar-monitor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rule-radar-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Compile monitor
+        run: python -m py_compile scripts/rule_radar_monitor.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
