@@ -404,3 +404,8 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Real-browser verification on `https://dmevia.com/pre-bill-intelligence.html` confirms the latest `ab669c74b5e042b30d59e1a7699931cf7a0ca6ce` change is live.
 - Brightree, NikoHealth, DMEWorks!, Bonafide/WellSky and CPR+ legacy selectors each switch correctly and render the expected official vendor link.
 - Platform-neutral guide correctly displays no vendor link. Vendor links open in a new tab with `rel=noopener noreferrer`. No browser errors. The earlier propagation warning is resolved.
+## LCD snapshot freshness and rolling-release fix — 2027-01-01
+- Removed the hard-coded `CMS-MCD-LCD-2026-12-27` release selector. LCD lookup now selects the latest validated release for the CMS current-LCD source, so future weekly snapshots can supersede the current release without another code change.
+- Added fail-closed freshness protection: if the latest validated LCD snapshot has not been retrieved within 14 days, LCD lookup returns `not_evaluated` with the source version, retrieval date and refresh reason.
+- Transactional tests passed: current fresh snapshot returns the matching E0601/TX LCD reference; invalid state returns `not_evaluated`; synthetic 15-day-old snapshot returns stale `not_evaluated`. Test timestamp change was rolled back.
+- Migration applied in Supabase and committed as `supabase/migrations/20270101031500_make_lcd_lookup_use_latest_validated_fresh_snapshot.sql` (commit `2b6d91c17e0a574c6c47020675108401c87828f2`).
