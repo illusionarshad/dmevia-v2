@@ -184,3 +184,12 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Transaction test against the orchestrator returned `not_evaluated` for HCPCS, PA, F2F/WOPD and LCD, as expected because every relevant release remains `received`. Request log was rolled back and remained empty. Invalid rental PA date-basis was rejected.
 - Verified deployed Edge Function v2 source matches the GitHub repository byte-for-byte.
 - No release was approved and no coverage or payment conclusion was activated.
+
+## Follow-up database integrity spot-check (2027-01-01)
+- HCPCS table: 8,929 rows, 8,929 distinct codes; no missing activation dates, code statuses or short/long descriptions. Status distribution: 7,570 active and 1,359 terminated as represented by the imported date/status logic.
+- Main DMEPOS fee schedule: 3,538 rows; every state_rates object has exactly 53 keys; no malformed/null state-rate JSON.
+- PEN fee schedule: 50 rows / 36 distinct HCPCS codes; every state_rates object has exactly 53 keys; no malformed/null state-rate JSON.
+- Requirement table: 187 rows; zero malformed HCPCS code values, missing effective-from dates or missing requirement types. PA subset: 82 unique codes, zero malformed phase arrays.
+- MCD LCD data: 58 active LCD documents, 1,917 HCPCS associations, zero invalid code shapes, missing source URLs, missing source hashes or missing DME MAC jurisdiction arrays. One active LCD (39591 v11) has no revision-effective date but has an original effective date of 2024-04-07; this is not automatically treated as an error.
+- MCD Article and NCD tables: 1,972 and 357 rows respectively; no missing source URLs or source-file hashes.
+- All nine releases remain received. The checks above are structural spot-checks, not approval evidence. Do not promote any release until independent semantic/source reconciliation and evaluator test suites are complete.
