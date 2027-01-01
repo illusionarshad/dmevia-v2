@@ -31,6 +31,11 @@ footer{text-align:center;color:#7f96aa;font-size:.8rem;padding:20px}
 @media(max-width:600px){.topbar{align-items:flex-start}.nav{gap:9px;flex-wrap:wrap;justify-content:flex-end;font-size:.8rem}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:13px}.stat strong{font-size:1.35rem}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.search,.filter{width:100%}.controls{width:100%}.controls>*{flex:1}.item-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+
+<!-- DMEvia shared production theme -->
+<link rel="stylesheet" href="assets/dmevia-theme.css?v=6.4">
+<link rel="stylesheet" href="assets/dmevia-footer.css?v=2.0">
+<script src="assets/dmevia-theme-init.js?v=1.0"></script>
 </head>
 <body>
 <header class="topbar">
@@ -208,5 +213,7 @@ $("searchInput").addEventListener("input",renderList);$("statusFilter").addEvent
 $("signOutBtn").addEventListener("click",async()=>{const{error}=await client.auth.signOut();if(error){pageMessage("Could not sign out: "+error.message,true);return}window.location.replace("account.html?mode=login")});
 initialise();
 </script>
+
+<script src="assets/dmevia-footer.js?v=2.0"></script>
 </body>
 </html>
