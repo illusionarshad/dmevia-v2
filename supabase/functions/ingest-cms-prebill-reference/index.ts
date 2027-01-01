@@ -87,7 +87,7 @@ function num(value: string) {
 function parsePenFees(text: string) {
   const grouped = new Map<string, any>();
   let records = 0;
-  for (const line of text.split(/\\r?\\n/)) {
+  for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith("2027~")) continue;
     const p = line.split("~");
     if (p.length !== 9) throw new Error("Unexpected CMS PEN ASCII record layout");
