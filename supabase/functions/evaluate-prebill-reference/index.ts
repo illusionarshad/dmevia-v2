@@ -5,12 +5,40 @@ const admin=createClient(URL,KEY,{auth:{persistSession:false}});
 const ORIGINS=new Set(["https://dmevia.com","https://www.dmevia.com"]);
 const reply=(data:unknown,status=200,origin="")=>new Response(JSON.stringify(data),{status,headers:{"Access-Control-Allow-Origin":ORIGINS.has(origin)?origin:"https://dmevia.com","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"}});
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
+
+async function readLimitedBody(req: Request, maxBytes: number): Promise<string | null> {
+ const reader=req.body?.getReader();
+ if(!reader)return "";
+ const chunks:Uint8Array[]=[];
+ let total=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   total+=value.byteLength;
+   if(total>maxBytes){
+    await reader.cancel();
+    return null;
+   }
+   chunks.push(value);
+  }
+ }finally{
+  reader.releaseLock();
+ }
+ const bytes=new Uint8Array(total);
+ let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return new TextDecoder().decode(bytes);
+}
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:{"Access-Control-Allow-Origin":ORIGINS.has(origin)?origin:"https://dmevia.com","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"}});
  if(req.method!=="POST")return reply({error:"POST required"},405,origin);
- const contentLength=Number(req.headers.get("content-length")||"0");
- if(contentLength>4096)return reply({error:"Request is too large."},413,origin);
+ const contentLengthHeader=req.headers.get("content-length");
+ if(contentLengthHeader!==null){
+  const contentLength=Number(contentLengthHeader);
+  if(Number.isFinite(contentLength)&&contentLength>4096)return reply({error:"Request is too large."},413,origin);
+ }
  try{
   const auth=req.headers.get("authorization")||"",token=auth.replace(/^Bearer\s+/i,"");
   if(!token||token===KEY)return reply({error:"Sign in to use Pre-Bill Intelligence."},401,origin);
@@ -20,8 +48,8 @@ Deno.serve(async req=>{
   const {data:subs,error:subError}=await admin.from("subscriptions").select("plan_name,subscription_status,current_period_end,paddle_environment").eq("user_id",user.id).eq("paddle_environment","live").in("plan_name",["Basic","Professional","Enterprise"]).in("subscription_status",["active","trialing"]).gt("current_period_end",new Date().toISOString()).order("current_period_end",{ascending:false}).limit(1);
   if(subError)return reply({error:"Subscription entitlement could not be verified."},503,origin);
   if(!subs||subs.length===0)return reply({error:"An active DMEvia Basic, Professional or Enterprise live subscription is required."},403,origin);
-  const raw=await req.text();
-  if(raw.length>4096)return reply({error:"Request is too large."},413,origin);
+  const raw=await readLimitedBody(req,4096);
+  if(raw===null)return reply({error:"Request is too large."},413,origin);
   let body:unknown;try{body=JSON.parse(raw)}catch{return reply({error:"Request body must be valid JSON."},400,origin)}
   const allowed=["hcpcs_code","date_of_service","state_code","program_type","claim_type","pa_applicability_date","pa_date_basis","f2f_applicability_date","modifiers","fee_jurisdiction_code","fee_category_code"];
   if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(k=>!allowed.includes(k)))return reply({error:"Unsupported input. Do not submit patient or claim information; only the listed non-PHI fields are accepted."},400,origin);
