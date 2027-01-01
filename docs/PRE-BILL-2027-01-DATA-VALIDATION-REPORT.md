@@ -315,3 +315,29 @@ CMS `contractor_jurisdiction.csv` was joined to the four current DME MAC contrac
 - The date parser was hardened to validate CMS timestamp dates without silently accepting malformed values.
 - The CMS MCD admin UI controls are committed to the repository. Static-page propagation is not yet independently verified.
 - The remaining operational step is an authenticated administrator dry-run against the deployed Edge Function. It must return 58 active DME MAC LCD documents, 1,917 HCPCS Level II associations, 1,781 unique HCPCS codes and the pinned checksum before import is enabled.
+
+
+## 12. MCD ingestion redesign after Edge memory failures
+
+The CMS archive parsing workload has been moved out of the Supabase Edge Function. Versions 9 and 10 were confirmed in logs to exceed the worker memory cap (~317 MB peak); further server-side ZIP parsing retries are discontinued.
+
+### Browser-side archive handling
+
+- `prebill-admin.html` now accepts the original CMS `current_lcd.zip` file.
+- The browser computes SHA-256 using Web Crypto and requires the pinned checksum `cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587`.
+- Browser-side fflate extracts the nested CSV archive one required CSV member at a time.
+- Papa Parse reads only the allowlisted metadata columns. CPT descriptions and policy narrative are not sent to Supabase.
+- The browser applies CMS contractor jurisdiction rules: multiple linked contractors use effective `CONTRACTOR_JURISDICTION` state assignments; single linked contractors use `LCD_X_PRIMARY_JURISDICTION`. State assignments are cross-checked against the staged CMS DME MAC state map.
+- A strict count gate requires 58 active DME MAC LCD documents and 1,917 HCPCS Level II associations. Any mismatch blocks import.
+
+### New compact upload endpoint
+
+- Added `supabase/functions/ingest-cms-mcd-upload/index.ts`.
+- Deployed as Supabase Edge Function version 2, active with JWT verification enabled.
+- It accepts only compact parsed records, validates the administrator session, archive checksum, source counts, active LCD status and HCPCS Level II identifier format, then imports in small batches through service-role-only RPCs.
+- It does not download or unzip the CMS archive, avoiding the previous Edge memory failure.
+- Dry-run and import share the same validated browser parser; import remains staging-only and leaves the release `received`.
+
+### Current status
+
+The updated admin page and parser are committed to GitHub main. The new Edge Function is deployed. GitHub did not return an Actions run for the latest static-page commit, so live static-page propagation is not yet confirmed. No MCD records have been imported by the new pathway and no release has been approved.
