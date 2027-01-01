@@ -47,8 +47,13 @@ async function downloadCms(url: string, expectedSha: string, maxBytes: number) {
 function parseCmsDate(value: string) {
   const v = (value || "").trim();
   if (!v || v.startsWith("1900-01-01") || v.startsWith("0000-00-00")) return null;
-  const m = v.match(/^(\\d{4}-\\d{2}-\\d{2})/);
-  return m ? m[1] : null;
+  const candidate = v.slice(0, 10);
+  if (candidate.length !== 10 || candidate[4] !== "-" || candidate[7] !== "-") return null;
+  const year = Number(candidate.slice(0, 4));
+  const month = Number(candidate.slice(5, 7));
+  const day = Number(candidate.slice(8, 10));
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) || year < 1901 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return candidate;
 }
 function parseDate(value: string) {
   const v = (value || "").trim();
