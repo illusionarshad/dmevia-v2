@@ -47,3 +47,12 @@ Status: Updated 2027-01-01 (CMS archive import verified).
 - Claimed & Verified Directory Listing (completed for this phase)
 
 Preserve existing supplier directory behavior, shared header/footer and all current authentication, billing and subscription workflows when implementing new features.
+
+## Current verified status — 2027-01-01 (supersedes older pending notes above)
+
+- CMS January 2027 HCPCS, main DMEPOS and PEN releases are imported and validated. Read-only database counts: 8,929 HCPCS rows; 3,538 DMEPOS fee combinations / 187,514 state-rate entries; 50 PEN combinations / 2,650 state-rate entries.
+- CMS PA list (82), F2F/WOPD list (105), DME MAC state map (56 state/territory rows) and MCD LCD snapshot (58 LCD documents) are validated. Related LCD data: 1,917 HCPCS associations, 135 related-article links, 85 related-NCD links and 57 revision-history records.
+- MCD Article and NCD snapshots are present in private staging (1,972 articles; 357 NCDs; 594 NCD benefit-category rows) but remain received / unapproved. Article narrative and NCD coverage text are not enabled for automated coverage logic.
+- evaluate-prebill-reference Edge Function is active at version 5 with JWT verification. It verifies a valid user and active live Basic, Professional or Enterprise subscription before calling the service-role-only dmevia_prebill_reference_check orchestrator. Purchase PA uses date of service; rental PA uses initial delivery date. The orchestrator deliberately returns overall not_evaluated; individual checks are reference signals, not coverage adjudication or payment prediction.
+- Live public smoke tests passed for page loading, form rendering, 390px mobile layout (no horizontal overflow), platform selector, rental PA date-basis behaviour and logged-out request blocking. Paid-subscriber E2E is intentionally deferred until the first real customer and is not a pre-launch blocker.
+- Next engineering priorities: validate MCD Article/NCD ingestion and applicability semantics; improve the results UI with evidence links and clear per-check limitations; run a broad regression audit of authentication, Paddle, navigation and existing Compliance Suite workflows.
