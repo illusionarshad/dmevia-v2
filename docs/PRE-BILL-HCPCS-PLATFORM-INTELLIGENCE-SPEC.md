@@ -17,7 +17,7 @@ An independent, source-grounded pre-bill review assistant for DME/HME suppliers.
 ## 2. Deterministic rule engine first; AI as explainer
 The rule engine—not an LLM guess—determines flags. It should evaluate:
 1. HCPCS existence, descriptor, status and effective/termination dates from the applicable CMS quarterly HCPCS release.
-2. DMEPOS fee-schedule presence and relevant payment-category/jurisdiction context (not a reimbursement quote unless all necessary inputs and current file support it).
+2. DMEPOS fee-schedule presence and relevant payment-category/jurisdiction context, plus the separate Parenteral and Enteral Nutrition (PEN) fee schedule where applicable. Preserve exact code/modifier/state/category/jurisdiction dimensions; the PEN file has no DMEPOS jurisdiction/category columns and must remain a separate reference dataset. Do not infer missing dimensions or fall back to another combination. These are pricing references, not reimbursement quotes or coverage determinations.
 3. Required Prior Authorization list with phase-specific dates and state scope; evaluate the initial delivery date for rental-series applicability, and apply documented program exclusions and modifier exceptions only when claim context supports them.
 4. Required Face-to-Face Encounter and WOPD list, with item-specific effective periods, removal/reinstatement history, and statutory PMD treatment. Evaluate the encounter window against the written-order date and WOPD against the delivery date; do not infer completion from code presence alone. The PMD statutory requirement predates the 2022 published list; a pre-2022 PMD lookup must not be reported as 'not required' merely because the staged list period has not begun.
 5. Applicable LCD, policy article, Standard Documentation Requirements and DME MAC medical-director articles.
@@ -92,6 +92,7 @@ Offer safe outputs such as a generic checklist and de-identified field-mapping t
 
 ## 8. Acceptance criteria
 - No result can be called “pass” if required source data is missing or stale.
+- DMEPOS fee lookup must use exact modifier, jurisdiction, category and state dimensions; PEN lookup must use its separate code/modifier/state dataset. Missing dimensions return not evaluated, not a guessed fallback.
 - Every positive requirement and every warning links to its authority and effective date.
 - Date of service controls HCPCS status and applicable code-set version. For PA phase logic on rental series, use the initial delivery date as directed by CMS; for F2F/WOPD, evaluate the encounter date relative to the written-order date and the WOPD deadline relative to delivery.
 - PA and F2F/WOPD are independently evaluated; one must not be inferred from the other.
