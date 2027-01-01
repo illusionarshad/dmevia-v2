@@ -394,3 +394,6 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - All 58 staged active LCDs have required identifiers/title/status and at least one DME MAC jurisdiction; zero invalid revision date ranges.
 - All 1,917 LCD-HCPCS associations are unique on document/code/version/group and resolve to an LCD document; zero duplicates or orphans.
 - All 135 related-Article references, 85 related-NCD references and 57 revision-history rows resolve to an LCD document; zero orphan references or duplicate revision numbers.
+## PA/F2F and DME MAC map data-integrity audit — 2027-01-01
+- Requirement table contains 82 PA and 105 F2F/WOPD rows; every row has an effective date and source URL, and all are marked active. All 82 PA rows have non-empty reconciled phase arrays; zero malformed, empty or unreconciled phase arrays.
+- DME MAC mapping contains 56 unique state/territory entries, including AS, GU and MP; zero invalid two-letter state keys or invalid A-D jurisdiction values.
