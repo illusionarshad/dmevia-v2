@@ -37,6 +37,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe9;padding:14px;
 <button id="import" class="secondary" disabled>Import validated datasets</button>
 </div>
 <div class="actions"><button id="mcdDryRun" class="secondary">Validate CMS DME LCD archive</button><button id="mcdImport" class="secondary" disabled>Import DME LCD references</button></div>
+<label for="mcdFile" class="small"><strong>CMS Current LCD ZIP upload (browser-side processing)</strong></label>
+<input id="mcdFile" type="file" accept=".zip,application/zip" style="display:block;margin-top:8px;max-width:100%">
+<p class="small">Select the original <code>current_lcd.zip</code>. The browser verifies its SHA-256 and extracts only the required CMS CSV fields. The large archive is not sent to the Edge Function.</p>
 <div id="result" class="status" style="margin-top:16px">Ready. Run the dry validation first.</div>
 <pre id="details" class="hidden"></pre>
 <p class="small">The import is idempotent and restricted to the three pre-registered CMS release versions. Releases remain in “received” status until separate validation and approval.</p>
@@ -62,6 +65,113 @@ async function init(){
   $("workspace").classList.remove("hidden");
  }catch(e){$("access").className="status bad";$("access").textContent="Could not verify administrator access: "+(e.message||"Unknown error");}
 }
+
+async function digestHex(buffer){
+ const hash=await crypto.subtle.digest("SHA-256",buffer);
+ return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function readCmsCsv(zipBytes,fileName,fields){
+ const files=fflate.unzipSync(zipBytes,{filter:f=>f.name.toLowerCase().endsWith(fileName.toLowerCase())});
+ const key=Object.keys(files).find(k=>k.toLowerCase().endsWith(fileName.toLowerCase()));
+ if(!key)throw new Error("CMS CSV missing: "+fileName);
+ const text=new TextDecoder("windows-1252").decode(files[key]);
+ const keep=new Set(fields), rows=[];
+ Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:false,step:res=>{
+   const out={};for(const k of fields)out[k]=res.data[k]??"";
+   rows.push(out);
+ }});
+ return rows;
+}
+function cmsDate(v){
+ const s=(v||"").trim().slice(0,10);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(s)||s.startsWith("1900-")||s.startsWith("0000-"))return null;
+ return s;
+}
+function lcdUrl(id,ver){return "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid="+encodeURIComponent(id)+"&ver="+encodeURIComponent(ver);}
+async function parseMcdUpload(file){
+ const buffer=await file.arrayBuffer();
+ const sha=await digestHex(buffer);
+ const expected="cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587";
+ if(sha!==expected)throw new Error("CMS archive SHA-256 mismatch. Please upload the original CMS ZIP.");
+ const outer=fflate.unzipSync(new Uint8Array(buffer),{filter:f=>f.name.toLowerCase().endsWith("current_lcd_csv.zip")});
+ const nestedKey=Object.keys(outer).find(k=>k.toLowerCase().endsWith("current_lcd_csv.zip"));
+ if(!nestedKey)throw new Error("Nested current_lcd_csv.zip not found in the CMS archive.");
+ const nested=outer[nestedKey];
+ const lcdRows=readCmsCsv(nested,"lcd.csv",["lcd_id","lcd_version","display_id","title","orig_det_eff_date","ent_det_end_date","rev_eff_date","rev_end_date","status","date_retired"]);
+ const contractors=readCmsCsv(nested,"contractor.csv",["contractor_id","contractor_type_id","contractor_version","contractor_number","dmerc_rgn","status","status_flag"]);
+ const regions=readCmsCsv(nested,"dmerc_region_lookup.csv",["region_id","description","mac_description"]);
+ const links=readCmsCsv(nested,"lcd_x_contractor.csv",["lcd_id","lcd_version","contractor_id","contractor_type_id","contractor_version"]);
+ const contractJur=readCmsCsv(nested,"contractor_jurisdiction.csv",["contractor_id","contractor_type_id","contractor_version","state_id","active_date","term_date"]);
+ const states=readCmsCsv(nested,"state_lookup.csv",["state_id","state_abbrev"]);
+ const regionMap=new Map(regions.map(x=>[x.region_id,(x.mac_description||x.description||"").trim()]));
+ const contractorMap=new Map(contractors.filter(x=>x.contractor_type_id==="10"&&x.status==="A"&&x.status_flag==="Y"&&["A","B","C","D"].some(j=>(regionMap.get(x.dmerc_rgn)||"").includes("Region "+j))).map(x=>[[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|"),x]));
+ const stateMap=new Map(states.map(x=>[x.state_id,x.state_abbrev]));
+ const activeStateMap=new Map();
+ for(const x of contractJur){
+  const k=[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|");
+  if(!contractorMap.has(k))continue;
+  const ad=cmsDate(x.active_date),td=cmsDate(x.term_date);
+  if(ad&&ad>"2026-12-27")continue;if(td&&td<"2026-12-27")continue;
+  if(!activeStateMap.has(k))activeStateMap.set(k,new Set());
+  const ab=stateMap.get(x.state_id);if(ab)activeStateMap.get(k).add(ab);
+ }
+ const byLcd=new Map();
+ for(const x of links){
+  const key=[x.lcd_id,x.lcd_version].join("|"),ck=[x.contractor_id,x.contractor_type_id,x.contractor_version].join("|");
+  if(!contractorMap.has(ck))continue;
+  if(!byLcd.has(key))byLcd.set(key,new Set());byLcd.get(key).add(ck);
+ }
+ const docs=[],active=new Set();
+ for(const row of lcdRows){
+  const key=[row.lcd_id,row.lcd_version].join("|"),set=byLcd.get(key);
+  if(row.status!=="A"||(row.display_id||"").trim()||!set?.size)continue;
+  const linked=[...set].map(k=>contractorMap.get(k));
+  const js=[...new Set(linked.map(x=>(regionMap.get(x.dmerc_rgn)||"").match(/Region ([A-D])/i)?.[1]?.toUpperCase()).filter(Boolean))].sort();
+  if(!js.length)throw new Error("Could not establish DME MAC jurisdiction for LCD "+key);
+  for(const k of set)if(!activeStateMap.has(k)||activeStateMap.get(k).size===0)throw new Error("Missing effective CMS contractor jurisdiction states for "+key);
+  docs.push({lcd_id:row.lcd_id,lcd_version:Number(row.lcd_version),title:row.title,display_id:null,status:"A",
+   original_effective_date:cmsDate(row.orig_det_eff_date),determination_end_date:cmsDate(row.ent_det_end_date),
+   revision_effective_date:cmsDate(row.rev_eff_date),revision_end_date:cmsDate(row.rev_end_date),date_retired:cmsDate(row.date_retired),
+   contractor_ids:linked.map(x=>x.contractor_id),contractor_numbers:linked.map(x=>x.contractor_number),
+   dme_mac_jurisdictions:js,source_url:lcdUrl(row.lcd_id,row.lcd_version),source_file_sha256:sha});
+  active.add(key);
+ }
+ const codeRows=readCmsCsv(nested,"lcd_x_hcpc_code.csv",["lcd_id","lcd_version","hcpc_code_id","hcpc_code_version","hcpc_code_group","last_updated","range"]);
+ const associations=[],seen=new Set(),codes=new Set();
+ for(const row of codeRows){
+  const key=[row.lcd_id,row.lcd_version].join("|");if(!active.has(key))continue;
+  const code=(row.hcpc_code_id||"").trim().toUpperCase();if(!/^[A-Z][0-9]{4}$/.test(code))continue;
+  const id=[key,code,row.hcpc_code_version,row.hcpc_code_group].join("|");
+  if(seen.has(id))throw new Error("Duplicate CMS HCPCS association: "+id);seen.add(id);codes.add(code);
+  associations.push({lcd_id:row.lcd_id,lcd_version:Number(row.lcd_version),hcpcs_code:code,
+   hcpc_code_version:Number(row.hcpc_code_version),hcpc_code_group:Number(row.hcpc_code_group),
+   source_last_updated:cmsDate(row.last_updated),source_range:row.range,source_url:lcdUrl(row.lcd_id,row.lcd_version)});
+ }
+ if(docs.length!==58||associations.length!==1917)throw new Error("CMS source reconciliation mismatch: found "+docs.length+" active DME MAC LCDs and "+associations.length+" HCPCS associations; expected 58 and 1,917. No import is allowed.");
+ return {archive_sha256:sha,documents:docs,associations,unique_hcpcs_codes:codes.size};
+}
+async function runMcdUpload(commit){
+ const file=$("mcdFile").files?.[0];
+ if(!file){status("Choose the original CMS current_lcd.zip first.","bad");return;}
+ $("mcdDryRun").disabled=true;$("mcdImport").disabled=true;
+ try{
+  status("Verifying archive and extracting CMS reference fields in your browser. Please keep this tab open…");
+  const parsed=await parseMcdUpload(file);
+  const payload={archive_sha256:parsed.archive_sha256,documents:parsed.documents,associations:parsed.associations,commit};
+  if(!commit){
+   $("details").textContent=JSON.stringify({archive_sha256:parsed.archive_sha256,active_dme_mac_lcd_documents:parsed.documents.length,hcpcs_level_ii_associations:parsed.associations.length,unique_hcpcs_codes:parsed.unique_hcpcs_codes,jurisdiction_sets:[...new Set(parsed.documents.map(x=>x.dme_mac_jurisdictions.join("")))]},null,2);
+   $("details").classList.remove("hidden");validated=true;validatedDataset="mcd_lcd";
+   status("Browser validation passed. Review the report before importing.","good");$("mcdImport").disabled=false;return;
+  }
+  status("Sending validated compact CMS records to Supabase…");
+  const {data,error}=await client.functions.invoke("ingest-cms-mcd-upload",{body:payload});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  $("details").textContent=JSON.stringify(data,null,2);$("details").classList.remove("hidden");
+  validated=false;validatedDataset=null;status("CMS LCD staging import completed. Verify database counts; release remains unapproved.","good");
+ }catch(e){validated=false;validatedDataset=null;status("Operation failed: "+(e.message||"Unknown error"),"bad");}
+ finally{$("mcdDryRun").disabled=false;if(!validated)$("mcdImport").disabled=true;}
+}
+
 async function run(commit,dataset="both"){
  const buttons=[$("dryRun"),$("import"),$("mcdDryRun"),$("mcdImport")];buttons.forEach(b=>b.disabled=true);
  status(commit?"Importing "+dataset+" CMS reference dataset…":"Downloading and validating "+dataset+" CMS source archive…");
@@ -90,11 +200,11 @@ $("import").addEventListener("click",()=>{
  if(!confirm("Import 8,929 HCPCS procedure records, 3,538 DMEPOS fee combinations (187,514 state rows), and 50 PEN fee combinations (2,650 state rows) into private staging tables? Releases remain unapproved."))return;
  run(true,"both");
 });
-$("mcdDryRun").addEventListener("click",()=>run(false,"mcd_lcd"));
+$("mcdDryRun").addEventListener("click",()=>runMcdUpload(false));
 $("mcdImport").addEventListener("click",()=>{
  if(!validated||validatedDataset!=="mcd_lcd")return;
  if(!confirm("Import the CMS MCD archive SHA-256 verified against the downloaded CMS file, 58 active DME MAC LCD documents and 1,917 HCPCS Level II associations into private staging? No CPT descriptions or policy narrative will be imported. The release remains unapproved."))return;
- run(true,"mcd_lcd");
+ runMcdUpload(true);
 });
 init();
 </script>
