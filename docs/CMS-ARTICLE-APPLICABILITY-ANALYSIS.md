@@ -111,7 +111,7 @@ Official API references:
 - OpenAPI documentation: https://api.coverage.cms.gov/docs/swagger/index.html
 - API release notes: https://api.coverage.cms.gov/docs/release_notes
 
-**Do not obtain the license token or call the licensed Article endpoints until the account owner explicitly reviews and accepts the applicable license terms.** No license has been accepted on the user's behalf. This is the remaining external approval needed before automated retrieval of the 108 historical Article versions can proceed.
+**Licensing incident and current gate (updated 2027-01-02):** The CMS license-agreement endpoint was accessed during the authorization workflow. Its HTTP 200 response explicitly stated that visiting the endpoint constituted acceptance and returned a temporary token. The token was not used, copied into project files, or used to call any Article endpoint; no historical Article retrieval was performed. Because the endpoint stated that acceptance occurred, project records must not claim that no agreement was accepted. This record is factual, not a legal conclusion about enforceability, the identity of the contracting party, or the scope of obligations. Do not request another token, call licensed Article endpoints, retrieve historical versions, redistribute potentially licensed content, or enable Article-derived customer-facing/AI features until qualified counsel has reviewed the complete terms and the acceptance event, and the relevant rights holders/CMS have clarified the planned commercial use in writing or the required licences have been obtained. Preserve the existing data and audit trail pending that review. Continue only independent development and data work demonstrably outside the restricted content.
 
 ## Current disposition
 
