@@ -275,7 +275,7 @@ Deno.serve(async (req: Request) => {
           sourceRows.every(s => s.is_current === true || (typeof s.valid_through === "string" && s.valid_through < today));
         const textByUrl = new Map(fetched.filter(s => s.status === "readable").map(s => [String(s.url), String(s.text)]));
         const pdfUrls = new Set(fetched.filter(s => s.status === "attached_pdf").map(s => String(s.url)));
-        const claims = (model.claims as Record<string, unknown>[]).map(claim => {
+        const claims: Record<string, unknown>[] = (model.claims as Record<string, unknown>[]).map(claim => {
           const url = String(claim.source_url ?? "");
           const quote = String(claim.evidence_quote ?? "").trim();
           const htmlGrounded = textByUrl.has(url) && quote.length >= 20 && normalize(textByUrl.get(url)!).includes(normalize(quote));
@@ -284,7 +284,7 @@ Deno.serve(async (req: Request) => {
           const finding = String(claim.finding ?? "uncertain");
           return { ...claim, grounded, finding: finding === "supported" && !grounded ? "uncertain" : finding };
         });
-        const issues = (model.issues as Record<string, unknown>[]).map(issue => {
+        const issues: Record<string, unknown>[] = (model.issues as Record<string, unknown>[]).map(issue => {
           const url = String(issue.source_url ?? "");
           const quote = String(issue.evidence_quote ?? "").trim();
           const htmlGrounded = !!url && textByUrl.has(url) && quote.length >= 20 && normalize(textByUrl.get(url)!).includes(normalize(quote));
