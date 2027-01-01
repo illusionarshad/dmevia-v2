@@ -105,3 +105,8 @@ The same correction was applied to Supabase and verified at 56 unique entries.
   - `20270101111626_select_latest_applicable_cms_pa_phase.sql`
 - Removed the three future-dated duplicate filenames. Re-fetched all corrected files from GitHub and verified the version/name entries in Supabase migration history match exactly.
 - No new database migration was run as part of this filename alignment.
+
+## CMS NCD coverage-level code dictionary check
+- CMS MCD downloads page confirms each export ZIP includes its official data dictionary; current snapshot includes latest NCD document versions only. See https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx and https://www.cms.gov/outreach-and-education/mln/educational-tools/mln901347-how-to-mcd/mcd/mcd/chapter_6_downloads/.
+- The available NCD data dictionary describes coverage-level values 1 = full coverage, 2 = restricted coverage, and 3 = no coverage. Code 4 is not defined in the published dictionary. Therefore the two code-4 records correctly remain `unrecognized_code_manual_review`; do not infer a meaning.
+- CMS states NCDs do not contain claims-processing instructions or procedure/diagnosis code lists; they must not be treated as a standalone pre-bill adjudication source.
