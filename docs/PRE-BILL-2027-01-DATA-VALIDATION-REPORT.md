@@ -306,3 +306,12 @@ CMS `contractor_jurisdiction.csv` was joined to the four current DME MAC contrac
 - The importer enforces 58 documents and 1,917 associations. It never imports CPT descriptions, LCD narrative or clinical policy text.
 
 **Current status:** Local archive inspection and source reconciliation are complete. The Edge Function and admin controls are deployed/committed, but the live admin page propagation and Edge Function dry-run have not yet been independently verified. No MCD rows have yet been imported, and the LCD release remains `received`.
+
+
+### Final ingestion build status
+
+- The uploaded archive SHA-256 matches the pinned checksum: `cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587`.
+- The MCD ingestion Edge Function is active at **version 8**, with JWT verification enabled.
+- The date parser was hardened to validate CMS timestamp dates without silently accepting malformed values.
+- The CMS MCD admin UI controls are committed to the repository. Static-page propagation is not yet independently verified.
+- The remaining operational step is an authenticated administrator dry-run against the deployed Edge Function. It must return 58 active DME MAC LCD documents, 1,917 HCPCS Level II associations, 1,781 unique HCPCS codes and the pinned checksum before import is enabled.
