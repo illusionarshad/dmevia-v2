@@ -351,3 +351,8 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Corrected `private.evaluate_dme_prebill_code` to evaluate HCPCS code validity only. PA is now evaluated exactly once by `private.evaluate_dme_prebill_pa_phase` using the explicit purchase-DOS/rental-initial-delivery date basis. Migration: `20270101024500_remove_duplicate_dos_pa_check_from_hcpcs_evaluator.sql`.
 - Migration applied successfully. Transactional synthetic regression confirms the HCPCS result now contains only the HCPCS validity check and the top-level PA result correctly returns `exception_candidate_review` for L3916 + ST with manual review and 50% prepayment review flags. Test transaction rolled back; no test request logs persisted.
 - The overall orchestrator remains `not_evaluated`. No coverage/payment outcome is inferred. No user data or PHI was used.
+## Additional date/program regression checks — 2027-01-01
+- Medicare Advantage input correctly returns `not_evaluated` for the CMS Original Medicare FFS PA evaluator.
+- Rental claims with `date_of_service` supplied as the PA applicability basis correctly return `not_evaluated`; rental requires `initial_delivery_date`.
+- L3916 F2F/WOPD boundary test returns `not_listed_as_of_date` on 2026-10-27 and `f2f_wopd_listed` on 2026-10-28, matching the documented CMS effective date.
+- Tests were read-only and did not modify release data.
