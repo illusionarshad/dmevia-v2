@@ -1,0 +1,54 @@
+# Pre-Bill CMS Staging QA — 2027-01-01
+
+## Scope
+Private CMS reference staging only. No release was approved and no public coverage evaluator was activated.
+
+## Verified staging counts
+- HCPCS Level II: 8,929 procedure codes.
+- DMEPOS fee schedule: 3,538 combinations; 187,514 state records in source validation.
+- PEN fee schedule: 50 combinations; 2,650 state records in source validation.
+- LCD: 58 documents; 1,917 HCPCS associations; 135 related-article references; 85 related-NCD references; 57 revision-history dates.
+- Article: 1,972 documents.
+- NCD: 357 documents; 594 benefit-category relationships; zero unmatched and zero orphan relationships. Two NCD rows (73/v3 and 368/v1) carry coverage_level_code 4 and are tagged unrecognized_code_manual_review.
+- PA: 82 requirements, each with normalized phase metadata.
+- F2F/WOPD: 105 current list rows; 106 effective periods, preserving L1833 history.
+- DME MAC state/territory map: 56 unique rows after adding AS, GU and MP to Jurisdiction D / Noridian.
+
+## Source evidence
+- HCPCS ZIP SHA-256: 3431c598c98c8a0821c15e1eb558f4db5dc6adbb9a4382e7a5d1e389bf2106dd
+- DMEPOS/PEN archive SHA-256: 8ee53451f4021fa131df09c504d71b97a5b3eff8b95735779adad8e5dd1a0a5c
+- LCD ZIP SHA-256: cbfd3be4479d30ebe92eccc1d0405ff5449e02e231a151e2599222aa05638587
+- Article ZIP SHA-256: 5a920f20f372c3b0e4836109bd5fa08a53da003fd810be11e5d1624b7f8cbdd7
+- NCD ZIP SHA-256: ada634dbfde6ca5df094491613473e2f52f6e61bc57dede1b5b320f8ec31e6da
+- DME MAC assignment source is CMS live HTML (no archive checksum asserted): https://www.cms.gov/medicare/coverage/determination-process/local
+- CMS Jurisdiction D source confirms Alaska, American Samoa, Arizona, California, Guam, Hawaii, Idaho, Iowa, Kansas, Missouri, Montana, Nebraska, Nevada, North Dakota, Northern Mariana Islands, Oregon, South Dakota, Utah, Washington and Wyoming: https://www.cms.gov/medicare/medicare-contracting/medicare-administrative-contractors/who-are-the-macs-dme-mac-jurisdiction-d-jd
+
+## Security QA
+- All private schema tables checked: RLS enabled.
+- No anon/authenticated table grants found in private schema.
+- PA, F2F/WOPD, DMEPOS fee and PEN fee evaluator/lookup functions: execute denied to anon/authenticated; service_role permitted.
+- Private evaluators are fail-closed while release status is received and/or requirement status is unknown.
+
+## Transactional evaluator tests
+Temporarily changed selected release statuses to validated inside a transaction, invoked evaluators, then rolled back. No production release state was changed.
+- Medicare Advantage PA query -> not_evaluated.
+- Rental PA with date_of_service basis -> not_evaluated.
+- PA requirement with row status unknown -> not_evaluated.
+- F2F/WOPD requirement with row status unknown -> not_evaluated.
+- DMEPOS lookup missing jurisdiction -> not_evaluated; no inference.
+- PEN lookup with nonmatching exact modifier -> not_evaluated; no fallback.
+
+## Known QA limitation / next steps
+- All nine registered CMS releases remain `received`. Do not promote them yet.
+- Need independent source reconciliation for all 56 jurisdiction rows against the current CMS table, especially all state rows (territories AS/GU/MP confirmed by CMS Jurisdiction D source).
+- Need a full transactional positive-path evaluator suite using synthetic fixtures, including PA phase/state transitions, ST exception candidate, F2F historical intervals, exact DMEPOS/PEN matches, and fee date boundaries. Roll back every temporary release/status/fixture change.
+- Need confirm current CMS article/NCD export eligibility semantics, including code 4 treatment. Code 4 is preserved but not interpreted.
+- Need validate that the top-level pre-bill orchestration never converts missing/unapproved PA/F2F/coverage evidence into a pass. Current HCPCS-only function is intentionally limited and is not a complete adjudication engine.
+- Need final source-to-database count/unique-key/checksum reconciliation and release-specific QA sign-off before any approval.
+- No PHI in initial release; no platform integration claims; pricing references are not coverage/payment determinations.
+
+## Operational note
+The CMS jurisdiction map correction migration was committed in GitHub:
+`supabase/migrations/20270101012000_complete_cms_dme_mac_territory_map.sql`
+Commit: `2e97da4bc31168a47459268e22db0c2e7e314f20`
+The same correction was applied to Supabase and verified at 56 unique entries.
