@@ -51,14 +51,28 @@ Deno.serve(async (req: Request) => {
     }
     const isAdmin = !!adminRecord;
 
-    const trialStart = new Date();
-    const trialEnd = new Date(trialStart.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const { error: trialStartError } = await supabase
-      .from("dmevia_free_trials")
-      .upsert({ user_id: user.id, started_at: trialStart.toISOString(), ends_at: trialEnd.toISOString() }, { onConflict: "user_id", ignoreDuplicates: true });
-    if (trialStartError) {
-      console.error("Free trial start failed:", trialStartError.message);
-      return json({ error: "trial_start_failed" }, 500, origin);
+    const { data: allLiveSubscriptions, error: historyError } = await supabase
+      .from("subscriptions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("paddle_environment", "live")
+      .limit(1);
+    if (historyError) {
+      console.error("Subscription history lookup failed:", historyError.message);
+      return json({ error: "subscription_lookup_failed" }, 500, origin);
+    }
+
+    // Only accounts without any prior live Paddle subscription can start the no-card trial.
+    if (!allLiveSubscriptions?.length) {
+      const trialStart = new Date();
+      const trialEnd = new Date(trialStart.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const { error: trialStartError } = await supabase
+        .from("dmevia_free_trials")
+        .upsert({ user_id: user.id, started_at: trialStart.toISOString(), ends_at: trialEnd.toISOString() }, { onConflict: "user_id", ignoreDuplicates: true });
+      if (trialStartError) {
+        console.error("Free trial start failed:", trialStartError.message);
+        return json({ error: "trial_start_failed" }, 500, origin);
+      }
     }
 
     const { data: trial, error: trialError } = await supabase
