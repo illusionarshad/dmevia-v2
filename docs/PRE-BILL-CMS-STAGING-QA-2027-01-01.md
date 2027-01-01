@@ -284,3 +284,11 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Transactional tests temporarily validated the January 2027 HCPCS release and confirmed future-add code J0671 is not treated as valid on 2027-03-31 but is valid (limited code-status pass) from 2027-04-01.
 - Confirmed discontinued code J7070 remains valid through its inclusive final date 2027-03-31 and is action-required from 2027-04-01.
 - Tests passed and the temporary release approval was rolled back. HCPCS release remains `received`.
+
+## Full orchestration regression — 2027-01-01
+- Transactional full-stack DB test temporarily validated only the relevant CMS releases and marked K0856 PA/F2F rows active.
+- K0856 purchase/TX: orchestrator returned PA `prior_authorization_required` and F2F/WOPD `f2f_wopd_listed`.
+- A4216/TX/J/OS: exact DMEPOS fee reference found.
+- E0776/TX/NU/BA: exact PEN fee reference found.
+- In all cases, top-level `overall_status` remained `not_evaluated`; fee results did not imply coverage or payment.
+- All temporary release/row approvals were rolled back. No live data status was changed.
