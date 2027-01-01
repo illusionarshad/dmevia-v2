@@ -462,3 +462,19 @@ Security and activation:
 - No production activation or coverage determination is enabled by this import.
 
 **Result: database count reconciliation passed.** Structural integrity passed for the staged snapshot. This does not independently validate the substantive coverage criteria or establish coverage for any HCPCS code.
+
+
+## 18. Further LCD policy-semantic review — 2027-01-01
+
+A targeted review of the staged current-version snapshot found:
+
+- All 58 LCD records are linked to four CMS DME MAC contractors (IDs 139, 140, 388, 389; contractor numbers 19003, 18003, 17013, 16013) and carry jurisdiction set A/B/C/D. This is consistent with the national DME MAC LCD set represented in the current CMS snapshot, but jurisdiction-specific application must still be confirmed against the actual policy and contractor/state mapping for the date of service.
+- 135 related-article references point to six contractor IDs (137, 138, 139, 140, 388, 389). These are preserved as source relationships; they are not assumed to be DME MAC identifiers and are not used to infer policy applicability.
+- One LCD (39591, External Upper Limb Tremor Stimulator Therapy, version 11) has no separate revision-history rows and no revision effective date in the current archive. Its original effective date is present (2024-04-07). This is recorded as a valid no-revision-history case, not silently filled with a synthetic revision.
+- The current export represents the latest document versions only. The 57 revision-history date rows are not a substitute for prior full LCD versions or historical policy text.
+- HCPCS associations are CMS document relationships, not code-validity intervals. The source `last_updated` date is retained as metadata and must not be used as a code effective date.
+- Related article/NCD identifiers are references only. Article/NCD full text, policy criteria, NCD precedence, coding instructions, and LCD-specific coverage limitations must be separately retrieved and validated before any rule can be evaluated.
+
+### Release disposition
+
+No semantic basis currently exists to mark this release production-ready. Keep `CMS-MCD-LCD-2026-12-27` and the DME MAC state-map release in `received`. The evaluator must continue to return `not_evaluated` while either release is unapproved or while the requested HCPCS, jurisdiction, date basis, or relevant policy text is not fully resolved. No automatic positive coverage result may be derived from LCD membership alone.
