@@ -217,3 +217,14 @@ The same correction was applied to Supabase and verified at 56 unique entries.
 - Confirmed Edge Function v4 is ACTIVE with JWT verification enabled and deployed source byte-for-byte matches GitHub main.
 - Live authenticated paid-account request/response testing is not possible without an account session supplied by the project owner. No test claim or PHI should be used.
 - Live static-page propagation remains unverified; GitHub push workflow runs were not returned for the recent documentation/migration commits.
+
+## CMS HCPCS / DMEPOS / PEN import verified — 2027-01-01
+- Owner ran the current CMS dry validation and then committed import. Import response reported exact archive checksums and expected parsed totals.
+- Database independently rechecked after import:
+  - HCPCS: 8,929 rows / 8,929 distinct codes; 0 invalid code shapes, 0 empty short descriptions, 0 empty long descriptions, 0 missing activation dates, 0 inverted effective ranges, 0 duplicate codes.
+  - Main DMEPOS: 3,538 distinct fee combinations, 2,127 distinct codes, 187,514 state/territory entries; all 3,538 combinations have exactly 53 state keys; no malformed or negative fee objects; no duplicate composite keys.
+  - PEN: 50 distinct combinations, 36 distinct codes, 2,650 state/territory entries; all 50 combinations have exactly 53 state keys; no malformed or negative fee objects; no duplicate composite keys.
+- HCPCS checksum: `3431c598c98c8a0821c15e1eb558f4db5dc6adbb9a4382e7a5d1e389bf2106dd`.
+- DMEPOS/PEN archive checksum: `8ee53451f4021fa131df09c504d71b97a5b3eff8b95735779adad8e5dd1a0a5c`.
+- Release metadata reports `row_data_loaded=true` for all three. All three remain `validation_status='received'`; this is a staging import, not production approval.
+- No automatic code coverage, fee entitlement, reimbursement or payment determination is enabled by this import.
